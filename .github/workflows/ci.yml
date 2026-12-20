@@ -94,28 +94,35 @@ jobs:
       - name: 检查 CloudBase 凭据
         id: creds
         env:
+          CLOUDBASE_API_KEY: ${{ secrets.CLOUDBASE_API_KEY }}
           TCB_SECRET_ID: ${{ secrets.TCB_SECRET_ID }}
         run: |
-          if [ -n "$TCB_SECRET_ID" ]; then
+          if [ -n "$CLOUDBASE_API_KEY" ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "部署凭据：CloudBase API Key"
+          elif [ -n "$TCB_SECRET_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "部署凭据：腾讯云 API 密钥"
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
           fi
       - name: 未配置凭据时跳过部署
         if: steps.creds.outputs.ready != 'true'
         run: |
-          echo "::notice title=跳过自动部署::在仓库 Settings → Secrets and variables → Actions 里加上 TCB_SECRET_ID 和 TCB_SECRET_KEY（CloudBase 控制台 API 密钥）后，push main 会自动上线；本地可以用 npm run release -- --deploy。"
+          echo "::notice title=跳过自动部署::在仓库 Settings → Secrets and variables → Actions 里加上 CLOUDBASE_API_KEY + CLOUDBASE_ENV_ID（或 TCB_SECRET_ID + TCB_SECRET_KEY）后，push main 会自动上线；本地可以用 npm run release -- --deploy。"
       - name: 安装 CloudBase CLI
         if: steps.creds.outputs.ready == 'true'
         run: npm install -g @cloudbase/cli
       - name: 部署到 CloudBase 静态托管
         if: steps.creds.outputs.ready == 'true'
         env:
+          CLOUDBASE_API_KEY: ${{ secrets.CLOUDBASE_API_KEY }}
+          CLOUDBASE_ENV_ID: ${{ secrets.CLOUDBASE_ENV_ID || 'curved-barracuda-d3e5huo3346f130' }}
           TENCENTCLOUD_SECRETID: ${{ secrets.TCB_SECRET_ID }}
           TENCENTCLOUD_SECRETKEY: ${{ secrets.TCB_SECRET_KEY }}
         run: |
           tcb hosting deploy 火花守护-官网 \
-            --env-id "${{ secrets.TCB_ENV_ID || 'curved-barracuda-d3e5huo3346f130' }}" \
+            --env-id "$CLOUDBASE_ENV_ID" \
             --verify --concurrency 20
       - name: 发布后线上复核
         if: steps.creds.outputs.ready == 'true'

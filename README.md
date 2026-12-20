@@ -269,10 +269,13 @@ bash ops/run-tests.sh                # 本地一键跑全部：校验 + 自测 +
 
 | Secret | 用途 | 是否必需 |
 |---|---|---|
-| `TCB_SECRET_ID` | 腾讯云 API 密钥 SecretId（CloudBase 控制台 → 访问管理创建） | 自动部署必需；不配则部署 job 自动跳过并给出提示 |
-| `TCB_SECRET_KEY` | 腾讯云 API 密钥 SecretKey | 同上 |
-| `TCB_ENV_ID` | CloudBase 环境 ID，不配默认 `curved-barracuda-d3e5huo3346f130` | 可选 |
+| `CLOUDBASE_API_KEY` | CloudBase 控制台生成的 API Key（JWT 形式），CLI 通过 `CLOUDBASE_API_KEY` 环境变量识别，优先级高于腾讯云密钥 | 自动部署首选；已配置 |
+| `CLOUDBASE_ENV_ID` | CloudBase 环境 ID，不配默认 `curved-barracuda-d3e5huo3346f130` | 可选（已配置） |
+| `TCB_SECRET_ID` / `TCB_SECRET_KEY` | 腾讯云 API 密钥 SecretId / SecretKey，作为 API Key 的备选凭据 | 可选；配了也能部署（不配 API Key 时才用） |
+| `TCB_ENV_ID` | 腾讯云密钥方式下的环境 ID，不配默认同上的环境 | 可选 |
 | `ALERT_WEBHOOK_URL` | 巡检失败时的告警机器人地址（飞书 / 钉钉 / 企微群机器人 Webhook，发 text 消息） | 可选；不配则只让 Actions 任务变红 |
+
+> 部署任务会先检查凭据：有 `CLOUDBASE_API_KEY` 就用 API Key 方式，否则退回 `TCB_SECRET_ID/KEY`，都没有则跳过部署并在 Actions 里给出提示。
 
 - `ci.yml`：PR / push main 时跑校验、校验脚本自测、Playwright 冒烟、4 个守护单测；push main 且全部通过后执行部署 + 线上复核。
 - `monitor.yml`：每 6 小时（UTC 17 分）跑 `ops/monitor.mjs`，也可在 Actions 页面手动触发并勾选 deep 深查哈希。
