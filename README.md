@@ -277,7 +277,7 @@ bash ops/run-tests.sh                # 本地一键跑全部：校验 + 自测 +
 
 > 部署任务会先检查凭据：有 `CLOUDBASE_API_KEY` 就用 API Key 方式，否则退回 `TCB_SECRET_ID/KEY`，都没有则跳过部署并在 Actions 里给出提示。
 
-- `ci.yml`：PR / push main 时跑校验、校验脚本自测、Playwright 冒烟、4 个守护单测；push main 且全部通过后执行部署 + 线上复核。
+- `ci.yml`：PR / push main 时跑校验、校验脚本自测、Playwright 冒烟、4 个守护单测；push main（或在 Actions 页面手动 Run workflow，分支选 main）且全部通过后执行部署 + 线上复核。
 - `monitor.yml`：每 6 小时（UTC 17 分）跑 `ops/monitor.mjs`，也可在 Actions 页面手动触发并勾选 deep 深查哈希。
 - 本机另有 Windows 任务计划兜底巡检：`powershell -ExecutionPolicy Bypass -File ops\register-task.ps1 -Action register`（每 6 小时跑一次 `ops/monitor.mjs`，结果写到 `ops/logs/`；`-Action status` 查看、`-Action unregister` 卸载）。
 - 外部 Uptime 检测可选：在 UptimeRobot 之类的免费服务里监控首页地址，间隔 5 分钟，作为「站点完全打不开」时的兜底告警（这类服务需要自己注册账号，不在仓库里）。

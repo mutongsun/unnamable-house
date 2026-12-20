@@ -84,7 +84,7 @@ jobs:
   deploy:
     name: 部署官网（main 推送）
     needs: [validate, e2e, unit-linux, unit-windows]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
