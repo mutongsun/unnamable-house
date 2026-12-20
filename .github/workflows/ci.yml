@@ -113,6 +113,15 @@ jobs:
       - name: 安装 CloudBase CLI
         if: steps.creds.outputs.ready == 'true'
         run: npm install -g @cloudbase/cli
+      - name: 用 API Key 登录 CloudBase
+        if: steps.creds.outputs.ready == 'true'
+        env:
+          CLOUDBASE_API_KEY: ${{ secrets.CLOUDBASE_API_KEY }}
+          CLOUDBASE_ENV_ID: ${{ secrets.CLOUDBASE_ENV_ID || 'curved-barracuda-d3e5huo3346f130' }}
+        run: |
+          if [ -n "$CLOUDBASE_API_KEY" ]; then
+            tcb login --cloudbase-api-key "$CLOUDBASE_API_KEY" -e "$CLOUDBASE_ENV_ID"
+          fi
       - name: 部署到 CloudBase 静态托管
         if: steps.creds.outputs.ready == 'true'
         env:
