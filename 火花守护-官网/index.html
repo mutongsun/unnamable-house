@@ -174,24 +174,30 @@
   .search-box input{height:38px;width:230px;padding:0 12px 0 34px;border:2px solid var(--border);border-radius:999px;background:#fff;font-family:var(--body);font-size:13.5px;color:var(--ink);outline:none;box-shadow:2px 2px 0 var(--border)}
   .search-box input:focus{box-shadow:3px 3px 0 var(--accent)}
 
-  .tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
-  .tool{background:#fff;border:2px solid var(--border);border-radius:16px;padding:20px;display:flex;flex-direction:column;box-shadow:var(--shadow-sm);transition:transform .14s ease,box-shadow .14s ease}
+  .tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+  .tool{background:#fff;border:2px solid var(--border);border-radius:14px;padding:15px 16px;display:flex;flex-direction:column;box-shadow:var(--shadow-sm);transition:transform .14s ease,box-shadow .14s ease}
   .tool:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--border)}
-  .tool-top{display:flex;align-items:flex-start;gap:11px;margin-bottom:10px}
-  .tool-ico{width:38px;height:38px;flex:none;border-radius:10px;background:var(--ink);color:var(--bg);display:grid;place-items:center;border:2px solid var(--border);box-shadow:2px 2px 0 var(--border)}
+  .tool-top{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+  .tool-ico{width:32px;height:32px;flex:none;border-radius:9px;background:var(--ink);color:var(--bg);display:grid;place-items:center;border:2px solid var(--border);box-shadow:2px 2px 0 var(--border)}
   .tool-name{min-width:0;flex:1}
-  .tool-name h3{margin:0;font-family:var(--display);font-size:15.5px;line-height:1.5;font-weight:900}
-  .tool-name span{font-size:11.5px;color:var(--muted);font-family:var(--mono)}
-  .st{font-size:11px;padding:1.5px 8px;border-radius:999px;background:#fff;border:2px solid var(--border);color:var(--ink);white-space:nowrap;flex:none;font-weight:700}
+  .tool-name h3{margin:0;font-family:var(--display);font-size:14.5px;line-height:1.4;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tool-name span{display:block;font-size:10.5px;line-height:1.5;color:var(--muted);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .st{font-size:10.5px;padding:1px 8px;border-radius:999px;background:#fff;border:2px solid var(--border);color:var(--ink);white-space:nowrap;flex:none;font-weight:700}
   .st.live{background:var(--green-soft);color:#1E6B37}
   .st.beta{background:var(--accent-soft);color:var(--accent)}
-  .tool p{margin:0 0 12px;font-size:13px;color:var(--ink-soft);line-height:1.8}
-  .tool-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-  .tool-tags span{font-size:11px;color:var(--ink);background:var(--bg);border:2px solid var(--border);border-radius:999px;padding:1px 8px;font-weight:600}
-  .tool-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
-  .tool-actions .btn{height:36px;padding:0 14px;font-size:13px;box-shadow:2px 2px 0 var(--border)}
+  .tool p{margin:0 0 8px;font-size:12.5px;color:var(--ink-soft);line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tool-tags{display:flex;gap:5px;flex-wrap:nowrap;overflow:hidden;margin-bottom:11px}
+  .tool-tags span{font-size:10.5px;line-height:1.6;color:var(--ink);background:var(--bg);border:2px solid var(--border);border-radius:999px;padding:0 7px;font-weight:600;white-space:nowrap;flex:none}
+  .tool-tags span.more{background:#fff;border-style:dashed;color:var(--ink-soft)}
+  .tool-actions{display:flex;align-items:center;gap:10px;margin-top:auto;flex-wrap:wrap}
+  .tool-actions .btn{height:30px;padding:0 12px;font-size:12px;box-shadow:2px 2px 0 var(--border)}
   .tool-actions .btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--border)}
+  .tool-link{font-size:12px;font-weight:700;color:var(--ink-soft);border-bottom:2px solid transparent;padding-bottom:1px;white-space:nowrap}
+  .tool-link:hover{color:var(--ink);border-bottom-color:var(--border)}
   .empty{grid-column:1/-1;text-align:center;color:var(--ink-soft);font-size:13.5px;padding:36px 0}
+  .tools-more{display:flex;justify-content:center;margin-top:18px}
+  .tools-more[hidden]{display:none}
+  .tools-more .btn{height:38px;padding:0 18px;font-size:13px;box-shadow:2px 2px 0 var(--border)}
 
   /* ---------- 信任声明 ---------- */
   .trust{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);background:#fff;border:2px solid var(--border);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
@@ -540,6 +546,9 @@
       <div class="tool-grid" id="tool-grid">
         <div class="empty">正在读取工具清单…</div>
       </div>
+      <div class="tools-more" id="tools-more" hidden>
+        <button class="btn" id="tools-toggle" type="button">展开全部工具</button>
+      </div>
     </div>
   </section>
 
@@ -674,7 +683,8 @@
     bolt: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>'
   };
 
-  var STATE = { tools: [], cat: 'all', q: '' };
+  var STATE = { tools: [], cat: 'all', q: '', expanded: false };
+  var TOOL_PREVIEW = 6;
 
   function el(tag, cls, html) {
     var node = document.createElement(tag);
@@ -698,7 +708,7 @@
   function buildCard(tool) {
     var card = el('article', 'tool');
     var top = el('div', 'tool-top');
-    top.appendChild(el('span', 'tool-ico', icon(tool.icon, 18)));
+    top.appendChild(el('span', 'tool-ico', icon(tool.icon, 17)));
 
     var name = el('div', 'tool-name');
     name.appendChild(el('h3', null, tool.name));
@@ -707,26 +717,38 @@
     top.appendChild(el('span', statusClass(tool.status), tool.status));
     card.appendChild(top);
 
-    card.appendChild(el('p', null, tool.summary || ''));
+    // 描述单行省略，完整内容放到 title 悬停提示里
+    var summary = el('p', null, tool.summary || '');
+    summary.title = tool.summary || '';
+    card.appendChild(summary);
 
-    if (tool.tags && tool.tags.length) {
+    // 标签最多显示 2 个，其余合并成 +N
+    var tagList = tool.tags || [];
+    if (tagList.length) {
       var tags = el('div', 'tool-tags');
-      tool.tags.forEach(function (tag) { tags.appendChild(el('span', null, tag)); });
+      tags.title = tagList.join(' / ');
+      tagList.slice(0, 2).forEach(function (tag) { tags.appendChild(el('span', null, tag)); });
+      if (tagList.length > 2) tags.appendChild(el('span', 'more', '+' + (tagList.length - 2)));
       card.appendChild(tags);
     }
 
+    // 只留一个主按钮，其余操作降级为轻量文字链接
     var actions = el('div', 'tool-actions');
-    (tool.actions || []).forEach(function (act) {
-      if (act.disabled || !act.href) {
-        var off = el('span', 'btn is-disabled', act.label);
-        actions.appendChild(off);
-        return;
-      }
-      var a = el('a', 'btn' + (act.type === 'primary' ? ' btn-primary' : ''), act.label);
-      a.href = act.href;
-      if (act.download) a.setAttribute('download', '');
+    var enabled = (tool.actions || []).filter(function (act) { return act && !act.disabled && act.href; });
+    var primary = enabled.filter(function (act) { return act.type === 'primary'; })[0] || enabled[0];
+    if (primary) {
+      var a = el('a', 'btn btn-primary', primary.label);
+      a.href = primary.href;
+      if (primary.download) a.setAttribute('download', '');
       actions.appendChild(a);
-    });
+      enabled.filter(function (act) { return act !== primary; }).forEach(function (act) {
+        var link = el('a', 'tool-link', act.label + ' →');
+        link.href = act.href;
+        actions.appendChild(link);
+      });
+    } else if (tool.actions && tool.actions.length) {
+      actions.appendChild(el('span', 'btn is-disabled', tool.actions[0].label));
+    }
     card.appendChild(actions);
     return card;
   }
@@ -739,6 +761,20 @@
     return hay.indexOf(q) !== -1;
   }
 
+  function updateMore(total) {
+    var box = document.getElementById('tools-more');
+    var btn = document.getElementById('tools-toggle');
+    if (!box || !btn) return;
+    if (total <= TOOL_PREVIEW) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    btn.textContent = STATE.expanded
+      ? '收起，只看前 ' + TOOL_PREVIEW + ' 个'
+      : '展开全部 ' + total + ' 个工具';
+  }
+
   function render() {
     var grid = document.getElementById('tool-grid');
     grid.innerHTML = '';
@@ -747,9 +783,12 @@
     });
     if (!list.length) {
       grid.appendChild(el('div', 'empty', '没有匹配的工具，换个关键词或点「全部」看看。'));
+      updateMore(0);
       return;
     }
-    list.forEach(function (tool) { grid.appendChild(buildCard(tool)); });
+    var shown = STATE.expanded ? list : list.slice(0, TOOL_PREVIEW);
+    shown.forEach(function (tool) { grid.appendChild(buildCard(tool)); });
+    updateMore(list.length);
   }
 
   function updateStats() {
@@ -766,6 +805,7 @@
     var btn = ev.target.closest('.pill');
     if (!btn) return;
     STATE.cat = btn.dataset.cat;
+    STATE.expanded = false;
     document.querySelectorAll('.pill').forEach(function (p) { p.classList.toggle('on', p === btn); });
     render();
   });
@@ -775,6 +815,7 @@
   var searchTimer = null;
   searchInput.addEventListener('input', function () {
     STATE.q = searchInput.value;
+    STATE.expanded = false;
     clearTimeout(searchTimer);
     searchTimer = setTimeout(render, 120);
   });
@@ -784,9 +825,16 @@
     link.addEventListener('click', function () {
       var cat = link.dataset.cat;
       STATE.cat = cat;
+      STATE.expanded = false;
       document.querySelectorAll('.pill').forEach(function (p) { p.classList.toggle('on', p.dataset.cat === cat); });
       render();
     });
+  });
+
+  // 展开全部 / 收起
+  document.getElementById('tools-toggle').addEventListener('click', function () {
+    STATE.expanded = !STATE.expanded;
+    render();
   });
 
   // 搜索入口（按钮 / Ctrl+K / ⌘K）

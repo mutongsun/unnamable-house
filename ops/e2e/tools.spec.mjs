@@ -8,10 +8,12 @@ const smallTools = tools.filter((t) => t.category === 'web-tool');
 
 test('首页：在线小工具分类胶囊筛出 12 个工具，不挤掉守护系列', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#tool-grid .tool')).toHaveCount(tools.length);
+  await expect(page.locator('#tool-grid .tool')).toHaveCount(Math.min(6, tools.length));
   await expect(page.locator('#tool-grid .tool.btn.is-disabled')).toHaveCount(0);
   expect(smallTools.length).toBe(12);
   await page.click('#pills [data-cat="web-tool"]');
+  await expect(page.locator('#tool-grid .tool')).toHaveCount(6); // 默认只展示前 6 个
+  await page.click('#tools-toggle');
   await expect(page.locator('#tool-grid .tool')).toHaveCount(smallTools.length);
   for (const t of smallTools) {
     const card = page.locator('#tool-grid .tool').filter({ has: page.locator('h3', { hasText: t.name }) }).first();

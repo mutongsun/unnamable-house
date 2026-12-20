@@ -6,6 +6,7 @@ import { SITE_DIR } from '../validate.mjs';
 const tools = JSON.parse(readFileSync(join(SITE_DIR, 'tools.json'), 'utf8'));
 const changelog = JSON.parse(readFileSync(join(SITE_DIR, 'changelog.json'), 'utf8'));
 const HOME_LOG_LIMIT = 6;
+const HOME_TOOL_LIMIT = 6;
 const manifests = Object.fromEntries(
   ['version.json', 'kezi.json', 'banben.json', 'shishua.json'].map((name) => [
     name,
@@ -26,7 +27,7 @@ test('首页：工具卡、统计、更新日志、屋主与信任声明都渲�
   const errors = collectErrors(page);
   await page.goto('/');
   await expect(page).toHaveTitle(/不可名状之屋/);
-  await expect(page.locator('#tool-grid .tool')).toHaveCount(tools.length);
+  await expect(page.locator('#tool-grid .tool')).toHaveCount(Math.min(HOME_TOOL_LIMIT, tools.length));
   // tools.json 读取后仪表盘数字才回填
   const live = tools.filter((t) => t.status === '已上线').length;
   const win = tools.filter((t) => (t.platform || []).includes('Windows')).length;
@@ -72,33 +73,66 @@ test('更新日志页：展示全部条目，按月分组，搜索与标签筛�
   expect(errors).toEqual([]);
 });
 
+test('首页：工具网格默认展示 6 张紧凑卡片，可展开全部并收起', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#tool-grid .tool')).toHaveCount(HOME_TOOL_LIMIT);
+  const toggle = page.locator('#tools-toggle');
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toHaveText(`展开全部 ${tools.length} 个工具`);
+
+  // 卡片瘦身：描述单行省略但保留 title 悬停全文；标签最多 2 个 + 「+N」；只保留一个主按钮，详情降级为文字链接
+  const first = page.locator('#tool-grid .tool').first();
+  await expect(first.locator('p')).toHaveAttribute('title', /续火花/);
+  await expect(first.locator('.tool-tags span')).toHaveCount(3); // 2 个标签 + +1
+  await expect(first.locator('.tool-tags span.more')).toHaveText('+1');
+  await expect(first.locator('a.btn')).toHaveCount(1);
+  await expect(first.locator('.tool-link')).toContainText('查看详情');
+
+  await toggle.click();
+  await expect(page.locator('#tool-grid .tool')).toHaveCount(tools.length);
+  await expect(toggle).toHaveText(`收起，只看前 ${HOME_TOOL_LIMIT} 个`);
+  await toggle.click();
+  await expect(page.locator('#tool-grid .tool')).toHaveCount(HOME_TOOL_LIMIT);
+  await expect(toggle).toHaveText(`展开全部 ${tools.length} 个工具`);
+});
+
 test('首页：搜索能按名称/说明过滤，清空后恢复', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#tool-grid .tool')).toHaveCount(tools.length);
+  await expect(page.locator('#tool-grid .tool')).toHaveCount(HOME_TOOL_LIMIT);
   await page.fill('#tool-search', '课资');
   await expect(page.locator('#tool-grid .tool')).toHaveCount(1);
   await expect(page.locator('#tool-grid .tool-name h3')).toHaveText('课资守护');
   await page.fill('#tool-search', '不存在的关键词xyz');
   await expect(page.locator('#tool-grid .empty')).toBeVisible();
   await page.fill('#tool-search', '');
-  await expect(page.locator('#tool-grid .tool')).toHaveCount(tools.length);
+  await expect(page.locator('#tool-grid .tool')).toHaveCount(HOME_TOOL_LIMIT);
 });
 
-test('首页：分类胶囊能筛出对应工具', async ({ page }) => {
+test('首页：分类胶囊能筛出对应工具，超过 6 个时可展开', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#tool-grid .tool')).toHaveCount(tools.length);
+  await expect(page.locator('#tool-grid .tool')).toHaveCount(HOME_TOOL_LIMIT);
   const win = tools.filter((t) => t.category === 'windows').length;
   const web = tools.filter((t) => t.category === 'web').length;
+  const small = tools.filter((t) => t.category === 'web-tool').length;
   await page.click('#pills [data-cat="windows"]');
-  await expect(page.locator('#tool-grid .tool')).toHaveCount(win);
+  await expect(page.locator('#tool-grid .tool')).toHaveCount(Math.min(HOME_TOOL_LIMIT, win));
+  await expect(page.locator('#tools-more')).toBeHidden();
   await page.click('#pills [data-cat="web"]');
   await expect(page.locator('#tool-grid .tool')).toHaveCount(web);
+  await page.click('#pills [data-cat="web-tool"]');
+  await expect(page.locator('#tool-grid .tool')).toHaveCount(HOME_TOOL_LIMIT);
+  await expect(page.locator('#tools-toggle')).toHaveText(`展开全部 ${small} 个工具`);
+  await page.click('#tools-toggle');
+  await expect(page.locator('#tool-grid .tool')).toHaveCount(small);
+  // 切回全部后恢复默认折叠
   await page.click('#pills [data-cat="all"]');
-  await expect(page.locator('#tool-grid .tool')).toHaveCount(tools.length);
+  await expect(page.locator('#tool-grid .tool')).toHaveCount(HOME_TOOL_LIMIT);
 });
 
 test('首页：已上线工具都有可用按钮，下载按钮指向清单里的安装包', async ({ page }) => {
   await page.goto('/');
+  await expect(page.locator('#tool-grid .tool')).toHaveCount(HOME_TOOL_LIMIT);
+  await page.click('#tools-toggle'); // 展开全部再逐个检查
   await expect(page.locator('#tool-grid .tool')).toHaveCount(tools.length);
   // 现在没有占位/禁用按钮
   await expect(page.locator('#tool-grid .btn.is-disabled')).toHaveCount(0);
@@ -119,7 +153,7 @@ test('首页：已上线工具都有可用按钮，下载按钮指向清单里�
 
 test('首页：在线演示入口能跳转并加载示例数据', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#tool-grid .tool')).toHaveCount(tools.length);
+  await expect(page.locator('#tool-grid .tool')).toHaveCount(HOME_TOOL_LIMIT);
   await page.click('#tool-grid a[href="/sparkguard/"]');
   await expect(page).toHaveURL(/\/sparkguard\/$/);
   await expect(page.getByText('演示数据').first()).toBeVisible();
@@ -180,5 +214,11 @@ test('移动端 375px：首页与各落地页不横向溢出，预览表格不�
   );
   expect(middleWidths.length).toBeGreaterThan(0);
   expect(Math.min(...middleWidths)).toBeGreaterThan(40);
+  // 展开全部工具后，手机端紧凑卡片也不横向溢出
+  await page.goto('/');
+  await page.click('#tools-toggle');
+  await expect(page.locator('#tool-grid .tool')).toHaveCount(tools.length);
+  const overflowExpanded = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflowExpanded).toBeLessThanOrEqual(1);
   await ctx.close();
 });

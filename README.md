@@ -160,6 +160,7 @@ python -m http.server 8899
 ```
 
 - 工具卡片来自 [`tools.json`](火花守护-官网/tools.json)，新增工具只需加一条 JSON；在线小工具统一放 `火花守护-官网/tools/<id>/index.html`，`category` 用 `web-tool`，首页「在线小工具」胶囊会自动筛出来
+- 首页工具网格默认只展示前 6 张紧凑卡片（`featured` 优先），底部「展开全部」可展开/收起，切换分类或搜索时自动回到折叠状态；卡片描述单行省略（`title` 悬停看全文）、标签最多 2 个（其余合并成 `+N`）、只保留主按钮，「查看详情」等次要操作是低干扰文字链接
 - 下载页版本号/大小/SHA-256 从 [`download/kezi.json`](火花守护-官网/download/kezi.json) 动态读取
 - 更新日志来自 [`changelog.json`](火花守护-官网/changelog.json)（数组，最新在前，每条 `date` / `tag` / `title` / `body`，均按纯文本渲染）：首页 `#changelog` 只展示最近 6 条，完整记录在 `/changelog/` 页，按月分组并支持关键词搜索与按工具筛选；新增一条只需在数组最前面插一条，或直接用 `npm run release` 自动写入
 
