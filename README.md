@@ -48,7 +48,7 @@
 ├─ 视刷守护/            # 学习通视频任务点排队与连播（app/ web/ tests/）
 ├─ 火花守护-官网/       # 官网静态站点（index.html / tools.json / download/ / 各工具落地页）
 ├─ ops/                 # 自动化校验 / 巡检 / 一键发版脚本 + Playwright 冒烟 + 自测（Node）
-├─ ops/workflows/       # GitHub Actions 工作流模板（CI + 自动部署 + 每 6 小时线上巡检）
+├─ .github/workflows/   # GitHub Actions：CI（校验/冒烟/单测）+ 自动部署 + 每 6 小时线上巡检
 ├─ package.json         # npm 脚本入口（validate / test:e2e / monitor / release）
 ├─ cloudfunctions/      # CloudBase 云函数示例
 ├─ docs/screenshots/    # README 截图
@@ -263,16 +263,7 @@ bash ops/run-tests.sh                # 本地一键跑全部：校验 + 自测 +
 
 ### GitHub Actions 与所需 Secrets
 
-> 工作流文件现在放在 `ops/workflows/`（`ci.yml`、`monitor.yml`）。原因是当前本机 GitHub 登录令牌只有 `repo` 权限，没有 `workflow` 权限，直接推 `.github/workflows/` 会被 GitHub 拒绝。
-> 启用方法（二选一）：
-> 1. 在本机终端执行一次 `gh auth refresh -h github.com -s workflow` 完成浏览器授权，然后：
->    ```bash
->    mkdir -p .github/workflows && cp ops/workflows/*.yml .github/workflows/
->    git add .github/workflows && git commit -m "ci: 启用 GitHub Actions（CI + 部署 + 巡检）" && git push
->    ```
-> 2. 或在 GitHub 网页版仓库里手动新建 `.github/workflows/ci.yml` 与 `monitor.yml`，内容直接复制 `ops/workflows/` 里的两个文件。
->
-> 启用之前，本地脚本（validate / e2e / monitor / release / 定时巡检任务）照常可用。
+工作流文件在 `.github/workflows/`（`ci.yml`、`monitor.yml`）。如果之后要改工作流并推送，本机 `gh` 令牌需要带 `workflow` 权限（当前已配好；换令牌时用 `gh auth refresh -h github.com -s workflow` 补）。
 
 仓库 `Settings → Secrets and variables → Actions` 里配置：
 
@@ -285,7 +276,7 @@ bash ops/run-tests.sh                # 本地一键跑全部：校验 + 自测 +
 
 - `ci.yml`：PR / push main 时跑校验、校验脚本自测、Playwright 冒烟、4 个守护单测；push main 且全部通过后执行部署 + 线上复核。
 - `monitor.yml`：每 6 小时（UTC 17 分）跑 `ops/monitor.mjs`，也可在 Actions 页面手动触发并勾选 deep 深查哈希。
-- 还没来得及启用 Actions 时，本机也可以用 Windows 任务计划定时巡检：`powershell -ExecutionPolicy Bypass -File ops\register-task.ps1 -Action register`（注册每 6 小时跑一次 `ops/monitor.mjs`，结果写到 `ops/logs/`；`-Action status` 查看、`-Action unregister` 卸载）。
+- 本机另有 Windows 任务计划兜底巡检：`powershell -ExecutionPolicy Bypass -File ops\register-task.ps1 -Action register`（每 6 小时跑一次 `ops/monitor.mjs`，结果写到 `ops/logs/`；`-Action status` 查看、`-Action unregister` 卸载）。
 - 外部 Uptime 检测可选：在 UptimeRobot 之类的免费服务里监控首页地址，间隔 5 分钟，作为「站点完全打不开」时的兜底告警（这类服务需要自己注册账号，不在仓库里）。
 
 ### 回滚与备份
