@@ -15,12 +15,12 @@
       box.id = 'cg-toast';
       box.style.cssText =
         'position:fixed;right:22px;top:22px;z-index:99;padding:10px 16px;border-radius:10px;' +
-        'font-size:13px;box-shadow:0 10px 26px rgba(31,29,26,.16);background:#fff;color:#1f1d1a;' +
-        'border:1px solid #e7e2da;transition:opacity .2s;max-width:380px;';
+        'font-size:13px;font-weight:600;box-shadow:4px 4px 0 rgba(17,17,17,.35);background:#111;color:#fff;' +
+        'border:2px solid #111;transition:opacity .2s;max-width:380px;';
       document.body.appendChild(box);
     }
     box.textContent = msg;
-    box.style.borderColor = kind === 'error' ? '#f3c7c1' : '#e7e2da';
+    box.style.background = kind === 'error' ? '#d92d1c' : '#111';
     box.style.opacity = '1';
     clearTimeout(box._timer);
     box._timer = setTimeout(() => { box.style.opacity = '0'; }, 2400);

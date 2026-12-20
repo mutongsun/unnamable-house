@@ -6,74 +6,77 @@
 <title>CloudBase 托管已联通</title>
 <style>
   :root{
-    --bg:#0b1020;
-    --card:#141b31;
-    --line:#243052;
-    --text:#e8ecf7;
-    --muted:#8b97b4;
-    --ok:#3ddc97;
-    --accent:#4c8dff;
+    --bg:#FFD60A;
+    --card:#FFFFFF;
+    --line:#111111;
+    --text:#111111;
+    --muted:#4a453c;
+    --ok:#14532d;
+    --accent:#FF4B2B;
   }
   *{box-sizing:border-box}
   body{
     margin:0;min-height:100vh;
     display:flex;align-items:center;justify-content:center;
     padding:24px;
-    font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    font-family:"PingFang SC","Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;
+    font-weight:500;
     color:var(--text);
-    background:
-      radial-gradient(900px 500px at 15% -10%, #1d2a55 0%, transparent 60%),
-      radial-gradient(700px 400px at 110% 110%, #1a3d44 0%, transparent 55%),
-      var(--bg);
+    background:var(--bg);
   }
   .card{
-    width:100%;max-width:640px;
-    background:linear-gradient(180deg,#161e36 0%,var(--card) 100%);
-    border:1px solid var(--line);
+    width:100%;max-width:660px;
+    background:var(--card);
+    border:2px solid var(--line);
     border-radius:18px;
     padding:36px 34px;
-    box-shadow:0 24px 60px rgba(0,0,0,.45);
+    box-shadow:8px 8px 0 var(--line);
   }
   .badge{
     display:inline-flex;align-items:center;gap:8px;
-    font-size:13px;color:var(--ok);
-    background:rgba(61,220,151,.1);
-    border:1px solid rgba(61,220,151,.35);
-    border-radius:999px;padding:5px 12px;
+    font-size:12px;font-weight:700;
+    color:var(--text);
+    background:#dff5e4;
+    border:2px solid var(--line);
+    border-radius:999px;padding:4px 12px;
+    box-shadow:2px 2px 0 var(--line);
   }
-  .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
-  h1{font-size:26px;margin:18px 0 6px;letter-spacing:.5px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#1e8e43}
+  h1{font-family:"Segoe UI Black","Arial Black","PingFang SC","Microsoft YaHei UI",sans-serif;font-weight:900;font-size:28px;margin:18px 0 6px;letter-spacing:-.01em}
   p.sub{color:var(--muted);margin:0 0 26px;font-size:14px;line-height:1.7}
   dl{display:grid;grid-template-columns:112px 1fr;gap:12px 16px;margin:0 0 26px;font-size:14px}
-  dt{color:var(--muted)}
-  dd{margin:0;font-family:ui-monospace,Consolas,"Courier New",monospace;word-break:break-all}
+  dt{color:var(--muted);font-weight:700}
+  dd{margin:0;font-family:"Cascadia Mono",Consolas,"Courier New",monospace;word-break:break-all}
   .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
   button{
-    font:inherit;font-size:14px;cursor:pointer;
-    color:#fff;background:var(--accent);border:0;border-radius:10px;
-    padding:10px 18px;transition:.18s;
+    font:inherit;font-size:14px;font-weight:700;cursor:pointer;
+    color:#fff;background:var(--accent);border:2px solid var(--line);border-radius:999px;
+    padding:9px 20px;box-shadow:3px 3px 0 var(--line);transition:transform .12s ease,box-shadow .12s ease;
   }
-  button:hover{filter:brightness(1.12)}
-  button:disabled{opacity:.55;cursor:progress}
-  #probe{font-size:13px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
-  #probe.ok{color:var(--ok)}
-  #probe.err{color:#ff6b81}
+  button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--line)}
+  button:active{transform:translate(1px,1px);box-shadow:none}
+  button:disabled{opacity:.55;cursor:progress;transform:none}
+  #probe{font-size:13px;color:var(--muted);font-family:"Cascadia Mono",Consolas,monospace}
+  #probe.ok{color:var(--ok);font-weight:700}
+  #probe.err{color:#d92d1c;font-weight:700}
   .panel{
     margin-top:24px;padding:18px;
-    background:rgba(76,141,255,.06);
-    border:1px solid rgba(76,141,255,.28);
+    background:#fff3bf;
+    border:2px solid var(--line);
     border-radius:12px;
+    box-shadow:3px 3px 0 var(--line);
   }
-  .panel h2{font-size:14px;margin:0 0 4px;font-weight:600}
+  .panel h2{font-size:14px;margin:0 0 4px;font-weight:800}
   .panel .hint{font-size:12px;color:var(--muted);margin:0 0 14px}
   pre{
     margin:14px 0 0;padding:12px;
-    background:#0b1020;border:1px solid var(--line);border-radius:8px;
-    font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.6;
-    color:#b7c6e6;white-space:pre-wrap;word-break:break-all;min-height:42px;
+    background:#111111;border:2px solid var(--line);border-radius:8px;
+    font-family:"Cascadia Mono",Consolas,monospace;font-size:12px;line-height:1.6;
+    color:#ffd60a;white-space:pre-wrap;word-break:break-all;min-height:42px;
   }
-  footer{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
-  footer a{color:var(--accent);text-decoration:none}
+  footer{margin-top:26px;padding-top:18px;border-top:2px solid var(--line);font-size:12px;color:var(--muted)}
+  footer a{color:var(--accent);font-weight:700;text-decoration:none}
+  footer a:hover{text-decoration:underline}
 </style>
 </head>
 <body>
