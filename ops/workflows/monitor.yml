@@ -1,0 +1,37 @@
+name: 线上巡检（每 6 小时）
+
+on:
+  schedule:
+    # 每 6 小时第 17 分钟跑一次（UTC 时间，北京时间约 1:17 / 7:17 / 13:17 / 19:17）
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      deep:
+        description: '完整下载安装包核对 SHA-256（慢，约几分钟）'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  monitor:
+    name: 线上可用性与下载一致性巡检
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 巡检线上站点
+        env:
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+        run: |
+          if [ "${{ inputs.deep }}" = "true" ]; then
+            node ops/monitor.mjs --deep
+          else
+            node ops/monitor.mjs
+          fi
+      - name: 保存巡检结果到本地产物
+        if: always()
+        run: cat ops/logs/latest.json || true

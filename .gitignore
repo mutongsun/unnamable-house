@@ -29,6 +29,12 @@ __pycache__/
 .venv/
 venv/
 
+# ---------- 前端测试与巡检产物 ----------
+node_modules/
+playwright-report/
+test-results/
+ops/logs/
+
 # ---------- 编辑器 / 系统 ----------
 .vscode/
 .idea/

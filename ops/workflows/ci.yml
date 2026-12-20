@@ -1,0 +1,124 @@
+name: CI · 官网与守护工具
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: 官网配置与链接校验
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: tools.json / 清单 / 链接 / 更新日志校验
+        run: node ops/validate.mjs
+      - name: 校验脚本自测
+        run: node --test ops/tests/validate.test.mjs
+
+  e2e:
+    name: Playwright 端到端冒烟
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: 运行冒烟测试（桌面 + 375px 移动端）
+        run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+  unit-linux:
+    name: 单元测试（课资 / 版本 / 视刷）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --upgrade pip pytest
+      - name: 课资守护
+        run: python -m pytest tests -q
+        working-directory: 课资守护
+      - name: 版本守护
+        run: python -m pytest tests -q
+        working-directory: 版本守护
+      - name: 视刷守护
+        run: python -m pytest tests -q
+        working-directory: 视刷守护
+
+  unit-windows:
+    name: 单元测试（火花守护，Windows）
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pytest numpy opencv-python-headless pywin32
+      - name: 火花守护
+        run: python -m pytest tests -q
+        working-directory: 火花守护
+
+  deploy:
+    name: 部署官网（main 推送）
+    needs: [validate, e2e, unit-linux, unit-windows]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 检查 CloudBase 凭据
+        id: creds
+        env:
+          TCB_SECRET_ID: ${{ secrets.TCB_SECRET_ID }}
+        run: |
+          if [ -n "$TCB_SECRET_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: 未配置凭据时跳过部署
+        if: steps.creds.outputs.ready != 'true'
+        run: |
+          echo "::notice title=跳过自动部署::在仓库 Settings → Secrets and variables → Actions 里加上 TCB_SECRET_ID 和 TCB_SECRET_KEY（CloudBase 控制台 API 密钥）后，push main 会自动上线；本地可以用 npm run release -- --deploy。"
+      - name: 安装 CloudBase CLI
+        if: steps.creds.outputs.ready == 'true'
+        run: npm install -g @cloudbase/cli
+      - name: 部署到 CloudBase 静态托管
+        if: steps.creds.outputs.ready == 'true'
+        env:
+          TENCENTCLOUD_SECRETID: ${{ secrets.TCB_SECRET_ID }}
+          TENCENTCLOUD_SECRETKEY: ${{ secrets.TCB_SECRET_KEY }}
+        run: |
+          tcb hosting deploy 火花守护-官网 \
+            --env-id "${{ secrets.TCB_ENV_ID || 'curved-barracuda-d3e5huo3346f130' }}" \
+            --verify --concurrency 20
+      - name: 发布后线上复核
+        if: steps.creds.outputs.ready == 'true'
+        run: |
+          npm ci --no-audit --no-fund
+          node ops/validate.mjs --online

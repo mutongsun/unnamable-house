@@ -1,0 +1,17 @@
+{
+  "name": "unnamable-house-ops",
+  "version": "1.0.0",
+  "private": true,
+  "description": "不可名状之屋：官网自动化校验、端到端冒烟、线上巡检与一键发版脚本（网站本身是纯静态站点，不需要构建）",
+  "scripts": {
+    "validate": "node ops/validate.mjs",
+    "validate:online": "node ops/validate.mjs --online",
+    "monitor": "node ops/monitor.mjs",
+    "test:ops": "node --test ops/tests/validate.test.mjs",
+    "test:e2e": "playwright test",
+    "release": "node ops/release.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1"
+  }
+}

@@ -47,6 +47,9 @@
 ├─ 版本守护/            # 作业版本归组与对比（app/ web/ tests/）
 ├─ 视刷守护/            # 学习通视频任务点排队与连播（app/ web/ tests/）
 ├─ 火花守护-官网/       # 官网静态站点（index.html / tools.json / download/ / 各工具落地页）
+├─ ops/                 # 自动化校验 / 巡检 / 一键发版脚本 + Playwright 冒烟 + 自测（Node）
+├─ ops/workflows/       # GitHub Actions 工作流模板（CI + 自动部署 + 每 6 小时线上巡检）
+├─ package.json         # npm 脚本入口（validate / test:e2e / monitor / release）
 ├─ cloudfunctions/      # CloudBase 云函数示例
 ├─ docs/screenshots/    # README 截图
 └─ .gitignore           # 排除构建产物、安装包与本机 data/
@@ -205,17 +208,95 @@ pyinstaller --noconfirm --windowed --name 视刷守护 ^
 - 排除列表别删：PySide6 / PySide2 / PyQt6 / tkinter 和 PyQt5 同时存在会让 PyInstaller 直接中止。
 - 版本守护目前没有图标文件，想加图标先放 `版本守护/assets/icon.ico` 再补 `--icon`。
 - 装在中文目录时，打包版会自动创建英文目录联接重启一次（`main.py` 里的 `_relaunch_via_ascii_link`），
-  数据仍写回真实安装目录（环境变量 `COURSEGUARD_HOME` / `VERSIONGUARD_HOME`）。
+  数据仍写回真实安装目录（环境变量 `COURSEGUARD_HOME` / `VERSIONGUARD_HOME` / `VIDEOGUARD_HOME`）。
 - 升级时**不要覆盖 `data/`**：里面是监控配置、索引库，可能还有你自己粘贴的学习通 Cookie。
 - 课资守护打包完成后，把 `dist_kezi\课资守护` 里的**内容**（`_internal` 与 exe，不要多包一层目录）压缩成 zip 上传官网，别只发 exe；版本守护、视刷守护同理（`banben-1.0-win64.zip`、`shishua-1.0-win64.zip`）。
 - 每次打包后先把 `data/` 删掉再压缩，别把本机配置和索引库发出去。
 
 ### 官网发布
 
+推荐直接用一键发版脚本（自动算 SHA-256、放包、改清单 / tools.json / 落地页 / 更新日志、校验、提交打标签）：
+
+```bat
+npm run release -- --tool kezi --version 1.4 --zip D:\build\kezi-1.4-win64.zip ^
+  --title "课资守护 v1.4 · 某某改进" --notes "这次改了什么……" --deploy
+```
+
+不带 `--deploy` 时只提交并推送，由 GitHub Actions 在 main 上自动部署（需先配好 Secrets，见下文）。
+手动发布仍然可行：
+
 1. 把新的 zip 放进 `火花守护-官网/download/`，删掉旧版本包；
-2. 更新 `download/kezi.json`、`download/banben.json`、`download/shishua.json`、`download/version.json` 的 `version` / `size` / `sha256` / `released`（sha256 用 `Get-FileHash` 算）；落地页里写死的后备大小、哈希也一起改成新值；
-3. 更新 `tools.json` 里的版本号与下载链接，页面链接加 `?v=新版本` 绕过静态托管缓存；
-4. 整体上传到 CloudBase 静态托管（或任意静态服务器），确认下载页显示的哈希与实际文件一致。
+2. 更新 `download/kezi.json`、`download/banben.json`、`download/shishua.json`、`download/version.json` 的 `version` / `file` / `size` / `sha256` / `released`；落地页里写死的后备文件名、大小、哈希也一起改成新值；
+3. 更新 `tools.json` 里的版本号与下载链接，详情链接加 `?v=新版本` 绕过静态托管缓存；
+4. `npm run validate` 确认全部一致后，再用 `tcb hosting deploy` 上传并跑 `npm run validate:online` 复核。
+
+## 自动化测试与运维
+
+网站是纯静态站点（不需要构建），本地工具是 Python；所以整套自动化用 Node 脚本做校验 / 冒烟 / 巡检，用 pytest 跑各守护的核心逻辑，统一收在同一个 GitHub Actions 流水线里。
+
+```text
+改代码 / tools.json / 发新版
+        ↓ git push / PR
+CI（.github/workflows/ci.yml）
+  ├─ ops/validate.mjs：tools.json 字段、id 唯一、清单 ↔ 版本 ↔ SHA-256 ↔ 落地页、站内链接、更新日志格式
+  ├─ Playwright 冒烟：首页卡片/搜索/筛选、下载按钮、在线演示跳转、375px 不溢出
+  └─ pytest：火花守护（Windows）、课资守护、版本守护、视刷守护
+        ↓ 合并 main（四项全绿）
+CD：自动部署 火花守护-官网/ 到 CloudBase 静态托管（需仓库 Secrets）→ 发布后线上复核
+        ↓
+定时巡检（.github/workflows/monitor.yml，每 6 小时）：首页 200 / 清单一致 / 安装包可达且大小一致，失败发 Webhook 告警
+```
+
+### 本地命令
+
+```bash
+npm install                          # 只装 Playwright 测试依赖（官网本身零依赖）
+npx playwright install chromium      # 首次需要下载浏览器
+npm run validate                     # 本地官网校验（清单 / 链接 / 更新日志 / 本地有 zip 时核对哈希）
+npm run validate:online              # 再查一遍线上：tools.json 一致、安装包大小、各页面 200
+npm run test:ops                     # 校验脚本自身的单元测试（node --test）
+npm run test:e2e                     # Playwright 端到端冒烟（自动起本地静态服务器 4321）
+npm run monitor                      # 线上巡检（等价于 validate:online，带本地日志 ops/logs/）
+npm run monitor -- --deep            # 线上巡检 + 把安装包完整下回来核对 SHA-256（慢）
+bash ops/run-tests.sh                # 本地一键跑全部：校验 + 自测 + 4 个守护 pytest + Playwright
+```
+
+### GitHub Actions 与所需 Secrets
+
+> 工作流文件现在放在 `ops/workflows/`（`ci.yml`、`monitor.yml`）。原因是当前本机 GitHub 登录令牌只有 `repo` 权限，没有 `workflow` 权限，直接推 `.github/workflows/` 会被 GitHub 拒绝。
+> 启用方法（二选一）：
+> 1. 在本机终端执行一次 `gh auth refresh -h github.com -s workflow` 完成浏览器授权，然后：
+>    ```bash
+>    mkdir -p .github/workflows && cp ops/workflows/*.yml .github/workflows/
+>    git add .github/workflows && git commit -m "ci: 启用 GitHub Actions（CI + 部署 + 巡检）" && git push
+>    ```
+> 2. 或在 GitHub 网页版仓库里手动新建 `.github/workflows/ci.yml` 与 `monitor.yml`，内容直接复制 `ops/workflows/` 里的两个文件。
+>
+> 启用之前，本地脚本（validate / e2e / monitor / release / 定时巡检任务）照常可用。
+
+仓库 `Settings → Secrets and variables → Actions` 里配置：
+
+| Secret | 用途 | 是否必需 |
+|---|---|---|
+| `TCB_SECRET_ID` | 腾讯云 API 密钥 SecretId（CloudBase 控制台 → 访问管理创建） | 自动部署必需；不配则部署 job 自动跳过并给出提示 |
+| `TCB_SECRET_KEY` | 腾讯云 API 密钥 SecretKey | 同上 |
+| `TCB_ENV_ID` | CloudBase 环境 ID，不配默认 `curved-barracuda-d3e5huo3346f130` | 可选 |
+| `ALERT_WEBHOOK_URL` | 巡检失败时的告警机器人地址（飞书 / 钉钉 / 企微群机器人 Webhook，发 text 消息） | 可选；不配则只让 Actions 任务变红 |
+
+- `ci.yml`：PR / push main 时跑校验、校验脚本自测、Playwright 冒烟、4 个守护单测；push main 且全部通过后执行部署 + 线上复核。
+- `monitor.yml`：每 6 小时（UTC 17 分）跑 `ops/monitor.mjs`，也可在 Actions 页面手动触发并勾选 deep 深查哈希。
+- 还没来得及启用 Actions 时，本机也可以用 Windows 任务计划定时巡检：`powershell -ExecutionPolicy Bypass -File ops\register-task.ps1 -Action register`（注册每 6 小时跑一次 `ops/monitor.mjs`，结果写到 `ops/logs/`；`-Action status` 查看、`-Action unregister` 卸载）。
+- 外部 Uptime 检测可选：在 UptimeRobot 之类的免费服务里监控首页地址，间隔 5 分钟，作为「站点完全打不开」时的兜底告警（这类服务需要自己注册账号，不在仓库里）。
+
+### 回滚与备份
+
+- **代码与清单**：Git 就是备份；每次发版脚本会打标签 `<tool>-v<版本>`（例如 `kezi-v1.4`），清单、`tools.json`、落地页、更新日志都在标签里。
+- **先回滚止血，再查原因**：
+  1. 优先在 CloudBase 控制台的静态托管历史里回退到上一个版本（以控制台实际提供的历史/回滚入口为准）；
+  2. 或在本地用 Git 回到上一个正常提交/tag，重新部署：`git checkout <上一个-tag> -- 火花守护-官网` 后 `tcb hosting deploy 火花守护-官网 --env-id curved-barracuda-d3e5huo3346f130 --verify --concurrency 20`，再 `npm run validate:online` 复核。
+- **安装包**：`download/*.zip` 体积大、不进 Git；发版脚本默认覆盖同名旧包，如需保留旧版请把旧 zip 另存一份（例如 `download/_archive/`，已在 `.gitignore` 中忽略），并确保旧清单从 tag 里可取回。
+
+## 数据与隐私
 
 ## 数据与隐私
 
