@@ -444,5 +444,37 @@
       }
     ],
     "featured": false
+  },
+  {
+    "id": "zhengli",
+    "name": "整理守护",
+    "category": "windows",
+    "status": "已上线",
+    "platform": [
+      "Windows"
+    ],
+    "version": "v1.0",
+    "summary": "命令行小工具五合一：提交包预检（命名/必含文件/大小/页数+规范 ZIP）、打包减重、实验素材归档、截图板书归档、下载自动归位。",
+    "icon": "box",
+    "tags": [
+      "本地运行",
+      "数据不上传",
+      "命令行",
+      "免提权"
+    ],
+    "actions": [
+      {
+        "label": "下载 Windows 版",
+        "type": "primary",
+        "href": "/download/zhengli-1.0-win64.zip",
+        "download": true
+      },
+      {
+        "label": "查看详情",
+        "type": "secondary",
+        "href": "/zhengli/"
+      }
+    ],
+    "featured": true
   }
 ]

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>整理守护 · 提交预检与打包归档命令行小工具</title>
+<meta name="description" content="整理守护是一个 Windows 本地命令行小工具：五个子命令覆盖提交包预检、打包减重、实验素材归档、截图板书归档和下载目录归位。只读写你指定的目录，不上传，删除类操作只在你显式要求时发生。">
+<meta name="theme-color" content="#FFD60A">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%23ff5a2d'/><path d='m4 8 8-4 8 4v8l-8 4-8-4V8zM4 8l8 4 8-4M12 12v8' fill='none' stroke='white' stroke-width='1.6' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="../site.css?v=20261220">
+<style>
+  .pv-tr{grid-template-columns:1.05fr 1.55fr 58px}
+  .pv-tr .warn{color:var(--primary);display:flex;align-items:center;gap:4px;font-weight:700}
+  .pv-tr .warn::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--primary)}
+  .cmd{background:#111;color:#FFD60A;border:2px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;font:12.5px/1.9 var(--mono);margin:0 0 14px;white-space:pre}
+  .cmd b{color:#fff}
+  .cmds{display:grid;gap:12px;margin-top:4px}
+  .cmd-name{font:800 11px var(--mono);letter-spacing:.08em;color:var(--primary);text-transform:uppercase;margin-bottom:6px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="../">
+      <span class="mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 8 8-4 8 4v8l-8 4-8-4V8z"/><path d="m4 8 8 4 8-4M12 12v8"/></svg>
+      </span>
+      整理守护
+    </a>
+    <nav class="nav">
+      <a href="../">← 返回</a>
+      <a href="#features">五个子命令</a>
+      <a href="#how">命令行</a>
+      <a href="#download">下载</a>
+      <a href="#risk">注意事项</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+    <span class="spacer"></span>
+    <a class="btn btn-primary" href="../download/zhengli-1.0-win64.zip" download>下载 v1.0</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+          命令行小工具 · Windows 本地 · v1.0
+        </span>
+        <h1>交作业、打压缩包、归素材，<br><em>一条命令</em>。</h1>
+        <p class="lead">
+          把五个小守护收进一个命令行程序：提交包预检、打包减重、实验素材归档、截图板书归档、下载自动归位。
+          只读写你指定的目录，不上传；除了你显式加 --move，默认都只复制不删原文件。
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" href="../download/zhengli-1.0-win64.zip" download>
+            下载 zhengli-1.0-win64.zip
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+          </a>
+          <a class="btn btn-lg" href="#features">看看五个子命令</a>
+        </div>
+        <div class="chips">
+          <span class="chip"><span class="dot"></span>五个子命令合一</span>
+          <span class="chip">默认只复制不删原文件</span>
+          <span class="chip">纯本机运行 · 不上传</span>
+        </div>
+      </div>
+
+      <div class="preview" aria-hidden="true">
+        <div class="pv-bar">
+          <i></i><i></i><i></i><span>整理守护 v1.0 — 提交包预检</span>
+        </div>
+        <div class="pv-body">
+          <div class="pv-side">
+            <div class="pv-brand"><i></i>整理守护</div>
+            <div class="pv-nav">
+              <div class="on">提交包预检</div>
+              <div>打包减重</div>
+              <div>素材归档</div>
+              <div>截图归档</div>
+              <div>下载归位</div>
+            </div>
+          </div>
+          <div class="pv-main">
+            <div class="pv-h">预检结果 · 20231234_张三_实验1</div>
+            <div class="pv-stats">
+              <div class="pv-stat"><b>6</b><span>通过项</span></div>
+              <div class="pv-stat g"><b>1</b><span>规范 ZIP</span></div>
+              <div class="pv-stat"><b>1</b><span>缓存已排除</span></div>
+            </div>
+            <div class="pv-table">
+              <div class="pv-tr h"><span>检查项</span><span>说明</span><span>结果</span></div>
+              <div class="pv-tr"><span>命名规范</span><span>学号_姓名_实验X</span><span class="ok">通过</span></div>
+              <div class="pv-tr"><span>必含文件</span><span>实验报告 + 源码</span><span class="ok">通过</span></div>
+              <div class="pv-tr"><span>体积页数</span><span>2.1 MB / 5 页</span><span class="ok">通过</span></div>
+              <div class="pv-tr"><span>缓存目录</span><span>node_modules 已排除</span><span class="warn">提示</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 五个子命令 -->
+  <section class="block" id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">FIVE IN ONE</div>
+        <h2>五个小守护，一个命令行</h2>
+        <p>每个点子之前都是一堆零散操作，现在各收成一个子命令；下载解压后在终端里直接敲，不需要装 Python。</p>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></div>
+          <h3>提交包预检守护</h3>
+          <p>按 <code>学号_姓名_实验X</code> 查命名、必含文件（报告 / 源码可自定义规则）、体积和页数，自动排除 node_modules 等缓存，输出预检报告和命名规范的 ZIP。</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v2"/><path d="M4 11h16l-1.5 8.5a2 2 0 0 1-2 1.5H7.5a2 2 0 0 1-2-1.5z"/><path d="M10 15h4"/></svg></div>
+          <h3>打包减重守护</h3>
+          <p>打 ZIP 时自动排除 <code>node_modules</code>、<code>.venv</code>、<code>__pycache__</code>、<code>build</code>、<code>dist</code> 等依赖和构建产物，可选保留 <code>.git</code>，输出目录树和体积清单。</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13l2.5 2.5L16 10"/></svg></div>
+          <h3>实验素材归档守护</h3>
+          <p>盯实验输出目录（桌面、导出目录都行），按实验名 / 日期自动收进「报告素材/实验X/」，生成素材清单；重复素材自动跳过。</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.4"/><path d="m5 17 4.5-4 3.5 3 2.5-2 3.5 3"/><path d="M15 3.5h4M15 7h2.5"/></svg></div>
+          <h3>截图 / 板书归档守护</h3>
+          <p>按日期 + 课程关键词重命名归档截图，自动给每门课合成一份「复习 PDF」；不认识的截图进「未分类」，不丢图。</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5"/><path d="M4 19h16"/><path d="M17 4h3v3"/></svg></div>
+          <h3>下载目录归位守护</h3>
+          <p>按课程关键词和扩展名把下载文件复制到「课资库/课程」「课程资料」「项目源码」「安装包」「图片素材」，原文件不动，生成今日归位清单。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 命令行示例 -->
+  <section class="block" id="how" style="background:#fff;border-top:2px solid var(--line);border-bottom:2px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">COMMAND LINE</div>
+        <h2>解压，然后在终端里敲</h2>
+        <p>Windows 10 / 11：把 zip 解压到任意目录，在文件夹地址栏输入 cmd 回车，按下面这样用；加 --watch 就是常驻监听。</p>
+      </div>
+      <div class="cmds">
+        <div>
+          <div class="cmd-name">1 · 提交包预检（命名 / 必含 / 大小 / 页数 → 报告 + 规范 ZIP）</div>
+<pre class="cmd">整理守护.exe precheck D:\作业\20231234_张三_实验1 --max-mb 50 --max-pages 30
+:: 目录名不规范时用 --as 指定规范名；自有规则用 --require "报告=*报告*.docx|*报告*.pdf;源码=*.py"</pre>
+        </div>
+        <div>
+          <div class="cmd-name">2 · 打包减重（排除依赖缓存，输出目录树与体积清单）</div>
+<pre class="cmd">整理守护.exe slim D:\项目\课程设计 -o D:\课程设计_交.zip --keep-git
+:: 默认不保留 .git；加 --max-mb 50 可在减重后仍超限时直接报错</pre>
+        </div>
+        <div>
+          <div class="cmd-name">3 · 实验素材归档（按实验名/日期进报告素材库）</div>
+<pre class="cmd">整理守护.exe materials D:\桌面\实验输出 --dest D:\报告素材 --watch --interval 30</pre>
+        </div>
+        <div>
+          <div class="cmd-name">4 · 截图/板书归档（日期 + 课程命名 + 每门课复习 PDF）</div>
+<pre class="cmd">整理守护.exe shots D:\截图 --dest D:\复习归档 --courses "高等数学,线性代数,数据结构"</pre>
+        </div>
+        <div>
+          <div class="cmd-name">5 · 下载目录归位（只复制不删原文件，生成今日清单）</div>
+<pre class="cmd">整理守护.exe downloads C:\Users\你\Downloads --dest D:\课资库 --courses "高等数学,线性代数" --min-age 600</pre>
+        </div>
+      </div>
+      <p style="margin:16px 0 0;font-size:13px;color:var(--sub)">任何子命令加 <code>--help</code> 都能看到完整参数；加 <code>--watch</code> 的三位会每 30 秒扫一次，Ctrl+C 退出。</p>
+    </div>
+  </section>
+
+  <!-- 边界说明 -->
+  <section class="block" id="risk">
+    <div class="wrap">
+      <div class="risk">
+        <h2>先看清楚它的边界</h2>
+        <ul>
+          <li><strong>默认只复制、不删除</strong>：下载归位、素材归档、截图归档默认都是复制；只有你显式加 <code>--move</code> 才会移动源文件，预检和打包减重只读你的目录。</li>
+          <li><strong>只碰你指定的目录</strong>：不扫全盘、不联网、不上传；规则、清单、报告全部写进你传入的输出目录。</li>
+          <li><strong>命名与关键词靠参数</strong>：提交预检默认认 <code>学号_姓名_实验X</code>，课程靠 <code>--courses</code> 关键词识别；识别不到的进「未分类」不会丢。</li>
+          <li><strong>页数识别有范围</strong>：PDF 数页对象、DOCX 读文档属性、PPTX 数幻灯片；老 <code>.doc</code> / <code>.ppt</code> 会标「未知」，不会瞎猜。</li>
+          <li><strong>复习 PDF</strong>：打包版已内置图片解码（Pillow），JPG / PNG 等常见截图格式都能合；损坏的图会被跳过并提示。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="block" id="faq" style="padding-top:8px">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">FAQ</div>
+        <h2>常见问题</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>需要装 Python 吗？</summary>
+          <p>不需要。下载的是打包好的 Windows 命令行程序，解压后直接运行 <code>整理守护.exe</code>，不装环境、不需要管理员权限。</p>
+        </details>
+        <details>
+          <summary>会不会删我的作业或下载文件？</summary>
+          <p>不会。默认全部是复制；<code>--move</code> 只有你手动加上才移动；打包减重和预检只是读目录、写新 ZIP 和报告，不改原文件夹。</p>
+        </details>
+        <details>
+          <summary>预检的规则能改吗？</summary>
+          <p>能。<code>--max-mb</code> / <code>--max-pages</code> 调体积页数上限，<code>--require</code> 自定义必含文件规则，目录名不规范时用 <code>--as 学号_姓名_实验X</code> 指定规范名。</p>
+        </details>
+        <details>
+          <summary>下载归位和课资守护是什么关系？</summary>
+          <p>思路相同：把下载目录里的课件、源码、安装包按课程关键词和扩展名归位到课资库/项目目录。现在先做成独立命令行子命令，以后课资守护做深了可以并成它的一个模块。</p>
+        </details>
+        <details>
+          <summary>现在能下载吗？</summary>
+          <p>可以，就在本页下方的「下载 Windows 版」，附大小与 SHA-256 校验；解压后运行 <code>整理守护.exe --help</code> 就能看到五个子命令。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 下载 -->
+  <section class="block" id="download" style="background:#fff;border-top:2px solid var(--line);border-bottom:2px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">DOWNLOAD</div>
+        <h2>下载 Windows 版</h2>
+        <p>免安装命令行程序：解压后打开终端输入 <code>整理守护.exe --help</code>；不会弹窗口、不需要管理员权限。</p>
+      </div>
+
+      <div class="steps" style="margin-bottom:26px">
+        <div class="step">
+          <h3>解压到任意目录</h3>
+          <p>整个文件夹放一起运行，别只把 exe 单独拖出来，否则会缺运行库；装在中文目录也可以。</p>
+        </div>
+        <div class="step">
+          <h3>在该目录打开终端</h3>
+          <p>在资源管理器地址栏输入 <code>cmd</code> 回车，或者 Shift + 右键选「在此处打开终端」。</p>
+        </div>
+        <div class="step">
+          <h3>按子命令使用</h3>
+          <p>先敲 <code>整理守护.exe --help</code> 看总览；每个子命令都能加 <code>--help</code> 看参数。</p>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+        <a class="btn btn-primary btn-lg" href="../download/zhengli-1.0-win64.zip" download>
+          下载 <span data-zl-version>v1.0</span> · zhengli-1.0-win64.zip · <span data-zl-size>15.3 MB</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+        </a>
+        <span style="font-size:12.5px;color:var(--sub)">Windows 10 / 11 x64 · zip 压缩包 · 解压后约 33 MB · 命令行程序 · 免管理员权限</span>
+      </div>
+
+      <div class="hash-box">
+        <div class="hash-row"><span>版本</span><code data-zl-version>v1.0</code></div>
+        <div class="hash-row"><span>文件名</span><code data-zl-file>zhengli-1.0-win64.zip</code></div>
+        <div class="hash-row"><span>大小</span><code data-zl-size>15.3 MB</code></div>
+        <div class="hash-row"><span>SHA-256</span><code data-zl-hash>6a928bafbdb41e17615922dff9671d792798639c50729d4aaf40c5df5aa56a5b</code></div>
+        <div class="hash-row"><span>发布日期</span><code data-zl-date>2026-12-20</code></div>
+        <div class="hash-tip">
+          下载后校验是否完整（PowerShell）：
+          <br><code>Get-FileHash .\zhengli-1.0-win64.zip -Algorithm SHA256</code>
+          <br>输出里的 Hash 应和上面这串完全相同；不一致说明下载损坏，请不要运行。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="block" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta">
+        <div>
+          <h2>先试试已经上线的姊妹篇</h2>
+          <p>《版本守护》管作业版本，《视刷守护》盯视频任务点，《整理守护》负责交之前和收之后的整理，都是本地运行、数据不往外走。</p>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a class="btn btn-primary btn-lg" href="../banben/">看看版本守护</a>
+          <a class="btn btn-ghost btn-lg" href="../shishua/">看看视刷守护</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <div>整理守护 v1.0 ｜ 本地命令行小工具，与任何学校或平台无隶属关系</div>
+    <div>
+      <a href="../">首页</a>
+      &nbsp;·&nbsp;
+      <a href="../banben/">版本守护</a>
+      &nbsp;·&nbsp;
+      <a href="../shishua/">视刷守护</a>
+      &nbsp;·&nbsp;
+      <a href="../download/">下载页</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // 版本号、大小、SHA-256 都从 download/zhengli.json 读，避免页面写死值和文件不一致
+  (function () {
+    var fmt = function (b) { return (b / 1048576).toFixed(1) + ' MB'; };
+    var qa = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+    fetch('../download/zhengli.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('manifest'); return r.json(); })
+      .then(function (v) {
+        qa('[data-zl-version]').forEach(function (n) { n.textContent = 'v' + v.version; });
+        qa('[data-zl-size]').forEach(function (n) { n.textContent = fmt(v.size); });
+        qa('a[download]').forEach(function (a) { a.href = '../download/' + v.file; });
+        var hash = document.querySelector('[data-zl-hash]');
+        if (hash) hash.textContent = v.sha256;
+        var file = document.querySelector('[data-zl-file]');
+        if (file) file.textContent = v.file;
+        var date = document.querySelector('[data-zl-date]');
+        if (date) date.textContent = v.released;
+      })
+      .catch(function () {});
+  })();
+</script>
+
+</body>
+</html>

@@ -14,6 +14,7 @@
 | **课资守护** | 盯课程群文件、学习通任务点和教务通知，自动归档 | Windows 桌面（PyQt5 + 本地面板） | [`课资守护/`](课资守护/) |
 | **版本守护** | 把同一份作业的多个版本自动归组、对比、找回旧版 | Windows 桌面（PyQt5 + 本地面板） | [`版本守护/`](版本守护/) |
 | **视刷守护** | 盯学习通视频任务点，排队打开章节页、看完自动切下一节 | Windows 桌面（PyQt5 + 本地面板） | [`视刷守护/`](视刷守护/) |
+| **整理守护** | 命令行五合一：提交包预检、打包减重、实验素材归档、截图板书归档、下载归位 | Windows 命令行（PyInstaller） | [`整理守护/`](整理守护/) |
 | **在线小工具** | 12 个纯前端单页：JSON 整理、时间戳、Base64/URL 编解码、UUID、密码机、字数、文本对比、二维码、番茄钟、抽签、键屏检测 | 静态单页（断网可用） | [`火花守护-官网/tools/`](火花守护-官网/tools/) |
 | **官网** | 工具集主页、各工具落地页与下载页 | 纯静态站点 | [`火花守护-官网/`](火花守护-官网/) |
 | **云函数示例** | CloudBase HTTP 云函数（hello） | Node.js | [`cloudfunctions/`](cloudfunctions/) |
@@ -47,6 +48,7 @@
 ├─ 课资守护/            # 课程资料归档 + 学习通任务点（app/ web/ tests/）
 ├─ 版本守护/            # 作业版本归组与对比（app/ web/ tests/）
 ├─ 视刷守护/            # 学习通视频任务点排队与连播（app/ web/ tests/）
+├─ 整理守护/            # 命令行五合一：提交预检 / 打包减重 / 素材与截图归档 / 下载归位（app/ tests/）
 ├─ 火花守护-官网/       # 官网静态站点（index.html / tools.json / download/ / 各工具落地页）
 ├─ ops/                 # 自动化校验 / 巡检 / 一键发版脚本 + Playwright 冒烟 + 自测（Node）
 ├─ .github/workflows/   # GitHub Actions：CI（校验/冒烟/单测）+ 自动部署 + 每 6 小时线上巡检
@@ -133,6 +135,22 @@ cd 视刷守护
 python -m pytest tests -q
 ```
 
+### 整理守护（命令行）
+
+```bat
+cd 整理守护
+python main.py --help
+python main.py precheck D:\作业\20231234_张三_实验1 --max-mb 50 --max-pages 30   :: 预检报告 + 规范 ZIP
+python main.py slim D:\项目\课程设计 -o D:\课程设计_交.zip --keep-git             :: 排除依赖缓存再打包，出体积清单
+python main.py materials D:\桌面\实验输出 --dest D:\报告素材 --watch              :: 按实验名/日期归档素材
+python main.py shots D:\截图 --dest D:\复习归档 --courses "高等数学,线性代数"       :: 重命名归档 + 每门课复习 PDF
+python main.py downloads C:\Users\你\Downloads --dest D:\课资库 --courses "高等数学" :: 只复制不删原文件，出今日清单
+```
+
+- 五个子命令分别对应：提交包预检、打包减重、实验素材归档、截图/板书归档、下载目录归位；默认只复制不删原文件，只有 `--move` 才移动
+- 复习 PDF 生成依赖 Pillow；打包版已内置，源码运行需 `pip install pillow`
+- 测试：`cd 整理守护 && python -m pytest tests -q`（14 个用例，覆盖预检规则、减重排除、归档幂等、截图重命名与 PDF、下载归位）
+
 ### 官网（静态站点）
 
 ```bat
@@ -201,6 +219,16 @@ pyinstaller --noconfirm --windowed --name 视刷守护 ^
   --distpath dist --workpath build main.py
 ```
 
+**整理守护**（命令行版，体积小很多，不需要 Qt）：
+
+```bat
+cd 整理守护
+pyinstaller --noconfirm --console --name 整理守护 ^
+  --exclude-module PyQt5 --exclude-module PySide6 --exclude-module PySide2 --exclude-module PyQt6 --exclude-module tkinter ^
+  --exclude-module numpy --exclude-module matplotlib --exclude-module cv2 ^
+  --distpath dist --workpath build main.py
+```
+
 打包注意事项（都是踩过的坑）：
 
 - **打包前先把 conda 的运行库目录加进 PATH**（Git Bash：`PATH="/d/anaconda3/Library/bin:$PATH" python -m PyInstaller ...`，cmd：`set PATH=D:\anaconda3\Library\bin;%PATH%`）。
@@ -211,7 +239,8 @@ pyinstaller --noconfirm --windowed --name 视刷守护 ^
 - 装在中文目录时，打包版会自动创建英文目录联接重启一次（`main.py` 里的 `_relaunch_via_ascii_link`），
   数据仍写回真实安装目录（环境变量 `COURSEGUARD_HOME` / `VERSIONGUARD_HOME` / `VIDEOGUARD_HOME`）。
 - 升级时**不要覆盖 `data/`**：里面是监控配置、索引库，可能还有你自己粘贴的学习通 Cookie。
-- 课资守护打包完成后，把 `dist_kezi\课资守护` 里的**内容**（`_internal` 与 exe，不要多包一层目录）压缩成 zip 上传官网，别只发 exe；版本守护、视刷守护同理（`banben-1.0-win64.zip`、`shishua-1.0-win64.zip`）。
+- 课资守护打包完成后，把 `dist_kezi\课资守护` 里的**内容**（`_internal` 与 exe，不要多包一层目录）压缩成 zip 上传官网，别只发 exe；版本守护、视刷守护、整理守护同理（`banben-1.0-win64.zip`、`shishua-1.0-win64.zip`、`zhengli-1.0-win64.zip`）。
+- 命令行程序在 GBK 控制台里不要直接 print ✔/✘ 这类非 GBK 符号，会 `UnicodeEncodeError`；用「通过 / 提示 / 失败」这种中文文字即可（markdown 报告里可以保留符号）。
 - 每次打包后先把 `data/` 删掉再压缩，别把本机配置和索引库发出去。
 
 ### 官网发布
@@ -227,7 +256,7 @@ npm run release -- --tool kezi --version 1.4 --zip D:\build\kezi-1.4-win64.zip ^
 手动发布仍然可行：
 
 1. 把新的 zip 放进 `火花守护-官网/download/`，删掉旧版本包；
-2. 更新 `download/kezi.json`、`download/banben.json`、`download/shishua.json`、`download/version.json` 的 `version` / `file` / `size` / `sha256` / `released`；落地页里写死的后备文件名、大小、哈希也一起改成新值；
+2. 更新 `download/kezi.json`、`download/banben.json`、`download/shishua.json`、`download/zhengli.json`、`download/version.json` 的 `version` / `file` / `size` / `sha256` / `released`；落地页里写死的后备文件名、大小、哈希也一起改成新值；
 3. 更新 `tools.json` 里的版本号与下载链接，详情链接加 `?v=新版本` 绕过静态托管缓存；
 4. `npm run validate` 确认全部一致后，再用 `tcb hosting deploy` 上传并跑 `npm run validate:online` 复核。
 

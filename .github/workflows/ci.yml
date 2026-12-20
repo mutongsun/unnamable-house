@@ -57,7 +57,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install --upgrade pip pytest
+      - run: python -m pip install --upgrade pip pytest pillow
       - name: 课资守护
         run: python -m pytest tests -q
         working-directory: 课资守护
@@ -67,6 +67,9 @@ jobs:
       - name: 视刷守护
         run: python -m pytest tests -q
         working-directory: 视刷守护
+      - name: 整理守护
+        run: python -m pytest tests -q
+        working-directory: 整理守护
 
   unit-windows:
     name: 单元测试（火花守护，Windows）

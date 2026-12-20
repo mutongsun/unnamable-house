@@ -18,6 +18,7 @@ step bash -c 'cd 火花守护 && python -m pytest tests -q'
 step bash -c 'cd 课资守护 && python -m pytest tests -q'
 step bash -c 'cd 版本守护 && python -m pytest tests -q'
 step bash -c 'cd 视刷守护 && python -m pytest tests -q'
+step bash -c 'cd 整理守护 && python -m pytest tests -q'
 if [ "${SKIP_E2E:-0}" != "1" ]; then
   step npx playwright test
 fi

@@ -24,6 +24,7 @@ export const PAGE_BY_MANIFEST = {
   'kezi.json': ['kezi/index.html'],
   'banben.json': ['banben/index.html'],
   'shishua.json': ['shishua/index.html'],
+  'zhengli.json': ['zhengli/index.html'],
 };
 
 const STATUSES = ['已上线', '内测中', '规划中'];
