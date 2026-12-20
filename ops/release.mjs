@@ -8,7 +8,7 @@
  *
  * 可选参数：
  *   --file 自定义安装包文件名（默认沿用旧文件名，把旧版本号替换成新版本号）
- *   --notes 更新日志说明；--title 更新日志标题
+ *   --notes 更新日志说明；--title 更新日志标题；--tag 更新日志标签（默认用工具名）
  *   --no-git     只改文件，不提交/不推送
  *   --deploy     提交推送后顺手用 tcb 部署并线上复核
  *   --base URL   线上地址（配合 --deploy 使用）
@@ -23,7 +23,7 @@ const TOOL_MANIFEST = { huohua: 'version.json', kezi: 'kezi.json', banben: 'banb
 const CLOUDBASE_ENV = 'curved-barracuda-d3e5huo3346f130';
 
 function parseArgs(argv) {
-  const opts = { tool: '', version: '', zip: '', file: '', title: '', notes: '', noGit: false, deploy: false, base: DEFAULT_BASE };
+  const opts = { tool: '', version: '', zip: '', file: '', title: '', notes: '', tag: '', noGit: false, deploy: false, base: DEFAULT_BASE };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a === '--tool') opts.tool = argv[++i];
@@ -32,6 +32,7 @@ function parseArgs(argv) {
     else if (a === '--file') opts.file = argv[++i];
     else if (a === '--title') opts.title = argv[++i];
     else if (a === '--notes') opts.notes = argv[++i];
+    else if (a === '--tag') opts.tag = argv[++i];
     else if (a === '--no-git') opts.noGit = true;
     else if (a === '--deploy') opts.deploy = true;
     else if (a === '--base') opts.base = argv[++i];
@@ -39,10 +40,6 @@ function parseArgs(argv) {
     else throw new Error(`不认识的参数：${a}`);
   }
   return opts;
-}
-
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 }
 
 function run(cmd, args, opts = {}) {
@@ -160,24 +157,22 @@ function main() {
     }
   }
 
-  // 4) 首页更新日志追加一条（插在最上面）
+  // 4) 更新日志追加一条（changelog.json 最新在前，插在最上面；首页与 /changelog/ 共用）
   {
-    let html = readFileSync(indexPage, 'utf8');
-    const title = escapeHtml(opts.title || `${tool.name} ${newTag} 发布`);
-    const notes = escapeHtml(opts.notes || `${tool.name} 更新到 ${newTag}，安装包已更新，附大小与 SHA-256 校验。`);
-    const item = [
-      '        <div class="log-item">',
-      `          <div class="log-date">${released}</div>`,
-      `          <h3>${title}</h3>`,
-      `          <p>${notes}</p>`,
-      '        </div>',
-      '',
-    ].join('\n');
-    const anchor = '<div class="log-line">\n';
-    if (!html.includes(anchor)) throw new Error('首页里找不到更新日志容器 <div class="log-line">');
-    html = html.replace(anchor, anchor + item);
-    writeFileSync(indexPage, html);
-    if (!changed.includes(indexPage)) changed.push(indexPage);
+    const clPath = join(SITE_DIR, 'changelog.json');
+    let list = [];
+    if (existsSync(clPath)) {
+      list = JSON.parse(readFileSync(clPath, 'utf8'));
+      if (!Array.isArray(list)) throw new Error('changelog.json 顶层不是数组');
+    }
+    list.unshift({
+      date: released,
+      tag: opts.tag || tool.name,
+      title: opts.title || `${tool.name} ${newTag} 发布`,
+      body: opts.notes || `${tool.name} 更新到 ${newTag}，安装包已更新，附大小与 SHA-256 校验。`,
+    });
+    writeFileSync(clPath, JSON.stringify(list, null, 2) + '\n');
+    if (!changed.includes(clPath)) changed.push(clPath);
   }
 
   // 5) 本地校验（失败就停在这里，不提交）

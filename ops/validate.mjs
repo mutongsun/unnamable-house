@@ -31,14 +31,14 @@ const STATUSES = ['已上线', '内测中', '规划中'];
 const CATEGORIES = ['windows', 'web', 'web-tool', 'script', 'archived'];
 const ACT_TYPES = ['primary', 'secondary', 'ghost'];
 const REQUIRED_FILES = [
-  'index.html', 'site.css', 'tools.json',
+  'index.html', 'site.css', 'tools.json', 'changelog.json', 'changelog/index.html',
   'huohua/index.html', 'kezi/index.html', 'banben/index.html', 'shishua/index.html',
   'download/index.html',
   'sparkguard/index.html', 'sparkguard/targets.html', 'sparkguard/logs.html', 'sparkguard/settings.html',
   'assets/owner.png', 'assets/owner-calligraphy.jpg',
 ];
 const ONLINE_PAGES = [
-  '/', '/huohua/', '/kezi/', '/banben/', '/shishua/', '/download/',
+  '/', '/changelog/', '/changelog.json', '/huohua/', '/kezi/', '/banben/', '/shishua/', '/download/',
   '/sparkguard/', '/sparkguard/targets.html', '/sparkguard/logs.html', '/sparkguard/settings.html',
   '/sparkguard/api.js', '/sparkguard/app.js', '/sparkguard/mock.js', '/sparkguard/styles.css',
   '/site.css', '/assets/owner.png', '/assets/owner-calligraphy.jpg',
@@ -311,25 +311,56 @@ export function validateLocal(siteDir = SITE_DIR, report = new Report()) {
   }
   report.check('站内链接与资源引用', linkIssues.length === 0, linkIssues.slice(0, 8).join('；'), `${linkCount} 个站内引用均可解析`);
 
-  // 7) 首页更新日志格式
-  const entries = [];
-  for (const hit of indexHtml.matchAll(
-    /<div class="log-date">([\s\S]*?)<\/div>\s*<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g,
-  )) {
-    entries.push({ date: hit[1].trim(), title: hit[2].replace(/<[^>]+>/g, '').trim(), body: hit[3].replace(/<[^>]+>/g, '').trim() });
+  // 7) 更新日志 changelog.json（首页只显示最近几条，/changelog/ 展示全部）
+  let entries = [];
+  try {
+    entries = JSON.parse(read('changelog.json'));
+    if (!Array.isArray(entries)) throw new Error('顶层不是数组');
+  } catch (err) {
+    report.fail('更新日志 changelog.json 解析', String(err.message || err));
+    entries = [];
   }
   const clIssues = [];
   if (entries.length < 3) clIssues.push(`更新日志只有 ${entries.length} 条`);
   entries.forEach((e, idx) => {
-    if (!validDate(e.date)) clIssues.push(`第 ${idx + 1} 条日期非法：${e.date}`);
-    if (idx > 0 && e.date > entries[idx - 1].date) clIssues.push(`日期不是从新到旧：${e.date} 在 ${entries[idx - 1].date} 之后`);
-    if (e.title.length < 4) clIssues.push(`第 ${idx + 1} 条标题太短`);
-    if (e.body.length < 8) clIssues.push(`第 ${idx + 1} 条说明太短`);
-    for (const v of e.title.match(/v\d+(?:\.\d+)+/g) || []) {
+    const label = `第 ${idx + 1} 条`;
+    if (!e || typeof e !== 'object' || Array.isArray(e)) {
+      clIssues.push(`${label}不是对象`);
+      return;
+    }
+    const extra = Object.keys(e).filter((k) => !['date', 'tag', 'title', 'body'].includes(k));
+    if (extra.length) clIssues.push(`${label}有未知字段：${extra.join('、')}`);
+    if (!validDate(String(e.date || ''))) clIssues.push(`${label}日期非法：${e.date}`);
+    if (idx > 0 && String(e.date) > String((entries[idx - 1] || {}).date || '')) {
+      clIssues.push(`${label}日期不是从新到旧：${e.date} 在 ${entries[idx - 1].date} 之后`);
+    }
+    if (e.tag != null && (typeof e.tag !== 'string' || !e.tag.trim() || e.tag.length > 12 || /[<>]/.test(e.tag))) {
+      clIssues.push(`${label}tag 非法：${e.tag}`);
+    }
+    const title = typeof e.title === 'string' ? e.title.trim() : '';
+    const body = typeof e.body === 'string' ? e.body.trim() : '';
+    if (title.length < 4) clIssues.push(`${label}标题太短`);
+    if (body.length < 8) clIssues.push(`${label}说明太短`);
+    if (/[<>]/.test(title) || /[<>]/.test(body)) clIssues.push(`${label}含尖括号（页面按纯文本渲染，不要写 HTML）`);
+    for (const v of title.match(/v\d+(?:\.\d+)+/g) || []) {
       if (!/^v\d+\.\d+(?:\.\d+)?$/.test(v)) clIssues.push(`版本号格式不对：${v}`);
     }
   });
-  report.check('更新日志（首页内联）', clIssues.length === 0, clIssues.join('；'), `${entries.length} 条，日期倒序、字段齐全`);
+  report.check('更新日志 changelog.json', clIssues.length === 0, clIssues.slice(0, 8).join('；'), `${entries.length} 条，日期倒序、字段齐全`);
+
+  // 8) 首页与完整更新日志页对 changelog.json 的引用
+  const clPageIssues = [];
+  if (!indexHtml.includes('changelog.json')) clPageIssues.push('首页没读取 changelog.json');
+  if (!/id=["']changelog["']/.test(indexHtml)) clPageIssues.push('首页缺少 #changelog 区块');
+  if (!indexHtml.includes('href="/changelog/"')) clPageIssues.push('首页缺少 /changelog/ 完整日志链接');
+  const clPagePath = join(siteDir, 'changelog/index.html');
+  if (existsSync(clPagePath)) {
+    const clPageHtml = readFileSync(clPagePath, 'utf8');
+    if (!clPageHtml.includes('changelog.json')) clPageIssues.push('changelog/index.html 没读取 changelog.json');
+  } else {
+    clPageIssues.push('缺少 changelog/index.html');
+  }
+  report.check('更新日志页面引用', clPageIssues.length === 0, clPageIssues.join('；'), '首页只展示最近几条并链接到 /changelog/ 完整页');
 
   return report;
 }
@@ -419,6 +450,7 @@ export async function validateOnline({
     if (!html.includes('不可名状之屋')) problems.push('缺站点标题');
     if (!html.includes('OUR PROMISE')) problems.push('缺信任声明区块');
     if (!html.includes('tools.json')) problems.push('首页没请求 tools.json');
+    if (!html.includes('changelog.json')) problems.push('首页没请求 changelog.json');
     report.check('线上首页', problems.length === 0, problems.join('；'), `HTTP 200 · ${html.length} 字节`);
   } catch (err) {
     report.fail('线上首页', String(err.message || err));
@@ -435,6 +467,23 @@ export async function validateOnline({
     report.check('线上 tools.json', problems.length === 0, problems.join('；'), `${remote.length} 条工具，与仓库一致`);
   } catch (err) {
     report.fail('线上 tools.json', String(err.message || err));
+  }
+
+  // 2b) 更新日志一致（首页最近几条与 /changelog/ 都读它）
+  try {
+    const res = await request(`${root}/changelog.json${bust()}`, { timeout });
+    const remote = await res.json();
+    const problems = [];
+    if (res.status !== 200) problems.push(`HTTP ${res.status}`);
+    if (!Array.isArray(remote) || !remote.length) problems.push('不是非空数组');
+    const clPath = join(siteDir, 'changelog.json');
+    if (siteDir && existsSync(clPath)) {
+      const local = JSON.parse(readFileSync(clPath, 'utf8'));
+      if (JSON.stringify(remote) !== JSON.stringify(local)) problems.push('与仓库里的 changelog.json 不一致');
+    }
+    report.check('线上 changelog.json', problems.length === 0, problems.join('；'), `${remote.length} 条更新，与仓库一致`);
+  } catch (err) {
+    report.fail('线上 changelog.json', String(err.message || err));
   }
 
   // 3) 清单一致 + 安装包可达且大小一致

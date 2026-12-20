@@ -49,7 +49,7 @@
 ├─ 版本守护/            # 作业版本归组与对比（app/ web/ tests/）
 ├─ 视刷守护/            # 学习通视频任务点排队与连播（app/ web/ tests/）
 ├─ 整理守护/            # 命令行五合一：提交预检 / 打包减重 / 素材与截图归档 / 下载归位（app/ tests/）
-├─ 火花守护-官网/       # 官网静态站点（index.html / tools.json / download/ / 各工具落地页）
+├─ 火花守护-官网/       # 官网静态站点（index.html / tools.json / changelog.json / changelog/ 完整更新日志页 / download/ / 各工具落地页）
 ├─ ops/                 # 自动化校验 / 巡检 / 一键发版脚本 + Playwright 冒烟 + 自测（Node）
 ├─ .github/workflows/   # GitHub Actions：CI（校验/冒烟/单测）+ 自动部署 + 每 6 小时线上巡检
 ├─ package.json         # npm 脚本入口（validate / test:e2e / monitor / release）
@@ -161,6 +161,7 @@ python -m http.server 8899
 
 - 工具卡片来自 [`tools.json`](火花守护-官网/tools.json)，新增工具只需加一条 JSON；在线小工具统一放 `火花守护-官网/tools/<id>/index.html`，`category` 用 `web-tool`，首页「在线小工具」胶囊会自动筛出来
 - 下载页版本号/大小/SHA-256 从 [`download/kezi.json`](火花守护-官网/download/kezi.json) 动态读取
+- 更新日志来自 [`changelog.json`](火花守护-官网/changelog.json)（数组，最新在前，每条 `date` / `tag` / `title` / `body`，均按纯文本渲染）：首页 `#changelog` 只展示最近 6 条，完整记录在 `/changelog/` 页，按月分组并支持关键词搜索与按工具筛选；新增一条只需在数组最前面插一条，或直接用 `npm run release` 自动写入
 
 ### cloudfunctions（CloudBase 云函数）
 
@@ -252,13 +253,15 @@ npm run release -- --tool kezi --version 1.4 --zip D:\build\kezi-1.4-win64.zip ^
   --title "课资守护 v1.4 · 某某改进" --notes "这次改了什么……" --deploy
 ```
 
+更新日志会自动插到 `火花守护-官网/changelog.json` 最前面，`tag` 默认取工具名（如「课资守护」），也可以用 `--tag "官网"` 之类覆盖；首页和 `/changelog/` 都读这一份数据。
 不带 `--deploy` 时只提交并推送，由 GitHub Actions 在 main 上自动部署（需先配好 Secrets，见下文）。
 手动发布仍然可行：
 
 1. 把新的 zip 放进 `火花守护-官网/download/`，删掉旧版本包；
 2. 更新 `download/kezi.json`、`download/banben.json`、`download/shishua.json`、`download/zhengli.json`、`download/version.json` 的 `version` / `file` / `size` / `sha256` / `released`；落地页里写死的后备文件名、大小、哈希也一起改成新值；
-3. 更新 `tools.json` 里的版本号与下载链接，详情链接加 `?v=新版本` 绕过静态托管缓存；
-4. `npm run validate` 确认全部一致后，再用 `tcb hosting deploy` 上传并跑 `npm run validate:online` 复核。
+3. 在 `changelog.json` 数组最前面插入一条 `{ "date", "tag", "title", "body" }`（不要写 HTML 标签，页面按纯文本渲染）；
+4. 更新 `tools.json` 里的版本号与下载链接，详情链接加 `?v=新版本` 绕过静态托管缓存；
+5. `npm run validate` 确认全部一致后，再用 `tcb hosting deploy` 上传并跑 `npm run validate:online` 复核。
 
 > CI 的部署 job 会在 `tcb hosting deploy` 之后自动补传 zip：`download/*.zip` 被 `.gitignore` 忽略、checkout 里没有，流水线会按 `download/*.json` 里的 `file` 从线上把已上传的 zip 拉回 `火花守护-官网/download/`，再用 `tcb hosting deploy <本地 zip> download/<文件名>` 只补传这一个文件，所以新清单指向的 zip 不会在线上 404。**首次发布的新文件名**线上还没有，仍需本地 `tcb hosting deploy` 传一次（CI 日志会给出 warning 提示）。
 
@@ -270,8 +273,8 @@ npm run release -- --tool kezi --version 1.4 --zip D:\build\kezi-1.4-win64.zip ^
 改代码 / tools.json / 发新版
         ↓ git push / PR
 CI（.github/workflows/ci.yml）
-  ├─ ops/validate.mjs：tools.json 字段、id 唯一、清单 ↔ 版本 ↔ SHA-256 ↔ 落地页、站内链接、更新日志格式
-  ├─ Playwright 冒烟：首页卡片/搜索/筛选、下载按钮、在线演示跳转、375px 不溢出
+  ├─ ops/validate.mjs：tools.json 字段、id 唯一、清单 ↔ 版本 ↔ SHA-256 ↔ 落地页、站内链接、changelog.json 格式与页面引用
+  ├─ Playwright 冒烟：首页卡片/搜索/筛选、更新日志页搜索与筛选、下载按钮、在线演示跳转、375px 不溢出
   └─ pytest：火花守护（Windows）、课资守护、版本守护、视刷守护
         ↓ 合并 main（四项全绿）
 CD：自动部署 火花守护-官网/ 到 CloudBase 静态托管（需仓库 Secrets）→ 发布后线上复核
@@ -285,7 +288,7 @@ CD：自动部署 火花守护-官网/ 到 CloudBase 静态托管（需仓库 Se
 npm install                          # 只装 Playwright 测试依赖（官网本身零依赖）
 npx playwright install chromium      # 首次需要下载浏览器
 npm run validate                     # 本地官网校验（清单 / 链接 / 更新日志 / 本地有 zip 时核对哈希）
-npm run validate:online              # 再查一遍线上：tools.json 一致、安装包大小、各页面 200
+npm run validate:online              # 再查一遍线上：tools.json 与 changelog.json 一致、安装包大小、各页面 200
 npm run test:ops                     # 校验脚本自身的单元测试（node --test）
 npm run test:e2e                     # Playwright 端到端冒烟（自动起本地静态服务器 4321）
 npm run monitor                      # 线上巡检（等价于 validate:online，带本地日志 ops/logs/）

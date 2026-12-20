@@ -115,6 +115,14 @@
   .feat-points li{display:flex;gap:8px;align-items:flex-start}
   .feat-points svg{flex:none;margin-top:4px;color:var(--green)}
   .feat-actions{display:flex;gap:10px;flex-wrap:wrap}
+  /* 合并精选卡片：内容与右侧预览成套切换 */
+  .feat-copy{min-width:0}
+  .feat-slide[hidden]{display:none}
+  .feat-stage{position:relative;min-width:0;border-radius:14px;cursor:pointer;outline:none}
+  .feat-stage .preview{transition:transform .14s ease,box-shadow .14s ease}
+  .feat-stage:hover .preview{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--border)}
+  .feat-stage:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+  .feat-swap{position:absolute;top:6px;right:6px;z-index:4;display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:var(--bg);border:2px solid var(--border);box-shadow:2px 2px 0 var(--border);font-family:var(--mono);font-size:10.5px;font-weight:800;color:var(--ink);white-space:nowrap;pointer-events:none}
 
   /* 界面预览（静态示意） */
   .preview{border:2px solid var(--border);border-radius:14px;background:#fff;overflow:hidden;box-shadow:var(--shadow)}
@@ -199,14 +207,16 @@
   .trust-list p{margin:0;font-size:13px;color:var(--ink-soft);line-height:1.85}
 
   /* ---------- 更新日志 ---------- */
-  .log-line{position:relative;padding-left:28px}
-  .log-line::before{content:"";position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:var(--border)}
-  .log-item{position:relative;padding:0 0 26px}
-  .log-item:last-child{padding-bottom:0}
-  .log-item::before{content:"";position:absolute;left:-28px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--border)}
+  .log-line{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;row-gap:24px}
+  .log-item{position:relative;padding:0 0 0 28px}
+  .log-item::before{content:"";position:absolute;left:10px;top:14px;bottom:0;width:2px;background:var(--border)}
+  .log-item::after{content:"";position:absolute;left:5px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--border)}
+  .log-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .log-date{font-family:var(--mono);font-size:11.5px;color:var(--muted);letter-spacing:.02em}
-  .log-item h3{margin:2px 0 4px;font-size:14.5px;font-family:var(--display);font-weight:900}
-  .log-item p{margin:0;font-size:13px;color:var(--ink-soft);max-width:760px}
+  .log-tag{font-size:11px;font-weight:700;line-height:1.6;padding:0 8px;border-radius:999px;background:#fff;border:2px solid var(--border);box-shadow:1.5px 1.5px 0 var(--border);white-space:nowrap}
+  .log-item h3{margin:3px 0 4px;font-size:14.5px;font-family:var(--display);font-weight:900;line-height:1.55}
+  .log-item p{margin:0;font-size:13px;color:var(--ink-soft);line-height:1.78}
+  .log-foot{display:flex;justify-content:center;margin-top:26px}
 
   /* ---------- 关于 / 屋主 ---------- */
   .about{background:var(--ink);color:#F5F1E8;border:2px solid var(--border);border-radius:18px;padding:40px;display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap;align-items:center;box-shadow:var(--shadow-lg)}
@@ -247,7 +257,7 @@
     .hero-grid{grid-template-columns:minmax(0,1fr);gap:36px}
     .hero h1{font-size:38px}
     .feature{grid-template-columns:minmax(0,1fr);padding:24px}
-    .preview{order:-1}
+    .feat-stage{order:-1}
     .trust{grid-template-columns:minmax(0,1fr)}
     .trust-head{padding:28px 26px}
     .trust-list{padding:6px 26px 14px}
@@ -264,6 +274,7 @@
     .pv-table.ss .pv-tr span{white-space:normal;line-height:1.35}
     .trust-list{padding:4px 20px 10px}
     .trust-list li{gap:10px}
+    .log-line{grid-template-columns:minmax(0,1fr);row-gap:22px}
     .search-box input{width:100%}
     .tool-filter{width:100%}
     .about{padding:28px 22px}
@@ -315,7 +326,7 @@
         <div class="hero-cta">
           <a class="btn btn-primary btn-lg" href="#tools">浏览全部工具</a>
           <a class="btn btn-lg" href="/huohua/">直达火花守护</a>
-          <a class="btn btn-lg" href="#featured-ss">新上线 · 视刷守护</a>
+          <a class="btn btn-lg" href="#featured" data-feat="1">新上线 · 视刷守护</a>
         </div>
         <div class="chips">
           <span class="chip"><span class="dot"></span>无广告无登录</span>
@@ -372,131 +383,131 @@
     </div>
   </div>
 
-  <!-- 精选工具 -->
+  <!-- 精选工具：火花守护 / 视刷守护 合并为一张卡片，点击右侧预览切换 -->
   <section class="block" id="featured" style="padding-top:8px">
     <div class="wrap">
-      <div class="feature">
-        <div>
-          <div class="feat-top">
-            <div class="kicker">FEATURED</div>
-            <span class="tagline live">已上线</span>
-            <span class="tagline" data-dl-version>v1.2.1</span>
+      <div class="feature" id="feat-card">
+        <div class="feat-copy">
+          <!-- 火花守护 -->
+          <div class="feat-slide" data-slide="0">
+            <div class="feat-top">
+              <div class="kicker">FEATURED</div>
+              <span class="tagline live">已上线</span>
+              <span class="tagline" data-dl-version>v1.2.1</span>
+            </div>
+            <h2>火花守护</h2>
+            <p>
+              到点自动打开抖音电脑版，给名单里的好友和群聊发一个「续火花」表情；
+              也能先扫描私信列表，告诉你谁是今天还没发的那几个。
+            </p>
+            <ul class="feat-points">
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>窗口内模拟真人点击，不接任何非官方接口</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>只有聊天里真的出现新气泡才算「我方已发」</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>名单、记录、日志全部存在你本机的 data 目录</li>
+            </ul>
+            <div class="feat-actions">
+              <a class="btn btn-primary" href="/download/sparkguard-v1.2.1-win64.zip" download>
+                下载 Windows 版
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+              </a>
+              <a class="btn" href="/sparkguard/">在线体验界面</a>
+              <a class="btn" href="/huohua/">查看使用说明</a>
+            </div>
           </div>
-          <h2>火花守护</h2>
-          <p>
-            到点自动打开抖音电脑版，给名单里的好友和群聊发一个「续火花」表情；
-            也能先扫描私信列表，告诉你谁是今天还没发的那几个。
-          </p>
-          <ul class="feat-points">
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>窗口内模拟真人点击，不接任何非官方接口</li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>只有聊天里真的出现新气泡才算「我方已发」</li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>名单、记录、日志全部存在你本机的 data 目录</li>
-          </ul>
-          <div class="feat-actions">
-            <a class="btn btn-primary" href="/download/sparkguard-v1.2.1-win64.zip" download>
-              下载 Windows 版
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
-            </a>
-            <a class="btn" href="/sparkguard/">在线体验界面</a>
-            <a class="btn" href="/huohua/">查看使用说明</a>
+
+          <!-- 视刷守护 -->
+          <div class="feat-slide" data-slide="1" hidden>
+            <div class="feat-top">
+              <div class="kicker">NEW · 新上线</div>
+              <span class="tagline live">已上线</span>
+              <span class="tagline">v1.0</span>
+            </div>
+            <h2>视刷守护</h2>
+            <p>
+              盯住学习通课程的章节页，把还没完成的视频任务点排成清单；点「开始连播」后按顺序打开章节页、
+              定时复查完成状态，看完一节自动切下一节，不用再对着一排章节猜下一个看哪个。
+            </p>
+            <ul class="feat-points">
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>只读检查章节页，Cookie 只存本机，不上传也不改学习通数据</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>连播时定时复查，当前这节显示「已完成」就自动打开下一个未完成项</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>不伪造观看进度：视频在浏览器里正常播放（可静音），程序负责排队和盯进度</li>
+            </ul>
+            <div class="feat-actions">
+              <a class="btn btn-primary" href="/download/shishua-1.0-win64.zip" download>
+                下载 Windows 版
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+              </a>
+              <a class="btn" href="/shishua/">查看说明与校验</a>
+            </div>
           </div>
         </div>
 
-        <div class="preview" aria-hidden="true">
-          <div class="pv-bar">
-            <i></i><i></i><i></i><span>火花守护 v1.2.1 — 抖音续火花本地工具</span>
-          </div>
-          <div class="pv-body">
-            <div class="pv-side">
-              <div class="pv-brand"><i></i>火花守护</div>
-              <div class="pv-nav">
-                <div class="on">守护总览</div>
-                <div>续火花名单</div>
-                <div>运行记录</div>
-                <div>设置与说明</div>
+        <div class="feat-stage" id="feat-stage" role="button" tabindex="0" aria-label="当前预览：火花守护，点击切换到视刷守护">
+          <div class="preview feat-slide" data-slide="0" aria-hidden="true">
+            <div class="pv-bar">
+              <i></i><i></i><i></i><span>火花守护 v1.2.1 — 抖音续火花本地工具</span>
+            </div>
+            <div class="pv-body">
+              <div class="pv-side">
+                <div class="pv-brand"><i></i>火花守护</div>
+                <div class="pv-nav">
+                  <div class="on">守护总览</div>
+                  <div>续火花名单</div>
+                  <div>运行记录</div>
+                  <div>设置与说明</div>
+                </div>
+              </div>
+              <div class="pv-main">
+                <div class="pv-h">今日进度</div>
+                <div class="pv-stats">
+                  <div class="pv-stat"><b>22</b><span>已启用对象</span></div>
+                  <div class="pv-stat g"><b>22</b><span>我方已发</span></div>
+                  <div class="pv-stat"><b>0</b><span>待发送</span></div>
+                </div>
+                <div class="pv-table">
+                  <div class="pv-tr h"><span>名称</span><span>内容</span><span>状态</span></div>
+                  <div class="pv-tr"><span>小周</span><span>续火花</span><span class="ok">已发</span></div>
+                  <div class="pv-tr"><span>阿洋</span><span>续火花</span><span class="ok">已发</span></div>
+                  <div class="pv-tr"><span>小佩</span><span>续火花</span><span class="ok">已发</span></div>
+                  <div class="pv-tr"><span>悠悠</span><span>续火花</span><span class="ok">已发</span></div>
+                  <div class="pv-tr"><span>懒猫</span><span>续火花</span><span class="ok">已发</span></div>
+                </div>
               </div>
             </div>
-            <div class="pv-main">
-              <div class="pv-h">今日进度</div>
-              <div class="pv-stats">
-                <div class="pv-stat"><b>22</b><span>已启用对象</span></div>
-                <div class="pv-stat g"><b>22</b><span>我方已发</span></div>
-                <div class="pv-stat"><b>0</b><span>待发送</span></div>
-              </div>
-              <div class="pv-table">
-                <div class="pv-tr h"><span>名称</span><span>内容</span><span>状态</span></div>
-                <div class="pv-tr"><span>小周</span><span>续火花</span><span class="ok">已发</span></div>
-                <div class="pv-tr"><span>阿洋</span><span>续火花</span><span class="ok">已发</span></div>
-                <div class="pv-tr"><span>小佩</span><span>续火花</span><span class="ok">已发</span></div>
-                <div class="pv-tr"><span>悠悠</span><span>续火花</span><span class="ok">已发</span></div>
-                <div class="pv-tr"><span>懒猫</span><span>续火花</span><span class="ok">已发</span></div>
-              </div>
-            </div>
           </div>
-        </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- 新上线：视刷守护 -->
-  <section class="block" id="featured-ss" style="padding-top:0">
-    <div class="wrap">
-      <div class="feature">
-        <div>
-          <div class="feat-top">
-            <div class="kicker">NEW · 新上线</div>
-            <span class="tagline live">已上线</span>
-            <span class="tagline">v1.0</span>
-          </div>
-          <h2>视刷守护</h2>
-          <p>
-            盯住学习通课程的章节页，把还没完成的视频任务点排成清单；点「开始连播」后按顺序打开章节页、
-            定时复查完成状态，看完一节自动切下一节，不用再对着一排章节猜下一个看哪个。
-          </p>
-          <ul class="feat-points">
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>只读检查章节页，Cookie 只存本机，不上传也不改学习通数据</li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>连播时定时复查，当前这节显示「已完成」就自动打开下一个未完成项</li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>不伪造观看进度：视频在浏览器里正常播放（可静音），程序负责排队和盯进度</li>
-          </ul>
-          <div class="feat-actions">
-            <a class="btn btn-primary" href="/download/shishua-1.0-win64.zip" download>
-              下载 Windows 版
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
-            </a>
-            <a class="btn" href="/shishua/">查看说明与校验</a>
-          </div>
-        </div>
-
-        <div class="preview" aria-hidden="true">
-          <div class="pv-bar">
-            <i></i><i></i><i></i><span>视刷守护 v1.0 — 学习通视频任务点守护</span>
-          </div>
-          <div class="pv-body">
-            <div class="pv-side">
-              <div class="pv-brand"><i></i>视刷守护</div>
-              <div class="pv-nav">
-                <div class="on">守护总览</div>
-                <div>任务点清单</div>
-                <div>课程与章节</div>
-                <div>运行记录</div>
-                <div>设置与说明</div>
-              </div>
+          <div class="preview feat-slide" data-slide="1" aria-hidden="true" hidden>
+            <div class="pv-bar">
+              <i></i><i></i><i></i><span>视刷守护 v1.0 — 学习通视频任务点守护</span>
             </div>
-            <div class="pv-main">
-              <div class="pv-h">今日进度</div>
-              <div class="pv-stats">
-                <div class="pv-stat"><b>3</b><span>待看任务点</span></div>
-                <div class="pv-stat g"><b>2</b><span>今日完成</span></div>
-                <div class="pv-stat"><b>1</b><span>等待播放</span></div>
+            <div class="pv-body">
+              <div class="pv-side">
+                <div class="pv-brand"><i></i>视刷守护</div>
+                <div class="pv-nav">
+                  <div class="on">守护总览</div>
+                  <div>任务点清单</div>
+                  <div>课程与章节</div>
+                  <div>运行记录</div>
+                  <div>设置与说明</div>
+                </div>
               </div>
-              <div class="pv-table ss">
-                <div class="pv-tr h"><span>课程</span><span>章节 / 任务点</span><span>状态</span></div>
-                <div class="pv-tr"><span>高等数学</span><span>1.1 函数的概念（视频）</span><span class="ok">已完成</span></div>
-                <div class="pv-tr"><span>高等数学</span><span>1.3 连续与间断（视频）</span><span class="run">播放中</span></div>
-                <div class="pv-tr"><span>大学英语</span><span>Unit 2 听力（视频）</span><span class="todo">待完成</span></div>
+              <div class="pv-main">
+                <div class="pv-h">今日进度</div>
+                <div class="pv-stats">
+                  <div class="pv-stat"><b>3</b><span>待看任务点</span></div>
+                  <div class="pv-stat g"><b>2</b><span>今日完成</span></div>
+                  <div class="pv-stat"><b>1</b><span>等待播放</span></div>
+                </div>
+                <div class="pv-table ss">
+                  <div class="pv-tr h"><span>课程</span><span>章节 / 任务点</span><span>状态</span></div>
+                  <div class="pv-tr"><span>高等数学</span><span>1.1 函数的概念（视频）</span><span class="ok">已完成</span></div>
+                  <div class="pv-tr"><span>高等数学</span><span>1.3 连续与间断（视频）</span><span class="run">播放中</span></div>
+                  <div class="pv-tr"><span>大学英语</span><span>Unit 2 听力（视频）</span><span class="todo">待完成</span></div>
+                </div>
               </div>
             </div>
           </div>
+          <span class="feat-swap" id="feat-swap">点击切换 → 视刷守护</span>
         </div>
       </div>
     </div>
@@ -581,58 +592,11 @@
       <div class="sec-head">
         <div class="kicker">CHANGELOG</div>
         <h2>更新日志</h2>
+        <p>这里只列最近几条，完整记录在独立页面按月份归档，支持搜索和按工具筛选。</p>
       </div>
-      <div class="log-line">
-        <div class="log-item">
-          <div class="log-date">2026-12-20</div>
-          <h3>整理守护 v1.0 上线 · 五个命令行小守护合一</h3>
-          <p>提交包预检（命名 / 必含文件 / 大小 / 页数，出报告和规范 ZIP）、打包减重（排除依赖缓存，带目录树和体积清单）、实验素材归档、截图/板书归档（按课程合成复习 PDF）、下载目录归位（只复制不删原文件）；打包为免安装命令行程序，附大小与 SHA-256 校验。</p>
-        </div>
-        <div class="log-item">
-          <div class="log-date">2026-12-20</div>
-          <h3>12 个在线小工具上线 · 断网也能用</h3>
-          <p>新增 JSON 整理器、时间戳转换、Base64 / URL 编解码、UUID 生成、本地密码机、字数和阅读时长、文本差异对比、二维码生成、极简番茄钟、随机点名抽签、键盘/屏幕小检测；全部纯前端单页，数据只在浏览器里处理，不上传、不登录。</p>
-        </div>
-        <div class="log-item">
-          <div class="log-date">2026-12-20</div>
-          <h3>视刷守护 v1.0 上线 · 学习通视频任务点也能排队了</h3>
-          <p>读课程章节页，把没完成的视频任务点排成清单；开始连播后负责打开章节页、复查进度，看完一节自动切下一个。它不伪造观看进度，视频要在浏览器里正常播放。</p>
-        </div>
-        <div class="log-item">
-          <div class="log-date">2026-12-20</div>
-          <h3>版本守护 v1.0 上线 · 作业版本也能管了</h3>
-          <p>把同一份作业的 Word/PPT/代码多个版本自动归组标号，能对比差异、找回旧版；安装包已放上官网，附大小与 SHA-256 校验，解压即用。同时修好了打包环境缺 Qt 运行库的问题，课资守护的 zip 也已重打替换。</p>
-        </div>
-        <div class="log-item">
-          <div class="log-date">2026-12-20</div>
-          <h3>首页整理 · 只留真能用的东西</h3>
-          <p>撤掉了三个「敬请期待」的占位工具，工具柜里现在只有已经能下载或能体验的项目；原则区收成一条信任声明，把数据、权限和风险一次说清。</p>
-        </div>
-        <div class="log-item">
-          <div class="log-date">2026-12-20</div>
-          <h3>课资守护 v1.3 · 学习通真实页面实测适配</h3>
-          <p>按学习通新版章节页重写任务点解析，任务点名称、已完成状态都能对上；粘课程首页地址也会自动换成章节页；部分完成（还剩的任务点变少）也会记一条进展提醒。</p>
-        </div>
-        <div class="log-item">
-          <div class="log-date">2026-12-19</div>
-          <h3>课资守护 v1.2 · 任务点历史页与课程白名单</h3>
-          <p>新增「任务点」页：每个任务点的状态、首次发现、最近变化都能查；学习通源可以只提醒指定课程，其它课程自动跳过。</p>
-        </div>
-        <div class="log-item">
-          <div class="log-date">2026-12-19</div>
-          <h3>火花守护 v1.2.1 · 桌面端换成网页版界面</h3>
-          <p>打开就是守护总览、名单、记录、设置四页；安装包同步更新，下载页补上 SHA-256 校验信息。</p>
-        </div>
-        <div class="log-item">
-          <div class="log-date">2026-12-18</div>
-          <h3>在线演示上线</h3>
-          <p>放了一份脱敏的静态演示，点按钮只走模拟动画，不碰真实账号，方便先看界面再决定下载。</p>
-        </div>
-        <div class="log-item">
-          <div class="log-date">2026-12-17</div>
-          <h3>工具站首页改版</h3>
-          <p>从单一产品页改成工具集合：分类、筛选、搜索都在一个页面里，新工具加一条 JSON 就能出现。</p>
-        </div>
+      <div class="log-line" id="log-line" data-limit="6"></div>
+      <div class="log-foot">
+        <a class="btn" href="/changelog/">查看全部 <span data-log-count>…</span> 条更新日志 →</a>
       </div>
     </div>
   </section>
@@ -859,6 +823,67 @@
       document.querySelectorAll('[data-dl-version]').forEach(function (n) { n.textContent = 'v' + v.version; });
     })
     .catch(function () {});
+
+  // 更新日志：只展示最近几条，完整记录在 /changelog/ 页
+  (function () {
+    var box = document.getElementById('log-line');
+    if (!box) return;
+    var limit = Number(box.getAttribute('data-limit')) || 6;
+    var mk = function (tag, cls, text) {
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    };
+    fetch('changelog.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('changelog.json ' + r.status); return r.json(); })
+      .then(function (list) {
+        if (!Array.isArray(list) || !list.length) throw new Error('empty');
+        document.querySelectorAll('[data-log-count]').forEach(function (n) { n.textContent = list.length; });
+        list.slice(0, limit).forEach(function (e) {
+          var item = mk('div', 'log-item');
+          var meta = mk('div', 'log-meta');
+          meta.appendChild(mk('span', 'log-date', e.date));
+          if (e.tag) meta.appendChild(mk('span', 'log-tag', e.tag));
+          item.appendChild(meta);
+          item.appendChild(mk('h3', null, e.title));
+          item.appendChild(mk('p', null, e.body));
+          box.appendChild(item);
+        });
+      })
+      .catch(function () {
+        box.innerHTML = '';
+        box.appendChild(mk('div', 'empty', '更新日志加载失败，请到完整更新日志页查看。'));
+      });
+  })();
+
+  // 精选卡片：点击右侧预览，在火花守护 / 视刷守护之间切换（左侧内容跟着一起换）
+  (function () {
+    var card = document.getElementById('feat-card');
+    var stage = document.getElementById('feat-stage');
+    var swap = document.getElementById('feat-swap');
+    if (!card || !stage) return;
+    var names = ['火花守护', '视刷守护'];
+    var current = 0;
+    function apply(idx) {
+      current = idx === 1 ? 1 : 0;
+      card.querySelectorAll('.feat-slide').forEach(function (n) {
+        n.hidden = Number(n.getAttribute('data-slide')) !== current;
+      });
+      var other = names[current === 0 ? 1 : 0];
+      if (swap) swap.textContent = '点击切换 → ' + other;
+      stage.setAttribute('aria-label', '当前预览：' + names[current] + '，点击切换到' + other);
+    }
+    function next() { apply(current === 0 ? 1 : 0); }
+    stage.addEventListener('click', next);
+    stage.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); next(); }
+    });
+    document.querySelectorAll('.hero-cta a[data-feat]').forEach(function (a) {
+      a.addEventListener('click', function () { apply(Number(a.getAttribute('data-feat'))); });
+    });
+    apply(0);
+  })();
 </script>
 
 </body>

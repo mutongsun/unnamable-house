@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import { SITE_DIR } from '../validate.mjs';
 
 const tools = JSON.parse(readFileSync(join(SITE_DIR, 'tools.json'), 'utf8'));
+const changelog = JSON.parse(readFileSync(join(SITE_DIR, 'changelog.json'), 'utf8'));
+const HOME_LOG_LIMIT = 6;
 const manifests = Object.fromEntries(
   ['version.json', 'kezi.json', 'banben.json', 'shishua.json'].map((name) => [
     name,
@@ -32,10 +34,41 @@ test('首页：工具卡、统计、更新日志、屋主与信任声明都渲�
   await expect(page.locator('[data-stat-live]')).toHaveText(String(live));
   await expect(page.locator('[data-stat-win]')).toHaveText(String(win));
   await expect(page.locator('#changelog .log-item').first()).toBeVisible();
-  expect(await page.locator('#changelog .log-item').count()).toBeGreaterThanOrEqual(3);
+  await expect(page.locator('#changelog .log-item')).toHaveCount(Math.min(HOME_LOG_LIMIT, changelog.length));
+  await expect(page.locator('#changelog a[href="/changelog/"]')).toBeVisible();
   await expect(page.locator('.about.owner .owner-stack img.owner-photo.face')).toBeVisible();
   await expect(page.locator('.trust')).toBeVisible();
   await expect(page.locator('.trust-list li')).toHaveCount(4);
+  expect(errors).toEqual([]);
+});
+
+test('更新日志页：展示全部条目，按月分组，搜索与标签筛选生效', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('/changelog/');
+  await expect(page.locator('#log-full .log-item')).toHaveCount(changelog.length);
+  const months = new Set(changelog.map((e) => e.date.slice(0, 7)));
+  await expect(page.locator('#log-full .log-month')).toHaveCount(months.size);
+
+  // 关键词搜索（标题 / 说明 / 日期 / 标签）
+  await page.fill('#log-search', '番茄钟');
+  const keyword = changelog.filter((e) => [e.date, e.tag || '', e.title, e.body].join(' ').includes('番茄钟'));
+  expect(keyword.length).toBeGreaterThan(0);
+  await expect(page.locator('#log-full .log-item')).toHaveCount(keyword.length);
+
+  // 无结果提示
+  await page.fill('#log-search', '不存在的关键词xyz');
+  await expect(page.locator('#log-empty')).toBeVisible();
+  await expect(page.locator('#log-full .log-item')).toHaveCount(0);
+  await page.fill('#log-search', '');
+  await expect(page.locator('#log-full .log-item')).toHaveCount(changelog.length);
+
+  // 按标签筛选
+  const tag = changelog[0].tag;
+  const tagCount = changelog.filter((e) => e.tag === tag).length;
+  await page.click(`#log-tags .pill[data-tag="${tag}"]`);
+  await expect(page.locator('#log-full .log-item')).toHaveCount(tagCount);
+  await page.click('#log-tags .pill[data-tag="all"]');
+  await expect(page.locator('#log-full .log-item')).toHaveCount(changelog.length);
   expect(errors).toEqual([]);
 });
 
@@ -95,16 +128,30 @@ test('首页：在线演示入口能跳转并加载示例数据', async ({ page 
   await expect(page.locator('tbody tr')).not.toHaveCount(0);
 });
 
-test('首页：视刷守护展示区块与 /shishua/ 下载校验信息一致', async ({ page }) => {
+test('首页：精选卡片合并展示火花守护与视刷守护，右侧预览可点击切换', async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto('/');
-  await page.click('.hero-cta a[href="#featured-ss"]');
-  await expect(page).toHaveURL(/#featured-ss$/);
-  const section = page.locator('#featured-ss');
-  await expect(section.locator('h2')).toHaveText('视刷守护');
-  await expect(section.locator('.feat-points li')).toHaveCount(3);
-  await expect(section.locator('a.btn-primary')).toHaveAttribute('href', '/download/shishua-1.0-win64.zip');
-  await expect(section.locator('.pv-table.ss .pv-tr')).toHaveCount(4); // 表头 + 3 行示例
+  const card = page.locator('#featured .feature');
+  // 默认是火花守护
+  await expect(card.locator('.feat-copy h2:visible')).toHaveText('火花守护');
+  await expect(card.locator('.pv-table:visible .pv-tr')).toHaveCount(6); // 表头 + 5 行示例
+  await expect(card.locator('.feat-swap')).toContainText('视刷守护');
+
+  // 点击右侧预览 → 切到视刷守护，左侧内容与预览一起换
+  await page.click('#feat-stage');
+  await expect(card.locator('.feat-copy h2:visible')).toHaveText('视刷守护');
+  await expect(card.locator('.feat-points:visible li')).toHaveCount(3);
+  await expect(card.locator('a.btn-primary:visible')).toHaveAttribute('href', '/download/shishua-1.0-win64.zip');
+  await expect(card.locator('.pv-table.ss:visible .pv-tr')).toHaveCount(4); // 表头 + 3 行示例
+  await expect(card.locator('.feat-swap')).toContainText('火花守护');
+
+  // 再点一次切回火花守护
+  await page.click('#feat-stage');
+  await expect(card.locator('.feat-copy h2:visible')).toHaveText('火花守护');
+
+  // 首屏「新上线 · 视刷守护」入口直接切到视刷守护
+  await page.click('.hero-cta a[data-feat="1"]');
+  await expect(card.locator('.feat-copy h2:visible')).toHaveText('视刷守护');
 
   await page.goto('/shishua/');
   const m = manifests['shishua.json'];
@@ -118,13 +165,17 @@ test('首页：视刷守护展示区块与 /shishua/ 下载校验信息一致', 
 test('移动端 375px：首页与各落地页不横向溢出，预览表格不塌列', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 375, height: 800 } });
   const page = await ctx.newPage();
-  for (const path of ['/', '/shishua/', '/banben/', '/kezi/', '/huohua/', '/download/']) {
+  for (const path of ['/', '/changelog/', '/shishua/', '/banben/', '/kezi/', '/huohua/', '/download/']) {
     await page.goto(path);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `${path} 横向溢出 ${overflow}px`).toBeLessThanOrEqual(1);
   }
   await page.goto('/');
-  const middleWidths = await page.locator('#featured-ss .pv-table.ss .pv-tr span:nth-child(2)').evaluateAll(
+  // 点右侧预览切到视刷守护，再量它的三列表格
+  await page.locator('#feat-stage').scrollIntoViewIfNeeded();
+  await page.click('#feat-stage');
+  await expect(page.locator('#featured .feat-copy h2:visible')).toHaveText('视刷守护');
+  const middleWidths = await page.locator('#featured .pv-table.ss .pv-tr span:nth-child(2)').evaluateAll(
     (els) => els.map((el) => el.clientWidth),
   );
   expect(middleWidths.length).toBeGreaterThan(0);

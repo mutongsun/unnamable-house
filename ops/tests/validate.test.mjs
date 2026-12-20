@@ -92,17 +92,22 @@ function makeFixture() {
   ];
   write(root, 'tools.json', JSON.stringify(tools, null, 2) + '\n');
 
-  const changelog = ['2026-12-20', '2026-12-19', '2026-12-18']
-    .map((d) => `<div class="log-item"><div class="log-date">${d}</div><h3>示例更新 v1.0</h3><p>这是一条用于测试的更新日志说明文字。</p></div>`)
-    .join('\n');
+  const changelog = ['2026-12-20', '2026-12-19', '2026-12-18'].map((d, i) => ({
+    date: d,
+    tag: '官网',
+    title: `示例更新 v1.${2 - i}`,
+    body: '这是一条用于测试的更新日志说明文字。',
+  }));
+  write(root, 'changelog.json', JSON.stringify(changelog, null, 2) + '\n');
   write(
     root,
     'index.html',
     page(
       '不可名状之屋',
-      `<div class="trust">OUR PROMISE</div>\n<div class="log-line">\n${changelog}\n</div>\n<script>\nvar ICONS = {\n    flame: '<path/>',\n    monitor: '<path/>',\n    "folder-check": '<path/>',\n    layers: '<path/>',\n    play: '<path/>',\n    bolt: '<path/>'\n  };\n</script>\n<a href="/tools.json">tools</a>`,
+      `<div class="trust">OUR PROMISE</div>\n<section id="changelog"><div class="log-line" id="log-line" data-limit="2"></div><a href="/changelog/">查看全部更新日志</a></section>\n<script>\nvar ICONS = {\n    flame: '<path/>',\n    monitor: '<path/>',\n    "folder-check": '<path/>',\n    layers: '<path/>',\n    play: '<path/>',\n    bolt: '<path/>'\n  };\nfetch('changelog.json');\n</script>\n<a href="/tools.json">tools</a>`,
     ),
   );
+  write(root, 'changelog/index.html', page('全部更新日志', '<div id="log-full"></div><script>fetch("../changelog.json")</script>'));
   write(root, 'site.css', 'body{color:#111}\n');
   for (const p of ['huohua/index.html', 'kezi/index.html', 'banben/index.html', 'shishua/index.html', 'download/index.html']) {
     if (!existsSync(join(root, p))) write(root, p, page(p));
@@ -237,16 +242,37 @@ test('站内链接：指向不存在的页面会被拦下', () => {
   }
 });
 
-test('更新日志：日期非法、顺序不对会被拦下', () => {
+test('更新日志：日期非法会被拦下', () => {
   const root = makeFixture();
   try {
-    const p = join(root, 'index.html');
-    let html = readFileSync(p, 'utf8');
-    html = html.replace('<div class="log-date">2026-12-20</div>', '<div class="log-date">2026-13-40</div>');
-    writeFileSync(p, html);
+    editJson(root, 'changelog.json', (list) => { list[0].date = '2026-13-40'; });
     const report = runAudit(root);
     assert.match(failText(report), /更新日志/);
     assert.match(failText(report), /日期非法/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('更新日志：日期不是从新到旧会被拦下', () => {
+  const root = makeFixture();
+  try {
+    editJson(root, 'changelog.json', (list) => { list[0].date = '2026-12-17'; });
+    const report = runAudit(root);
+    assert.match(failText(report), /日期不是从新到旧/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('更新日志：首页缺少完整日志入口会被拦下', () => {
+  const root = makeFixture();
+  try {
+    const p = join(root, 'index.html');
+    writeFileSync(p, readFileSync(p, 'utf8').replace('href="/changelog/"', 'href="/missing-log/"'));
+    const report = runAudit(root);
+    assert.match(failText(report), /更新日志页面引用/);
+    assert.match(failText(report), /\/changelog\//);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
