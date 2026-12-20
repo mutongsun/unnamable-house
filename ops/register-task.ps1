@@ -1,4 +1,4 @@
-# 注册 / 查看 / 卸载 Windows 定时巡检任务（每 N 小时跑一次 ops/monitor.mjs）。
+﻿# 注册 / 查看 / 卸载 Windows 定时巡检任务（每 N 小时跑一次 ops/monitor.mjs）。
 #
 # 用法（在仓库根目录，普通 PowerShell 即可，不需要管理员）：
 #   powershell -ExecutionPolicy Bypass -File ops\register-task.ps1 -Action register
@@ -25,18 +25,38 @@ if (-not (Test-Path $Monitor)) { throw "找不到巡检脚本：$Monitor" }
 
 switch ($Action) {
   'register' {
-    $tr = '"' + $Node + '" "' + $Monitor + '"'
-    & schtasks.exe /Create /F /SC HOURLY /MO $Hours /TN $TaskName /TR $tr | Out-Host
-    Write-Host ''
+    $taskAction = New-ScheduledTaskAction -Execute $Node -Argument ('"' + $Monitor + '"') -WorkingDirectory $Root
+    $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(2) `
+      -RepetitionInterval (New-TimeSpan -Hours $Hours) -RepetitionDuration (New-TimeSpan -Days 3650)
+    $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries `
+      -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 15)
+    Register-ScheduledTask -TaskName $TaskName -Action $taskAction -Trigger $trigger -Settings $settings `
+      -Description ("不可名状之屋官网定时巡检（每 {0} 小时跑一次 ops/monitor.mjs）" -f $Hours) -Force | Out-Null
     Write-Host ("已注册定时巡检：每 {0} 小时运行一次 ops/monitor.mjs" -f $Hours)
     Write-Host ("结果日志：{0}" -f (Join-Path $PSScriptRoot 'logs\latest.json'))
     Write-Host '告警 Webhook：设置环境变量 ALERT_WEBHOOK_URL 后重新注册即可生效'
   }
   'unregister' {
-    & schtasks.exe /Delete /TN $TaskName /F | Out-Host
+    Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false
+    Write-Host ("已卸载定时任务：{0}" -f $TaskName)
   }
   'status' {
-    & schtasks.exe /Query /TN $TaskName /V /FO LIST 2>&1 | Select-String -Pattern '任务名|TaskName|状态|Status|下次运行时间|Next Run Time|上次运行时间|Last Run Time|上次结果|Last Result|要运行的任务|Task To Run' | ForEach-Object { $_.Line.Trim() }
+    $task = Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
+    if (-not $task) {
+      Write-Host ("未注册定时任务：{0}" -f $TaskName)
+      exit 0
+    }
+    $info = Get-ScheduledTaskInfo -TaskName $TaskName
+    [pscustomobject]@{
+      TaskName       = $task.TaskName
+      State          = $task.State
+      Execute        = $task.Actions[0].Execute
+      Arguments      = $task.Actions[0].Arguments
+      WorkingDir     = $task.Actions[0].WorkingDirectory
+      LastRunTime    = $info.LastRunTime
+      LastTaskResult = $info.LastTaskResult
+      NextRunTime    = $info.NextRunTime
+    } | Format-List
   }
   'run' {
     & $Node $Monitor
