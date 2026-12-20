@@ -260,6 +260,8 @@ npm run release -- --tool kezi --version 1.4 --zip D:\build\kezi-1.4-win64.zip ^
 3. 更新 `tools.json` 里的版本号与下载链接，详情链接加 `?v=新版本` 绕过静态托管缓存；
 4. `npm run validate` 确认全部一致后，再用 `tcb hosting deploy` 上传并跑 `npm run validate:online` 复核。
 
+> CI 的部署 job 会在 `tcb hosting deploy` 之后自动补传 zip：`download/*.zip` 被 `.gitignore` 忽略、checkout 里没有，流水线会按 `download/*.json` 里的 `file` 从线上把已上传的 zip 拉回 `火花守护-官网/download/` 再执行一次 `tcb hosting deploy`，所以新清单指向的 zip 不会在线上 404。**首次发布的新文件名**线上还没有，仍需本地 `tcb hosting deploy` 传一次（CI 日志会给出 warning 提示）。
+
 ## 自动化测试与运维
 
 网站是纯静态站点（不需要构建），本地工具是 Python；所以整套自动化用 Node 脚本做校验 / 冒烟 / 巡检，用 pytest 跑各守护的核心逻辑，统一收在同一个 GitHub Actions 流水线里。

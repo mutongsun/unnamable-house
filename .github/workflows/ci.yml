@@ -136,6 +136,36 @@ jobs:
           tcb hosting deploy 火花守护-官网 \
             --env-id "$CLOUDBASE_ENV_ID" \
             --verify --concurrency 20
+      - name: 补传安装包 zip（不入库的大文件）
+        if: steps.creds.outputs.ready == 'true'
+        env:
+          CLOUDBASE_API_KEY: ${{ secrets.CLOUDBASE_API_KEY }}
+          CLOUDBASE_ENV_ID: ${{ secrets.CLOUDBASE_ENV_ID || 'curved-barracuda-d3e5huo3346f130' }}
+          TENCENTCLOUD_SECRETID: ${{ secrets.TCB_SECRET_ID }}
+          TENCENTCLOUD_SECRETKEY: ${{ secrets.TCB_SECRET_KEY }}
+        run: |
+          # download/*.zip 被 .gitignore 忽略，checkout 里没有；从 CloudBase 托管把已上传的 zip 拉回来再补传，
+          # 这样每次 push 都会重新执行 tcb hosting deploy，避免新清单指向的 zip 在线上 404。
+          mkdir -p 火花守护-官网/download
+          for m in 火花守护-官网/download/*.json; do
+            file=$(node -e "console.log(JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).file||'')" "$m")
+            [ -n "$file" ] || continue
+            if [ -f "火花守护-官网/download/$file" ]; then
+              echo "已在仓库：$file"
+              continue
+            fi
+            url="https://$CLOUDBASE_ENV_ID-1408846507.tcloudbaseapp.com/download/$file"
+            code=$(curl -sS -L -o "火花守护-官网/download/$file" -w '%{http_code}' "$url" || true)
+            if [ "$code" = "200" ]; then
+              echo "已从线上拉回：$file（$(stat -c%s "火花守护-官网/download/$file") 字节）"
+            else
+              rm -f "火花守护-官网/download/$file"
+              echo "::warning title=缺少安装包::$file 不在仓库里，线上也拉不到（HTTP $code）；请本地执行 tcb hosting deploy 补传"
+            fi
+          done
+          tcb hosting deploy 火花守护-官网 \
+            --env-id "$CLOUDBASE_ENV_ID" \
+            --verify --concurrency 20
       - name: 发布后线上复核
         if: steps.creds.outputs.ready == 'true'
         run: |
