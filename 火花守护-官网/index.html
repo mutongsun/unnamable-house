@@ -145,6 +145,13 @@
   .pv-tr.h{background:var(--bg);color:var(--ink);font-size:10px;font-weight:800}
   .pv-tr .ok{color:var(--green);display:flex;align-items:center;gap:4px;font-weight:700}
   .pv-tr .ok::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green)}
+  /* 视刷守护预览：课程 / 章节 / 状态三列 */
+  .pv-table.ss .pv-tr{grid-template-columns:60px minmax(0,1fr) 58px}
+  .pv-table.ss .pv-tr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pv-tr .run{color:var(--accent);display:flex;align-items:center;gap:4px;font-weight:700}
+  .pv-tr .run::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+  .pv-tr .todo{color:var(--ink-soft);display:flex;align-items:center;gap:4px;font-weight:700}
+  .pv-tr .todo::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--muted)}
 
   /* ---------- 工具网格 ---------- */
   .tools-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:22px}
@@ -251,6 +258,10 @@
     .hero{padding:44px 0 36px}
     .hero h1{font-size:31px}
     section.block{padding:46px 0}
+    .pv-body{grid-template-columns:minmax(0,1fr)}
+    .pv-side{display:none}
+    .pv-table.ss .pv-tr{grid-template-columns:56px minmax(0,1fr) 56px}
+    .pv-table.ss .pv-tr span{white-space:normal;line-height:1.35}
     .trust-list{padding:4px 20px 10px}
     .trust-list li{gap:10px}
     .search-box input{width:100%}
@@ -304,6 +315,7 @@
         <div class="hero-cta">
           <a class="btn btn-primary btn-lg" href="#tools">浏览全部工具</a>
           <a class="btn btn-lg" href="/huohua/">直达火花守护</a>
+          <a class="btn btn-lg" href="#featured-ss">新上线 · 视刷守护</a>
         </div>
         <div class="chips">
           <span class="chip"><span class="dot"></span>无广告无登录</span>
@@ -413,6 +425,70 @@
                 <div class="pv-tr"><span>小佩</span><span>续火花</span><span class="ok">已发</span></div>
                 <div class="pv-tr"><span>悠悠</span><span>续火花</span><span class="ok">已发</span></div>
                 <div class="pv-tr"><span>懒猫</span><span>续火花</span><span class="ok">已发</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 新上线：视刷守护 -->
+  <section class="block" id="featured-ss" style="padding-top:0">
+    <div class="wrap">
+      <div class="feature">
+        <div>
+          <div class="feat-top">
+            <div class="kicker">NEW · 新上线</div>
+            <span class="tagline live">已上线</span>
+            <span class="tagline">v1.0</span>
+          </div>
+          <h2>视刷守护</h2>
+          <p>
+            盯住学习通课程的章节页，把还没完成的视频任务点排成清单；点「开始连播」后按顺序打开章节页、
+            定时复查完成状态，看完一节自动切下一节，不用再对着一排章节猜下一个看哪个。
+          </p>
+          <ul class="feat-points">
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>只读检查章节页，Cookie 只存本机，不上传也不改学习通数据</li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>连播时定时复查，当前这节显示「已完成」就自动打开下一个未完成项</li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>不伪造观看进度：视频在浏览器里正常播放（可静音），程序负责排队和盯进度</li>
+          </ul>
+          <div class="feat-actions">
+            <a class="btn btn-primary" href="/download/shishua-1.0-win64.zip" download>
+              下载 Windows 版
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+            </a>
+            <a class="btn" href="/shishua/">查看说明与校验</a>
+          </div>
+        </div>
+
+        <div class="preview" aria-hidden="true">
+          <div class="pv-bar">
+            <i></i><i></i><i></i><span>视刷守护 v1.0 — 学习通视频任务点守护</span>
+          </div>
+          <div class="pv-body">
+            <div class="pv-side">
+              <div class="pv-brand"><i></i>视刷守护</div>
+              <div class="pv-nav">
+                <div class="on">守护总览</div>
+                <div>任务点清单</div>
+                <div>课程与章节</div>
+                <div>运行记录</div>
+                <div>设置与说明</div>
+              </div>
+            </div>
+            <div class="pv-main">
+              <div class="pv-h">今日进度</div>
+              <div class="pv-stats">
+                <div class="pv-stat"><b>3</b><span>待看任务点</span></div>
+                <div class="pv-stat g"><b>2</b><span>今日完成</span></div>
+                <div class="pv-stat"><b>1</b><span>等待播放</span></div>
+              </div>
+              <div class="pv-table ss">
+                <div class="pv-tr h"><span>课程</span><span>章节 / 任务点</span><span>状态</span></div>
+                <div class="pv-tr"><span>高等数学</span><span>1.1 函数的概念（视频）</span><span class="ok">已完成</span></div>
+                <div class="pv-tr"><span>高等数学</span><span>1.3 连续与间断（视频）</span><span class="run">播放中</span></div>
+                <div class="pv-tr"><span>大学英语</span><span>Unit 2 听力（视频）</span><span class="todo">待完成</span></div>
               </div>
             </div>
           </div>
