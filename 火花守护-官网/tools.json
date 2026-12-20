@@ -31,48 +31,6 @@
     "featured": false
   },
   {
-    "id": "text-clean",
-    "name": "文本小清理",
-    "category": "web",
-    "status": "规划中",
-    "platform": ["Web"],
-    "summary": "一键去掉空行、首尾空格和重复行，纯浏览器本地处理，粘贴即用、不上传。",
-    "icon": "sparkles",
-    "tags": ["纯前端", "不上传"],
-    "actions": [
-      { "label": "敬请期待", "type": "ghost", "disabled": true }
-    ],
-    "featured": false
-  },
-  {
-    "id": "img-slim",
-    "name": "图片压缩",
-    "category": "web",
-    "status": "规划中",
-    "platform": ["Web"],
-    "summary": "批量压小截图与照片，可设定最大边长和质量，处理完全在本机浏览器里完成。",
-    "icon": "image",
-    "tags": ["纯前端", "批量处理"],
-    "actions": [
-      { "label": "敬请期待", "type": "ghost", "disabled": true }
-    ],
-    "featured": false
-  },
-  {
-    "id": "rename-batch",
-    "name": "批量重命名脚本",
-    "category": "script",
-    "status": "规划中",
-    "platform": ["Windows"],
-    "summary": "按规则批量改文件名：加序号、替换关键词、统一大小写，带预览和撤销。",
-    "icon": "terminal",
-    "tags": ["命令行", "本地运行"],
-    "actions": [
-      { "label": "敬请期待", "type": "ghost", "disabled": true }
-    ],
-    "featured": false
-  },
-  {
     "id": "kezi",
     "name": "课资守护",
     "category": "windows",
