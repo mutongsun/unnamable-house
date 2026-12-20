@@ -23,8 +23,9 @@ function makeFixture() {
     'kezi.json': { version: '1.3', file: 'kezi-1.3-win64.zip' },
     'banben.json': { version: '1.0', file: 'banben-1.0-win64.zip' },
     'shishua.json': { version: '1.0', file: 'shishua-1.0-win64.zip' },
+    'zhengli.json': { version: '1.0', file: 'zhengli-1.0-win64.zip' },
   };
-  const toolByManifest = { 'version.json': 'huohua', 'kezi.json': 'kezi', 'banben.json': 'banben', 'shishua.json': 'shishua' };
+  const toolByManifest = { 'version.json': 'huohua', 'kezi.json': 'kezi', 'banben.json': 'banben', 'shishua.json': 'shishua', 'zhengli.json': 'zhengli' };
 
   for (const [name, m] of Object.entries(manifests)) {
     const payload = Buffer.from(`PK dummy zip for ${m.file}`);
