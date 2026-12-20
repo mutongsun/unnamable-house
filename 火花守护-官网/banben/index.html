@@ -29,12 +29,12 @@
       <a href="../">← 返回</a>
       <a href="#features">功能</a>
       <a href="#how">怎么用</a>
-      <a href="#download">内测进度</a>
+      <a href="#download">下载</a>
       <a href="#risk">注意事项</a>
       <a href="#faq">常见问题</a>
     </nav>
     <span class="spacer"></span>
-    <span class="btn is-disabled">内测中</span>
+    <a class="btn btn-primary" href="../download/banben-1.0-win64.zip" download>下载 v1.0</a>
   </div>
 </header>
 
@@ -46,7 +46,7 @@
       <div>
         <span class="eyebrow">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
-          作业版本管理 · Windows 本地小工具 · v1.0 内测中
+          作业版本管理 · Windows 本地小工具 · v1.0
         </span>
         <h1>改多少版都行，<br>把<em>版本</em>归好。</h1>
         <p class="lead">
@@ -54,10 +54,10 @@
           能对比差异、能找回旧版，不再靠「最终版(3)」猜。
         </p>
         <div class="hero-cta">
-          <span class="btn btn-primary btn-lg is-disabled">
-            内测中 · 下载暂未开放
+          <a class="btn btn-primary btn-lg" href="../download/banben-1.0-win64.zip" download>
+            下载 banben-1.0-win64.zip
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
-          </span>
+          </a>
           <a class="btn btn-lg" href="#features">看看它做什么</a>
         </div>
         <div class="chips">
@@ -207,25 +207,25 @@
         </details>
         <details>
           <summary>现在能下载吗？</summary>
-          <p>还在内测，下载包暂时没放出。归组规则和对比界面打磨完就会在这里上 zip，并附大小和 SHA-256 校验。</p>
+          <p>可以，就在本页下方的「下载 Windows 版」。解压即用，不需要管理员权限，也不会改动你原来的作业文件。</p>
         </details>
       </div>
     </div>
   </section>
 
-  <!-- 下载 / 内测进度 -->
+  <!-- 下载 -->
   <section class="block" id="download" style="background:#fff;border-top:2px solid var(--line);border-bottom:2px solid var(--line)">
     <div class="wrap">
       <div class="sec-head">
-        <div class="kicker">BETA</div>
-        <h2>内测中，下载暂未开放</h2>
-        <p>正在把归组规则和对比界面调顺手；放出后会照旧给 zip 包、大小和 SHA-256，解压即用、不需要管理员权限。</p>
+        <div class="kicker">DOWNLOAD</div>
+        <h2>下载 Windows 版</h2>
+        <p>免安装，解压就能用；不需要管理员权限，也没有账号体系。第一次打开会给一个停用的示例目录，改成你自己的作业文件夹就行。</p>
       </div>
 
       <div class="steps" style="margin-bottom:26px">
         <div class="step">
           <h3>解压到任意目录</h3>
-          <p>整个文件夹放一起运行，别只把 exe 单独拖出来。</p>
+          <p>整个文件夹放在一起运行，别只把 exe 单独拖出来，否则会缺运行库；装在中文目录也可以。</p>
         </div>
         <div class="step">
           <h3>双击「版本守护.exe」</h3>
@@ -238,13 +238,25 @@
       </div>
 
       <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
-        <span class="btn btn-primary btn-lg is-disabled">
-          内测中 · 暂未开放下载
+        <a class="btn btn-primary btn-lg" href="../download/banben-1.0-win64.zip" download>
+          下载 <span data-bb-version>v1.0</span> · banben-1.0-win64.zip · <span data-bb-size>132.1 MB</span>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
-        </span>
-        <span style="font-size:12.5px;color:var(--sub)">Windows 10 / 11 x64 · 上线后提供 zip 与 SHA-256 校验</span>
+        </a>
+        <span style="font-size:12.5px;color:var(--sub)">Windows 10 / 11 x64 · zip 压缩包 · 解压后约 322 MB · 免管理员权限</span>
       </div>
-      <p class="soon-note">想先看界面效果，可以去 <a href="../kezi/">课资守护</a> 和 <a href="../huohua/">火花守护</a> 的页面——它们用的是同一套面板风格。</p>
+
+      <div class="hash-box">
+        <div class="hash-row"><span>版本</span><code data-bb-version>v1.0</code></div>
+        <div class="hash-row"><span>文件名</span><code data-bb-file>banben-1.0-win64.zip</code></div>
+        <div class="hash-row"><span>大小</span><code data-bb-size>132.1 MB</code></div>
+        <div class="hash-row"><span>SHA-256</span><code data-bb-hash>06c053820298f6bdc49b0a929a3820f8102b1c0ac6eed08cc3df08283cd6a5ac</code></div>
+        <div class="hash-row"><span>发布日期</span><code data-bb-date>2026-12-20</code></div>
+        <div class="hash-tip">
+          下载后校验是否完整（PowerShell）：
+          <br><code>Get-FileHash .\banben-1.0-win64.zip -Algorithm SHA256</code>
+          <br>输出里的 Hash 应和上面这串完全相同；不一致说明下载损坏，请不要运行。
+        </div>
+      </div>
     </div>
   </section>
 
@@ -268,16 +280,40 @@
 
 <footer>
   <div class="wrap foot-in">
-    <div>版本守护 v1.0 · 内测中 ｜ 非学校或平台官方工具，与它们无隶属关系</div>
+    <div>版本守护 v1.0 ｜ 非学校或平台官方工具，与它们无隶属关系</div>
     <div>
       <a href="../">首页</a>
       &nbsp;·&nbsp;
       <a href="../kezi/">课资守护</a>
       &nbsp;·&nbsp;
       <a href="../huohua/">火花守护</a>
+      &nbsp;·&nbsp;
+      <a href="../download/">下载页</a>
     </div>
   </div>
 </footer>
+
+<script>
+  // 版本号、大小、SHA-256 都从 download/banben.json 读，避免页面写死值和文件不一致
+  (function () {
+    var fmt = function (b) { return (b / 1048576).toFixed(1) + ' MB'; };
+    var qa = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+    fetch('../download/banben.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('manifest'); return r.json(); })
+      .then(function (v) {
+        qa('[data-bb-version]').forEach(function (n) { n.textContent = 'v' + v.version; });
+        qa('[data-bb-size]').forEach(function (n) { n.textContent = fmt(v.size); });
+        qa('a[download]').forEach(function (a) { a.href = '../download/' + v.file; });
+        var hash = document.querySelector('[data-bb-hash]');
+        if (hash) hash.textContent = v.sha256;
+        var file = document.querySelector('[data-bb-file]');
+        if (file) file.textContent = v.file;
+        var date = document.querySelector('[data-bb-date]');
+        if (date) date.textContent = v.released;
+      })
+      .catch(function () {});
+  })();
+</script>
 
 </body>
 </html>

@@ -50,14 +50,14 @@
     "id": "banben",
     "name": "版本守护",
     "category": "windows",
-    "status": "内测中",
+    "status": "已上线",
     "platform": ["Windows"],
     "version": "v1.0",
     "summary": "作业版本归类与对比本地工具：自动把同一份 Word/PPT/代码的多个版本归组标号，支持差异对比、旧版找回与重复提示。",
     "icon": "layers",
-    "tags": ["本地运行", "数据不上传", "自动归组", "版本对比"],
+    "tags": ["本地运行", "数据不上传", "自动归组", "版本对比", "免提权"],
     "actions": [
-      { "label": "内测中 · 暂未开放下载", "type": "ghost", "disabled": true },
+      { "label": "下载 Windows 版", "type": "primary", "href": "/download/banben-1.0-win64.zip", "download": true },
       { "label": "查看详情", "type": "secondary", "href": "/banben/" }
     ],
     "featured": true

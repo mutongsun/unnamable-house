@@ -299,7 +299,7 @@
         <span class="badge"><span class="dot"></span>个人工具集 · 持续更新中 · v2026</span>
         <h1>每天顺手一点，<br>把<em>常用小工具</em>都收在这里。</h1>
         <p class="lead">
-          这里放着我自己的本地小软件：自动续火花的《火花守护》、追课程资料的《课资守护》，还有内测中的《版本守护》。都先自己用过再放到这里，打开就能用，不注册、不订阅。
+          这里放着我自己的本地小软件：自动续火花的《火花守护》、追课程资料的《课资守护》，还有管作业版本的《版本守护》。都先自己用过再放到这里，打开就能用，不注册、不订阅。
         </p>
         <div class="hero-cta">
           <a class="btn btn-primary btn-lg" href="#tools">浏览全部工具</a>
@@ -320,7 +320,7 @@
           <div class="dash-stats">
             <div class="dstat"><b data-stat-total>—</b><span>工具总数</span></div>
             <div class="dstat g"><b data-stat-live>—</b><span>已上线</span></div>
-            <div class="dstat a"><b data-stat-plan>—</b><span>未上线</span></div>
+            <div class="dstat a"><b data-stat-win>—</b><span>Windows 本地</span></div>
           </div>
           <div class="dash-list" id="dash-list">
             <div class="drow">
@@ -341,7 +341,7 @@
             <div class="drow">
               <span class="dico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 5 8 4.5-8 4.5-8-4.5L12 5z"/><path d="m4 14 8 4.5 8-4.5"/></svg></span>
               <div><strong>版本守护</strong><em>Windows · v1.0</em></div>
-              <span class="dtag">内测中</span>
+              <span class="dtag on">已上线</span>
             </div>
           </div>
           <div class="dash-foot"><span class="dot"></span>数据默认留在本机，不上报</div>
@@ -496,6 +496,11 @@
         <h2>更新日志</h2>
       </div>
       <div class="log-line">
+        <div class="log-item">
+          <div class="log-date">2026-12-20</div>
+          <h3>版本守护 v1.0 上线 · 作业版本也能管了</h3>
+          <p>把同一份作业的 Word/PPT/代码多个版本自动归组标号，能对比差异、找回旧版；安装包已放上官网，附大小与 SHA-256 校验，解压即用。同时修好了打包环境缺 Qt 运行库的问题，课资守护的 zip 也已重打替换。</p>
+        </div>
         <div class="log-item">
           <div class="log-date">2026-12-20</div>
           <h3>首页整理 · 只留真能用的东西</h3>
@@ -670,10 +675,10 @@
   function updateStats() {
     var total = STATE.tools.length;
     var live = STATE.tools.filter(function (t) { return t.status === '已上线'; }).length;
-    var plan = STATE.tools.filter(function (t) { return t.status !== '已上线'; }).length;
+    var win = STATE.tools.filter(function (t) { return (t.platform || []).indexOf('Windows') !== -1; }).length;
     document.querySelectorAll('[data-stat-total]').forEach(function (n) { n.textContent = total; });
     document.querySelectorAll('[data-stat-live]').forEach(function (n) { n.textContent = live; });
-    document.querySelectorAll('[data-stat-plan]').forEach(function (n) { n.textContent = plan; });
+    document.querySelectorAll('[data-stat-win]').forEach(function (n) { n.textContent = win; });
   }
 
   // 筛选胶囊

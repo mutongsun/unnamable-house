@@ -166,18 +166,21 @@ pyinstaller --noconfirm --windowed --name 版本守护 ^
 
 打包注意事项（都是踩过的坑）：
 
+- **打包前先把 conda 的运行库目录加进 PATH**（Git Bash：`PATH="/d/anaconda3/Library/bin:$PATH" python -m PyInstaller ...`，cmd：`set PATH=D:\anaconda3\Library\bin;%PATH%`）。
+  否则 PyInstaller 找不到 `Qt5Widgets_conda.dll`、`Qt5WebEngineWidgets_conda.dll`、`sqlite3.dll` 等依赖，打出来的 exe 在没装 conda 的机器上会直接弹 `ImportError: DLL load failed while importing QtWidgets` / `Unhandled exception in script`。
 - 面板靠 QtWebEngine 显示，**必须**把 `web` 目录一起打进去（`--add-data "web;web"`），否则窗口是空白。
 - 排除列表别删：PySide6 / PySide2 / PyQt6 / tkinter 和 PyQt5 同时存在会让 PyInstaller 直接中止。
 - 版本守护目前没有图标文件，想加图标先放 `版本守护/assets/icon.ico` 再补 `--icon`。
 - 装在中文目录时，打包版会自动创建英文目录联接重启一次（`main.py` 里的 `_relaunch_via_ascii_link`），
   数据仍写回真实安装目录（环境变量 `COURSEGUARD_HOME` / `VERSIONGUARD_HOME`）。
 - 升级时**不要覆盖 `data/`**：里面是监控配置、索引库，可能还有你自己粘贴的学习通 Cookie。
-- 课资守护打包完成后，`dist_kezi\课资守护` 整体压缩成 zip 上传官网，别只发 exe。
+- 课资守护打包完成后，把 `dist_kezi\课资守护` 里的**内容**（`_internal` 与 exe，不要多包一层目录）压缩成 zip 上传官网，别只发 exe；版本守护同理，`dist\版本守护` 压成 `banben-1.0-win64.zip`。
+- 每次打包后先把 `data/` 删掉再压缩，别把本机配置和索引库发出去。
 
 ### 官网发布
 
 1. 把新的 zip 放进 `火花守护-官网/download/`，删掉旧版本包；
-2. 更新 `download/kezi.json` 的 `version` / `size` / `sha256` / `released`（sha256 用 `Get-FileHash` 算）；
+2. 更新 `download/kezi.json`、`download/banben.json`、`download/version.json` 的 `version` / `size` / `sha256` / `released`（sha256 用 `Get-FileHash` 算）；落地页里写死的后备大小、哈希也一起改成新值；
 3. 更新 `tools.json` 里的版本号与下载链接，页面链接加 `?v=新版本` 绕过静态托管缓存；
 4. 整体上传到 CloudBase 静态托管（或任意静态服务器），确认下载页显示的哈希与实际文件一致。
 
