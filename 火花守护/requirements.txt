@@ -1,0 +1,9 @@
+PyQt5==5.15.10
+opencv-python>=4.8
+numpy>=1.24
+Pillow>=10.0
+pywin32>=305
+psutil>=5.9
+uiautomation>=2.0      # 仅用于找窗口，可留可不留
+# 可选：扫描私信列表时需要
+# rapidocr-onnxruntime>=1.3

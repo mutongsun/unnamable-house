@@ -1,0 +1,5 @@
+APP_NAME = "课资守护"
+APP_NAME_EN = "CourseGuard"
+VERSION = "1.3.0"
+VERSION_LABEL = "v1.3"
+PLATFORM = "Windows 10/11 x64"

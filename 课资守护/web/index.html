@@ -1,0 +1,141 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>守护总览 · 课资守护</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="overview">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2 2 0 0 1 6 6.5h3.6l1.4 2H18a2 2 0 0 1 2 2v6.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="m9.5 14 2 2 3.5-3.5"/></svg>
+      </div>
+      <div class="brand-text"><strong>课资守护</strong><span>课程资料追更 · 本地工具</span></div>
+    </div>
+    <div class="section-label">工作台</div>
+    <nav class="nav">
+      <a href="index.html" data-nav="overview">守护总览</a>
+      <a href="courses.html" data-nav="courses">课程名单</a>
+      <a href="sources.html" data-nav="sources">监控源</a>
+      <a href="tasks.html" data-nav="tasks">任务点</a>
+      <a href="logs.html" data-nav="logs">运行记录</a>
+      <a href="settings.html" data-nav="settings">设置与说明</a>
+    </nav>
+    <div class="side-foot">
+      <div class="side-foot-title"><span class="dot is-off" data-plan-dot></span><span data-plan-label>监听未开启</span></div>
+      <p>默认每 10 分钟检查一次</p>
+      <p data-side-library>课资库：—</p>
+      <div class="side-foot-meta">只读监听 · 数据不上传</div>
+      <div class="side-foot-ver">v1.3</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="page-head">
+      <h1><span class="bar"></span>守护总览</h1>
+      <span class="pill" data-plan-pill><span class="dot is-off"></span>监听未开启</span>
+    </header>
+    <p class="page-sub">一眼看清今天收到了哪些新资料、还有哪些通知没确认。</p>
+
+    <section class="grid-top">
+      <div class="card card-pad reveal hero">
+        <div class="hero-badges">
+          <span class="tag is-primary"><span class="dot is-on"></span>今日归档</span>
+          <span class="tag" data-semester-tag>学期 · 2026春</span>
+        </div>
+        <div class="hero-body">
+          <div>
+            <h2>新资料来了，自动收进课程文件夹。</h2>
+            <p class="lead" data-hero-lead>还没有扫描记录，点右边「立即扫描」开始。</p>
+            <div class="hero-actions">
+              <button class="btn btn-primary btn-block" data-scan>立即扫描 <span aria-hidden="true">→</span></button>
+              <button class="btn btn-ghost" data-open-library>打开课资库</button>
+            </div>
+          </div>
+          <div class="ring-wrap">
+            <div class="ring" data-ring style="--p:0">
+              <div class="ring-inner">
+                <strong data-ring-pct>0</strong>
+                <span data-ring-word>今日新资料</span>
+              </div>
+            </div>
+            <div class="ring-foot" data-ring-count>0 / 0 门课有更新</div>
+            <div class="ring-note">重复的资料不会再收一次</div>
+          </div>
+        </div>
+        <div class="banner">只读监听：只复制归档，不移动也不删除你的原始文件；群文件、学习通的内容只在你本机已登录环境里读取。</div>
+      </div>
+
+      <div class="card card-pad reveal">
+        <div class="card-title">监听计划 <span class="save-chip" data-plan-saved>已保存</span></div>
+        <div class="plan-row">每 <span class="time-box" data-plan-interval>10</span> 分钟检查一次</div>
+        <div class="switch-row">
+          <button class="switch" role="switch" aria-checked="false" aria-label="开启自动监听" data-plan-switch></button>
+          <span>开启自动监听</span>
+        </div>
+        <div class="checks">
+          <label class="check"><input type="checkbox" data-check-web> 同时检查公告页</label>
+          <label class="check"><input type="checkbox" data-skip-temp> 跳过下载中的临时文件</label>
+        </div>
+        <div class="plan-next">
+          <span>下一次 <strong data-plan-next>尚未开启</strong></span>
+          <button class="btn btn-sm" data-plan-apply>应用计划</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="stat is-primary reveal">
+        <div class="stat-label">监控课程</div>
+        <div class="stat-value" data-stat="courses">0</div>
+      </div>
+      <div class="stat is-success reveal">
+        <div class="stat-label">今日新资料</div>
+        <div class="stat-value" data-stat="today">0</div>
+      </div>
+      <div class="stat is-danger reveal">
+        <div class="stat-label">待确认通知</div>
+        <div class="stat-value" data-stat="notices">0</div>
+      </div>
+      <div class="stat is-warning reveal">
+        <div class="stat-label">累计归档</div>
+        <div class="stat-value" data-stat="archived">0</div>
+      </div>
+    </section>
+
+    <section class="grid-bottom">
+      <div class="card card-pad reveal">
+        <div class="card-title">今日资料 <a class="btn-text" href="logs.html">查看记录 →</a></div>
+        <div class="table-wrap table-scroll">
+          <table>
+            <thead>
+              <tr><th>课程</th><th>内容</th><th>类型</th><th>状态</th><th>时间</th></tr>
+            </thead>
+            <tbody data-overview-body></tbody>
+          </table>
+        </div>
+        <div class="foot-note">
+          <span data-overview-foot>—</span>
+          <span class="spacer"></span>
+          <a href="sources.html">管理监控源</a>
+        </div>
+      </div>
+
+      <div class="card card-pad reveal lastrun">
+        <div class="card-title">上次扫描 <a class="btn-text" href="logs.html">查看记录 →</a></div>
+        <h3 data-lastrun-title>—</h3>
+        <div class="at mono" data-lastrun-at></div>
+        <div class="lastrun-body" data-lastrun-body></div>
+        <div class="banner">小提示：资料是随到随收的，需要它常驻运行；关掉窗口就不再整理新文件。</div>
+      </div>
+    </section>
+  </div>
+
+  <script src="mock.js"></script>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

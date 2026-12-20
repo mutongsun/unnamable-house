@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>火花守护 · 抖音续火花本地工具</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="overview">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+      </div>
+      <div class="brand-text"><strong>火花守护</strong><span>抖音续火花 · 本地工具</span></div>
+    </div>
+    <div class="section-label">工作台</div>
+    <nav class="nav">
+      <a href="index.html" data-nav="overview">守护总览</a>
+      <a href="targets.html" data-nav="targets">续火花名单</a>
+      <a href="logs.html" data-nav="logs">运行记录</a>
+      <a href="settings.html" data-nav="settings">设置与说明</a>
+    </nav>
+    <div class="side-foot">
+      <div class="side-foot-title"><span class="dot is-off" data-plan-dot></span><span data-plan-label>定时未开启</span></div>
+      <p>在「守护总览」里开启定时</p>
+      <p>发送方式 · 续火花表情</p>
+      <div class="side-foot-meta">非官方本地工具 · 数据不上传</div>
+      <div class="side-foot-ver">v1.2.1</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="page-head">
+      <h1><span class="bar"></span>守护总览</h1>
+      <span class="pill" data-plan-pill><span class="dot is-off"></span>定时未开启</span>
+    </header>
+    <p class="page-sub">一眼看清今天的续火花进度。</p>
+
+    <section class="grid-top">
+      <div class="card card-pad reveal hero">
+        <div class="hero-badges">
+          <span class="tag is-primary"><span class="dot is-on"></span>今日守护</span>
+          <span class="tag">发送方式 · 续火花表情</span>
+        </div>
+        <div class="hero-body">
+          <div>
+            <h2>每天一点互动，把火花续上。</h2>
+            <p class="lead" data-hero-lead>22 个对象今天都已续火花表情。</p>
+            <div class="hero-actions">
+              <button class="btn btn-primary btn-block" data-run>立即续火花 <span aria-hidden="true">→</span></button>
+              <button class="btn btn-ghost" data-dry>预演检查（不发消息）</button>
+            </div>
+          </div>
+          <div class="ring-wrap">
+            <div class="ring" data-ring style="--p:100">
+              <div class="ring-inner">
+                <strong data-ring-pct>100%</strong>
+                <span>已全部完成</span>
+              </div>
+            </div>
+            <div class="ring-foot" data-ring-count>22 / 22 位已发</div>
+            <div class="ring-note">对方未回也计入</div>
+          </div>
+        </div>
+        <div class="banner">提醒：这是非抖音官方工具，模拟操作可能触发验证码或账号风控；请只给真实好友/群聊、低频使用。</div>
+      </div>
+
+      <div class="card card-pad reveal">
+        <div class="card-title">定时计划 <span class="save-chip" data-plan-saved>已保存</span></div>
+        <div class="plan-row">每天 <span class="time-box" data-plan-time-input>20:00</span> 自动发送</div>
+        <div class="switch-row">
+          <button class="switch" role="switch" aria-checked="false" aria-label="开启每日定时守护" data-plan-switch></button>
+          <span>开启每日定时守护</span>
+        </div>
+        <div class="checks">
+          <label class="check"><input type="checkbox" data-plan-catchup> 错过当天后，自动补发</label>
+          <label class="check"><input type="checkbox" data-plan-idlewait> 到点正在用电脑时，等空闲 15 秒后再执行</label>
+        </div>
+        <div class="plan-next">
+          <span>下一次 <strong data-plan-next>尚未开启</strong></span>
+          <button class="btn btn-sm" data-plan-apply>应用计划</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="stat is-primary reveal">
+        <div class="stat-label">已启用对象</div>
+        <div class="stat-value" data-stat="enabled">0</div>
+      </div>
+      <div class="stat is-success reveal">
+        <div class="stat-label">我方已发</div>
+        <div class="stat-value" data-stat="sent">0</div>
+      </div>
+      <div class="stat is-danger reveal">
+        <div class="stat-label">待发送</div>
+        <div class="stat-value" data-stat="pending">0</div>
+      </div>
+      <div class="stat is-warning reveal">
+        <div class="stat-label">需核对</div>
+        <div class="stat-value" data-stat="review">0</div>
+      </div>
+    </section>
+
+    <section class="grid-bottom">
+      <div class="card card-pad reveal">
+        <div class="card-title">今日续火花进度 <a class="btn-text" href="targets.html">管理名单 →</a></div>
+        <div class="table-wrap table-scroll">
+          <table>
+            <thead>
+              <tr><th>名称</th><th>今日内容</th><th>状态</th><th>说明</th></tr>
+            </thead>
+            <tbody data-overview-body></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card card-pad reveal lastrun">
+        <div class="card-title">上次运行 <a class="btn-text" href="logs.html">查看记录 →</a></div>
+        <h3 data-lastrun-title>—</h3>
+        <div class="at mono" data-lastrun-at></div>
+        <div class="lastrun-body" data-lastrun-body></div>
+        <div class="banner">小提示：保持抖音电脑版已登录并运行（窗口可以最小化到托盘）；关闭主窗口也会最小化到托盘继续守护。</div>
+      </div>
+    </section>
+  </div>
+
+  <script src="mock.js"></script>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

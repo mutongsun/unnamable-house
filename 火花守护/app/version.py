@@ -1,0 +1,5 @@
+APP_NAME = "火花守护"
+APP_NAME_EN = "SparkGuard"
+VERSION = "1.2.1"
+TARGET_APP = "抖音电脑版 8.8.x"
+PLATFORM = "Windows 10/11 x64"

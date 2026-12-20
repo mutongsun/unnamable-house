@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课资守护 · 课程资料追更守护</title>
+<meta name="description" content="课资守护是一个只在 Windows 本地运行的课程资料归档工具：盯住课程群文件、学习通任务、教务通知和网盘同步目录，有新 PPT、作业、考试安排就自动收进对应课程文件夹，并生成今日新资料清单。数据不上传。">
+<meta name="theme-color" content="#1b1a18">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%23ff5a2d'/><path d='M4 8.5A2 2 0 0 1 6 6.5h3.6l1.4 2H18a2 2 0 0 1 2 2v6.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z' fill='none' stroke='white' stroke-width='1.6' stroke-linejoin='round'/><path d='m9.5 14 2 2 3.5-3.5' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="../site.css">
+<style>
+  /* 本页专用：按钮占位态 + 更宽的预览表格 */
+  .btn[disabled],.btn.is-disabled{opacity:.62;cursor:not-allowed;background:#fff;color:var(--sub);border-color:var(--line)}
+  .btn[disabled]:hover{background:#fff;border-color:var(--line);color:var(--sub)}
+  .pv-tr{grid-template-columns:1fr 1.55fr 58px}
+  .pv-tr .warn{color:var(--primary);display:flex;align-items:center;gap:4px}
+  .pv-tr .warn::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--primary)}
+  .soon-note{margin-top:14px;font-size:12.5px;color:var(--sub)}
+  .soon-note code{font-family:var(--mono);font-size:11.5px;background:#fff;border:1px solid var(--line-soft);border-radius:4px;padding:1px 6px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="../">
+      <span class="mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2 2 0 0 1 6 6.5h3.6l1.4 2H18a2 2 0 0 1 2 2v6.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="m9.5 14 2 2 3.5-3.5"/></svg>
+      </span>
+      课资守护
+    </a>
+    <nav class="nav">
+      <a href="../">← 返回</a>
+      <a href="#features">功能</a>
+      <a href="#how">怎么用</a>
+      <a href="#download">下载</a>
+      <a href="#risk">注意事项</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+    <span class="spacer"></span>
+    <a class="btn btn-primary" href="../download/kezi-1.3-win64.zip" download>下载 v1.3</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+          课程资料追更 · Windows 本地小工具 · v1.3
+        </span>
+        <h1>每次一点归档，<br>把<em>课资</em>续上。</h1>
+        <p class="lead">
+          盯住课程群文件、学习通任务、教务通知和老师网盘的同步目录；有新 PPT、作业、考试安排就自动收进对应课程文件夹，
+          并生成「今日新资料」清单。不用再翻聊天记录找「最终版」。
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" href="../download/kezi-1.3-win64.zip" download>
+            下载 kezi-1.3-win64.zip
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+          </a>
+          <a class="btn btn-lg" href="#features">看看它做什么</a>
+        </div>
+        <div class="chips">
+          <span class="chip"><span class="dot"></span>数据不上传</span>
+          <span class="chip">同一资料只归档一次</span>
+          <span class="chip">纯本地监听 · 可随时暂停</span>
+        </div>
+      </div>
+
+      <div class="preview" aria-hidden="true">
+        <div class="pv-bar">
+          <i></i><i></i><i></i><span>课资守护 v1.3 — 课程资料追更守护</span>
+        </div>
+        <div class="pv-body">
+          <div class="pv-side">
+            <div class="pv-brand"><i></i>课资守护</div>
+            <div class="pv-nav">
+              <div class="on">守护总览</div>
+              <div>课程名单</div>
+              <div>监控源</div>
+              <div>运行记录</div>
+              <div>设置与说明</div>
+            </div>
+          </div>
+          <div class="pv-main">
+            <div class="pv-h">今日进度</div>
+            <div class="pv-stats">
+              <div class="pv-stat"><b>6</b><span>已监控课程</span></div>
+              <div class="pv-stat g"><b>3</b><span>今日新资料</span></div>
+              <div class="pv-stat"><b>1</b><span>待确认通知</span></div>
+            </div>
+            <div class="pv-table">
+              <div class="pv-tr h"><span>名称</span><span>内容</span><span>状态</span></div>
+              <div class="pv-tr"><span>高等数学</span><span>第8章 级数课件.pptx</span><span class="ok">已归档</span></div>
+              <div class="pv-tr"><span>数据结构</span><span>实验三报告模板.docx</span><span class="ok">已归档</span></div>
+              <div class="pv-tr"><span>大学英语</span><span>期末考试安排通知</span><span class="warn">待确认</span></div>
+              <div class="pv-tr"><span>操作系统</span><span>群文件：复习提纲.pdf</span><span class="ok">已归档</span></div>
+              <div class="pv-tr"><span>形势与政策</span><span>论文提交要求</span><span class="ok">已归档</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 功能 -->
+  <section class="block" id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">FEATURES</div>
+        <h2>只管收，其它交给它</h2>
+        <p>把「新资料什么时候来、放哪儿、收过没有」这三件事自动化，课程内容仍然是你自己的。</p>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2 2 0 0 1 6 6.5h3.6l1.4 2H18a2 2 0 0 1 2 2v6.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 10.5h16"/></svg></div>
+          <h3>自动进课程文件夹</h3>
+          <p>按「学期 / 课程 / 类型」落位：课件、作业、考试通知、实验、参考资料各有位置，文件名统一成「第8章_级数.pptx」这种。</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+          <h3>收过就不再收</h3>
+          <p>同一份文件按哈希和标题判重，群里重复转发、网盘二次同步都不会多出副本，期末不会攒一堆「最终版(3)」。</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 10h16M4 15h10"/><path d="M17 15h3v5h-3z"/></svg></div>
+          <h3>今日新资料清单</h3>
+          <p>哪门课、什么资料、从哪个源来、几点到的，一眼看完；没空整理也知道今天缺了什么、哪条还没确认。</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v5c0 4.4-3 8.3-7 9-4-.7-7-4.6-7-9V7z"/><path d="m9 12 2 2 4-4"/></svg></div>
+          <h3>只读监听，不删原件</h3>
+          <p>默认只复制归档，不移动、不删除你的原始文件；每个监控源都能单独暂停，心里没底就先只开监听。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 怎么用 -->
+  <section class="block" id="how" style="background:#fff;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">HOW IT WORKS</div>
+        <h2>三步，之后每天不用管</h2>
+        <p>它只在你本机看着文件和页面，不需要登录学校账号，也不会替你提交任何东西。</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <h3>把课程和监控源加进来</h3>
+          <p>课程名 + 群文件保存目录 + 网盘同步目录 + 教务公告页地址，逐条填一次就行。</p>
+        </div>
+        <div class="step">
+          <h3>定好归档规则</h3>
+          <p>选一个「课资库」根目录，按学期 / 课程 / 类型自动建文件夹；哪门课不想收，关掉它的开关即可。</p>
+        </div>
+        <div class="step">
+          <h3>每天看一眼清单</h3>
+          <p>托盘会提示「今日新增 3 份资料」，点开就能看到来自哪个群、哪门课，需要时再去确认那条考试通知。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 边界说明 -->
+  <section class="block" id="risk">
+    <div class="wrap">
+      <div class="risk">
+        <h2>先看清楚它的边界</h2>
+        <ul>
+          <li>只做<strong>只读监听 + 复制归档</strong>，不会删除、移动或改名你的原始文件。</li>
+          <li>通知抓取只解析公开页面或你本机已登录页面里的列表，<strong>不碰验证码、不做高频请求</strong>，也不保存你的账号密码。</li>
+          <li>教务网站改版后规则会失效，需要到「监控源」里重新指一次列表页；这是这类工具的常态。</li>
+          <li>群文件、学习通里的内容只在<strong>你已登录的本地环境</strong>读取，数据不出本机。</li>
+          <li>已过期的群文件补不回来，它只能守住「下一次下发」。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="block" id="faq" style="padding-top:8px">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">FAQ</div>
+        <h2>常见问题</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>需要一直开着电脑吗？</summary>
+          <p>需要。资料是随到随收的，监听靠它常驻；可以最小化到托盘，退出后就不再整理。</p>
+        </details>
+        <details>
+          <summary>会不会把我的资料弄乱或者删掉？</summary>
+          <p>不会。它只在「课资库」目录里新建副本，目录结构按你定的规则生成，原目录保持原样。</p>
+        </details>
+        <details>
+          <summary>需要登录学校账号或者学习通吗？</summary>
+          <p>它自己不登录，读的是你本机浏览器或客户端里已经登录的页面；也不会存密码，抓取的只是标题、链接和时间。</p>
+        </details>
+        <details>
+          <summary>已经过期的群文件能补回来吗？</summary>
+          <p>不能。它只能在下发的那一刻归档；已经过期的只能找同学要，或者看老师有没有放到网盘。</p>
+        </details>
+        <details>
+          <summary>现在能下载吗？</summary>
+          <p>可以，就在本页下方的「下载 Windows 版」。解压即用，不需要管理员权限，也不影响你原来的资料目录。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 下载 -->
+  <section class="block" id="download" style="background:#fff;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">DOWNLOAD</div>
+        <h2>下载 Windows 版</h2>
+        <p>免安装，解压就能用；不需要管理员权限，也没有账号体系。第一次打开会带两门示例课，改成你自己的就行。</p>
+      </div>
+
+      <div class="steps" style="margin-bottom:26px">
+        <div class="step">
+          <h3>解压到任意目录</h3>
+          <p>整个文件夹放在一起运行，别只把 exe 单独拖出来，否则会缺运行库。装在中文目录也可以。</p>
+        </div>
+        <div class="step">
+          <h3>双击「课资守护.exe」</h3>
+          <p>会弹出面板窗口并常驻托盘；关掉窗口只是收进托盘，监听继续。</p>
+        </div>
+        <div class="step">
+          <h3>加课程和监控源</h3>
+          <p>在「课程名单」加课，在「监控源」指群文件目录 / 教务公告页 / 学习通任务点，然后点一次「立即扫描」。</p>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+        <a class="btn btn-primary btn-lg" href="../download/kezi-1.3-win64.zip" download>
+          下载 <span data-kz-version>v1.3</span> · kezi-1.3-win64.zip · <span data-kz-size>118.3 MB</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+        </a>
+        <span style="font-size:12.5px;color:var(--sub)">Windows 10 / 11 x64 · zip 压缩包 · 解压后约 321 MB · 免管理员权限</span>
+      </div>
+
+      <div class="hash-box">
+        <div class="hash-row"><span>版本</span><code data-kz-version>v1.3</code></div>
+        <div class="hash-row"><span>文件名</span><code data-kz-file>kezi-1.3-win64.zip</code></div>
+        <div class="hash-row"><span>大小</span><code data-kz-size>118.3 MB</code></div>
+        <div class="hash-row"><span>SHA-256</span><code data-kz-hash>82359edfa360caf4ff2934b7b88b92c3c78f1ae205b215e8d50f41aa8c0bca05</code></div>
+        <div class="hash-row"><span>发布日期</span><code data-kz-date>2026-12-20</code></div>
+        <div class="hash-tip">
+          下载后校验是否完整（PowerShell）：
+          <br><code>Get-FileHash .\kezi-1.3-win64.zip -Algorithm SHA256</code>
+          <br>输出里的 Hash 应和上面这串完全相同；不一致说明下载损坏，请不要运行。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="block" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta">
+        <div>
+          <h2>先试试已经上线的姊妹篇</h2>
+          <p>《火花守护》和《课资守护》是同一套做法：一个续社交，一个续学习，都是到点或一有新东西就自动处理。</p>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a class="btn btn-primary btn-lg" href="../download/kezi-1.3-win64.zip" download>下载课资守护</a>
+          <a class="btn btn-ghost btn-lg" href="../huohua/">看看火花守护</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <div>课资守护 v1.3 ｜ 非学校、学习通或平台官方工具，与它们无隶属关系</div>
+    <div>
+      <a href="../">首页</a>
+      &nbsp;·&nbsp;
+      <a href="../huohua/">火花守护</a>
+      &nbsp;·&nbsp;
+      <a href="../download/">下载页</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // 版本号、大小、SHA-256 都从 download/kezi.json 读，避免页面写死值和文件不一致
+  (function () {
+    var fmt = function (b) { return (b / 1048576).toFixed(1) + ' MB'; };
+    var qa = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+    fetch('../download/kezi.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('manifest'); return r.json(); })
+      .then(function (v) {
+        qa('[data-kz-version]').forEach(function (n) { n.textContent = 'v' + v.version; });
+        qa('[data-kz-size]').forEach(function (n) { n.textContent = fmt(v.size); });
+        qa('a[download]').forEach(function (a) { a.href = '../download/' + v.file; });
+        var hash = document.querySelector('[data-kz-hash]');
+        if (hash) hash.textContent = v.sha256;
+        var file = document.querySelector('[data-kz-file]');
+        if (file) file.textContent = v.file;
+        var date = document.querySelector('[data-kz-date]');
+        if (date) date.textContent = v.released;
+      })
+      .catch(function () {});
+  })();
+</script>
+
+</body>
+</html>

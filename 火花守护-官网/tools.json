@@ -1,0 +1,107 @@
+[
+  {
+    "id": "huohua",
+    "name": "火花守护",
+    "category": "windows",
+    "status": "已上线",
+    "platform": ["Windows"],
+    "version": "v1.2.1",
+    "summary": "抖音续火花本地工具：到点自动给名单里的好友和群聊发「续火花」表情，也能先扫描出今天还没发的人。",
+    "icon": "flame",
+    "tags": ["本地运行", "数据不上传", "需管理员权限"],
+    "actions": [
+      { "label": "下载 Windows 版", "type": "primary", "href": "/download/sparkguard-v1.2.1-win64.zip", "download": true },
+      { "label": "查看详情", "type": "secondary", "href": "/huohua/" }
+    ],
+    "featured": true
+  },
+  {
+    "id": "huohua-demo",
+    "name": "火花守护 · 在线演示",
+    "category": "web",
+    "status": "已上线",
+    "platform": ["Web"],
+    "version": "v1.2.1",
+    "summary": "同一套界面的脱敏静态版本，点按钮走模拟动画，不碰任何真实账号，可以先看看长什么样。",
+    "icon": "monitor",
+    "tags": ["纯前端", "示例数据", "无需登录"],
+    "actions": [
+      { "label": "在线打开", "type": "primary", "href": "/sparkguard/" }
+    ],
+    "featured": false
+  },
+  {
+    "id": "text-clean",
+    "name": "文本小清理",
+    "category": "web",
+    "status": "规划中",
+    "platform": ["Web"],
+    "summary": "一键去掉空行、首尾空格和重复行，纯浏览器本地处理，粘贴即用、不上传。",
+    "icon": "sparkles",
+    "tags": ["纯前端", "不上传"],
+    "actions": [
+      { "label": "敬请期待", "type": "ghost", "disabled": true }
+    ],
+    "featured": false
+  },
+  {
+    "id": "img-slim",
+    "name": "图片压缩",
+    "category": "web",
+    "status": "规划中",
+    "platform": ["Web"],
+    "summary": "批量压小截图与照片，可设定最大边长和质量，处理完全在本机浏览器里完成。",
+    "icon": "image",
+    "tags": ["纯前端", "批量处理"],
+    "actions": [
+      { "label": "敬请期待", "type": "ghost", "disabled": true }
+    ],
+    "featured": false
+  },
+  {
+    "id": "rename-batch",
+    "name": "批量重命名脚本",
+    "category": "script",
+    "status": "规划中",
+    "platform": ["Windows"],
+    "summary": "按规则批量改文件名：加序号、替换关键词、统一大小写，带预览和撤销。",
+    "icon": "terminal",
+    "tags": ["命令行", "本地运行"],
+    "actions": [
+      { "label": "敬请期待", "type": "ghost", "disabled": true }
+    ],
+    "featured": false
+  },
+  {
+    "id": "kezi",
+    "name": "课资守护",
+    "category": "windows",
+    "status": "已上线",
+    "platform": ["Windows"],
+    "version": "v1.3",
+    "summary": "监控课程群文件、学习通任务点、教务通知和老师网盘同步目录，有新 PPT、作业、考试安排就自动归档到课资库，并生成今日新资料清单。",
+    "icon": "folder-check",
+    "tags": ["本地运行", "数据不上传", "自动归档", "免提权"],
+    "actions": [
+      { "label": "下载 Windows 版", "type": "primary", "href": "/download/kezi-1.3-win64.zip", "download": true },
+      { "label": "查看详情", "type": "secondary", "href": "/kezi/?v=1.3" }
+    ],
+    "featured": true
+  },
+  {
+    "id": "banben",
+    "name": "版本守护",
+    "category": "windows",
+    "status": "内测中",
+    "platform": ["Windows"],
+    "version": "v1.0",
+    "summary": "作业版本归类与对比本地工具：自动把同一份 Word/PPT/代码的多个版本归组标号，支持差异对比、旧版找回与重复提示。",
+    "icon": "layers",
+    "tags": ["本地运行", "数据不上传", "自动归组", "版本对比"],
+    "actions": [
+      { "label": "内测中 · 暂未开放下载", "type": "ghost", "disabled": true },
+      { "label": "查看详情", "type": "secondary", "href": "/banben/" }
+    ],
+    "featured": true
+  }
+]

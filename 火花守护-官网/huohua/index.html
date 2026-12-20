@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>火花守护 · 每天一点互动，把火花续上</title>
+<meta name="description" content="火花守护是一个只在 Windows 本地运行的抖音续火花小工具：到点自动发「续火花」表情，也能先扫描聊天列表告诉你谁快到点了。不上传数据，每天只发一次。">
+<meta name="theme-color" content="#1b1a18">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%23ff5a2d'/><path d='M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="../">
+      <span class="mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+      </span>
+      火花守护
+    </a>
+    <nav class="nav">
+      <a href="../">← 返回</a>
+      <a href="#features">功能</a>
+      <a href="#how">怎么用</a>
+      <a href="#download">下载</a>
+      <a href="#risk">注意事项</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+    <span class="spacer"></span>
+    <a class="btn btn-primary" href="../download/sparkguard-v1.2.1-win64.zip" download>下载 Windows 版</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+          Windows 本地小工具 · <span data-dl-version>v1.2.1</span>
+        </span>
+        <h1>每天一点互动，<br>把<em>火花</em>续上。</h1>
+        <p class="lead">
+          到点自动打开抖音电脑版，给名单里的好友和群聊发一个「续火花」表情；
+          也能先扫描私信列表，告诉你谁是今天还没发的那几个。
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" href="../download/sparkguard-v1.2.1-win64.zip" download>
+            下载 Windows 版
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+          </a>
+          <a class="btn btn-lg" href="../sparkguard/">在线体验界面</a>
+        </div>
+        <div class="chips">
+          <span class="chip"><span class="dot"></span>数据不上传</span>
+          <span class="chip">同一对象每天只发一次</span>
+          <span class="chip"><span data-dl-size-inline>132 MB</span> · 解压即用 · 需管理员权限</span>
+        </div>
+      </div>
+
+      <div class="preview" aria-hidden="true">
+        <div class="pv-bar">
+          <i></i><i></i><i></i><span>火花守护 v1.2.1 — 抖音续火花本地工具</span>
+        </div>
+        <div class="pv-body">
+          <div class="pv-side">
+            <div class="pv-brand"><i></i>火花守护</div>
+            <div class="pv-nav">
+              <div class="on">守护总览</div>
+              <div>续火花名单</div>
+              <div>运行记录</div>
+              <div>设置与说明</div>
+            </div>
+          </div>
+          <div class="pv-main">
+            <div class="pv-h">今日进度</div>
+            <div class="pv-stats">
+              <div class="pv-stat"><b>22</b><span>已启用对象</span></div>
+              <div class="pv-stat g"><b>22</b><span>我方已发</span></div>
+              <div class="pv-stat"><b>0</b><span>待发送</span></div>
+            </div>
+            <div class="pv-table">
+              <div class="pv-tr h"><span>名称</span><span>内容</span><span>状态</span></div>
+              <div class="pv-tr"><span>小周</span><span>续火花</span><span class="ok">已发</span></div>
+              <div class="pv-tr"><span>阿洋</span><span>续火花</span><span class="ok">已发</span></div>
+              <div class="pv-tr"><span>小佩</span><span>续火花</span><span class="ok">已发</span></div>
+              <div class="pv-tr"><span>悠悠</span><span>续火花</span><span class="ok">已发</span></div>
+              <div class="pv-tr"><span>懒猫</span><span>续火花</span><span class="ok">已发</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 功能 -->
+  <section class="block" id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">FEATURES</div>
+        <h2>只管发，其它交给它</h2>
+        <p>把「今天发没发、发给谁、到底发出去没有」这三件事自动化，剩下的仍然是你自己的账号、自己的好友。</p>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><path d="M9.5 15.5c.8.7 1.6 1 2.5 1s1.7-.3 2.5-1"/></svg></div>
+          <h3>点一下就发</h3>
+          <p>自动打开表情面板，找到「续火花」火焰表情点下去；也能切换成发一句文字。</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div>
+          <h3>先看清谁要续</h3>
+          <p>扫描私信列表，读出每个会话的火花天数，今天没发的会被标出来。</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+          <h3>发没发出去有据可查</h3>
+          <p>只有聊天里真的出现新气泡才算「我方已发」；同一天不会重复发，避免刷屏。</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v5c0 4.4-3 8.3-7 9-4-.7-7-4.6-7-9V7z"/><path d="m9 12 2 2 4-4"/></svg></div>
+          <h3>防发错人</h3>
+          <p>进会话后会核对聊天头部的昵称，和名单对不上就中止，宁可不发。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 怎么用 -->
+  <section class="block" id="how" style="background:#fff;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">HOW IT WORKS</div>
+        <h2>三步，之后每天不用管</h2>
+        <p>它只是替你点鼠标，所以抖音电脑版必须登录着、开着；窗口最小化到托盘也可以。</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <h3>把要续的人加进名单</h3>
+          <p>手动添加，或点「自动识别火花」扫描私信列表。名字要和抖音里显示的完全一致。</p>
+        </div>
+        <div class="step">
+          <h3>设一个每日时间</h3>
+          <p>比如 09:30。到点它会依次打开会话、发「续火花」表情，并确认每条都出现了新气泡。</p>
+        </div>
+        <div class="step">
+          <h3>保持抖音在线</h3>
+          <p>电脑睡眠或抖音退出就不会执行；工具需要管理员权限，这是抖音客户端的权限决定的。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 风险 -->
+  <section class="block" id="risk">
+    <div class="wrap">
+      <div class="risk">
+        <h2>用之前请先读完这段</h2>
+        <ul>
+          <li>抖音没有开放续火花或私信发送接口，本工具通过界面自动化模拟人工点击与输入，<strong>不是抖音官方产品</strong>。</li>
+          <li>模拟操作仍可能触发验证码、风控或账号受限，风险由使用者自行承担；请只给真实的互关好友或群聊、低频使用。</li>
+          <li><strong>已经断掉的火花不能恢复</strong>，本工具只能维持还没断的。</li>
+          <li>火花变亮需要双方都发消息；本工具只负责你这一侧，不会因为对方没回而重复发送。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="block" id="faq" style="padding-top:8px">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">FAQ</div>
+        <h2>常见问题</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>会不会被封号？</summary>
+          <p>不能保证。工具没有用任何接口或破解手段，只是模拟真人点击；但自动化行为本身仍可能被判定异常。建议每天只跑一次、目标之间保留几秒间隔、只发给真实好友。</p>
+        </details>
+        <details>
+          <summary>为什么必须要 Windows，还要管理员权限？</summary>
+          <p>抖音电脑版运行在更高权限下，普通权限的程序连截图和窗口置前都会被系统拦掉。所以工具只能在 Windows 桌面上以管理员身份运行，这也是它没法放到云端的原因。</p>
+        </details>
+        <details>
+          <summary>能不能放在服务器上帮我代发？</summary>
+          <p>不行。它依赖你本机已登录的抖音客户端和真实鼠标键盘操作，云服务器上没有你的登录态，也没有可操作的桌面。云端能放的只有这个官网和纯前端演示。</p>
+        </details>
+        <details>
+          <summary>我的好友名单会上传吗？</summary>
+          <p>不会。名单、发送记录、日志全部存在你本机的 <code>data/</code> 目录里，程序不联网上报任何内容。这个网站上看到的名单都是示例数据。</p>
+        </details>
+        <details>
+          <summary>已经断了的火花能救回来吗？</summary>
+          <p>不能。火花中断后需要重新连续互动才能重建，工具只能维持仍然存在的火花。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 下载 -->
+  <section class="block" id="download" style="background:#fff;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">DOWNLOAD</div>
+        <h2>下载 Windows 版</h2>
+        <p>免安装，解压就能用，不需要另外装 Python 或依赖库。首次启动会请求管理员权限，这是抖音客户端本身的权限要求。</p>
+      </div>
+
+      <div class="steps" style="margin-bottom:26px">
+        <div class="step">
+          <h3>解压到任意目录</h3>
+          <p>不要只把 exe 单独拖出来，整个文件夹要放在一起，否则会缺少运行库。</p>
+        </div>
+        <div class="step">
+          <h3>右键「火花守护.exe」以管理员运行</h3>
+          <p>直接双击也可以，程序会自己弹 UAC 提权；杀毒软件可能提示风险，因为它要操作窗口和键鼠。</p>
+        </div>
+        <div class="step">
+          <h3>首次打开先点「校准界面」</h3>
+          <p>按向导点一遍表情按钮、输入框等位置，你的分辨率就校准好了，之后每天自动执行。</p>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+        <a class="btn btn-primary btn-lg" href="../download/sparkguard-v1.2.1-win64.zip" download>
+          下载 <span data-dl-version>v1.2.1</span> · <span data-dl-size-inline>165.7 MB</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+        </a>
+        <span style="font-size:12.5px;color:var(--sub)">Windows 10 / 11 x64 · zip 压缩包 · 解压后约 413 MB · 已内置 OCR</span>
+      </div>
+
+      <div class="hash-box">
+        <div class="hash-row"><span>版本</span><code data-dl-version>v1.2.1</code></div>
+        <div class="hash-row"><span>文件名</span><code data-dl-file>sparkguard-v1.2.1-win64.zip</code></div>
+        <div class="hash-row"><span>大小</span><code data-dl-size>读取中…</code></div>
+        <div class="hash-row"><span>SHA-256</span><code data-dl-hash>读取中…</code></div>
+        <div class="hash-row"><span>发布日期</span><code data-dl-date>—</code></div>
+        <div class="hash-tip">
+          下载后校验是否完整、是否与官网一致（PowerShell）：
+          <br><code>Get-FileHash .\sparkguard-v1.2.1-win64.zip -Algorithm SHA256</code>
+          <br>输出里的 Hash 应和上面这串完全相同；不一致说明下载损坏或被替换，请不要运行。
+        </div>
+      </div>
+
+      <div class="risk" style="margin-top:26px">
+        <h2>下载前请确认</h2>
+        <ul>
+          <li>本机需要已安装并登录<strong>抖音电脑版</strong>（8.8.x 测试通过），否则工具没有可操作的对象。</li>
+          <li>压缩包不含任何好友名单或账号信息，<strong>所有数据都在你自己电脑的 data 目录里</strong>。</li>
+          <li>未做数字签名，Windows 可能提示「未知发布者」；如果你介意，可以只用在线演示看看界面。</li>
+          <li>安装包已内置 OCR（含 3 个中文识别模型），「扫描私信列表」和进会话后的昵称核对都能用。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="block" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta">
+        <div>
+          <h2>准备好就下载，拿不准先看演示</h2>
+          <p>在线演示是脱敏的静态版本，点按钮只会走模拟动画，不会碰任何真实账号。</p>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a class="btn btn-primary btn-lg" href="../download/sparkguard-v1.2.1-win64.zip" download>下载 Windows 版</a>
+          <a class="btn btn-ghost btn-lg" href="../sparkguard/">在线体验界面</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <div>火花守护 · <span data-dl-version>v1.2.1</span> ｜ 非抖音官方工具，与抖音无隶属关系</div>
+    <div>
+      <a href="../sparkguard/">在线演示</a>
+      &nbsp;·&nbsp;
+      <a href="#risk">使用风险</a>
+      &nbsp;·&nbsp;
+      <span>名单与记录只保存在本机</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // 从 download/version.json 读取真实大小与 SHA-256，避免页面手写值和文件不一致
+  (function () {
+    var q = function (sel) { return document.querySelector(sel); };
+    var qa = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
+    var fmt = function (bytes) { return (bytes / 1048576).toFixed(1) + ' MB'; };
+
+    fetch('../download/version.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('manifest ' + r.status); return r.json(); })
+      .then(function (v) {
+        qa('[data-dl-version]').forEach(function (el) { el.textContent = 'v' + v.version; });
+        qa('a[download]').forEach(function (a) { a.setAttribute('href', '../download/' + v.file); });
+        if (q('[data-dl-file]')) q('[data-dl-file]').textContent = v.file;
+        if (q('[data-dl-size]')) q('[data-dl-size]').textContent = fmt(v.size);
+        if (q('[data-dl-hash]')) q('[data-dl-hash]').textContent = v.sha256;
+        if (q('[data-dl-date]')) q('[data-dl-date]').textContent = v.released;
+        qa('[data-dl-size-inline]').forEach(function (el) { el.textContent = fmt(v.size); });
+      })
+      .catch(function () {
+        if (q('[data-dl-size]')) q('[data-dl-size]').textContent = '读取失败，请刷新重试';
+        if (q('[data-dl-hash]')) q('[data-dl-hash]').textContent = '读取失败，请刷新重试';
+      });
+  })();
+</script>
+
+</body>
+</html>

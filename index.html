@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CloudBase 托管已联通</title>
+<style>
+  :root{
+    --bg:#0b1020;
+    --card:#141b31;
+    --line:#243052;
+    --text:#e8ecf7;
+    --muted:#8b97b4;
+    --ok:#3ddc97;
+    --accent:#4c8dff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    padding:24px;
+    font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(900px 500px at 15% -10%, #1d2a55 0%, transparent 60%),
+      radial-gradient(700px 400px at 110% 110%, #1a3d44 0%, transparent 55%),
+      var(--bg);
+  }
+  .card{
+    width:100%;max-width:640px;
+    background:linear-gradient(180deg,#161e36 0%,var(--card) 100%);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:36px 34px;
+    box-shadow:0 24px 60px rgba(0,0,0,.45);
+  }
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:13px;color:var(--ok);
+    background:rgba(61,220,151,.1);
+    border:1px solid rgba(61,220,151,.35);
+    border-radius:999px;padding:5px 12px;
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+  h1{font-size:26px;margin:18px 0 6px;letter-spacing:.5px}
+  p.sub{color:var(--muted);margin:0 0 26px;font-size:14px;line-height:1.7}
+  dl{display:grid;grid-template-columns:112px 1fr;gap:12px 16px;margin:0 0 26px;font-size:14px}
+  dt{color:var(--muted)}
+  dd{margin:0;font-family:ui-monospace,Consolas,"Courier New",monospace;word-break:break-all}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  button{
+    font:inherit;font-size:14px;cursor:pointer;
+    color:#fff;background:var(--accent);border:0;border-radius:10px;
+    padding:10px 18px;transition:.18s;
+  }
+  button:hover{filter:brightness(1.12)}
+  button:disabled{opacity:.55;cursor:progress}
+  #probe{font-size:13px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+  #probe.ok{color:var(--ok)}
+  #probe.err{color:#ff6b81}
+  .panel{
+    margin-top:24px;padding:18px;
+    background:rgba(76,141,255,.06);
+    border:1px solid rgba(76,141,255,.28);
+    border-radius:12px;
+  }
+  .panel h2{font-size:14px;margin:0 0 4px;font-weight:600}
+  .panel .hint{font-size:12px;color:var(--muted);margin:0 0 14px}
+  pre{
+    margin:14px 0 0;padding:12px;
+    background:#0b1020;border:1px solid var(--line);border-radius:8px;
+    font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.6;
+    color:#b7c6e6;white-space:pre-wrap;word-break:break-all;min-height:42px;
+  }
+  footer{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+  footer a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+  <main class="card">
+    <span class="badge"><span class="dot"></span>静态托管在线</span>
+    <h1>CloudBase 托管已联通</h1>
+    <p class="sub">这是一个最小验证页，用来确认「本地写文件 → tcb hosting deploy → 公网可访问」这条链路已打通。</p>
+
+    <dl>
+      <dt>环境 ID</dt><dd>curved-barracuda-d3e5huo3346f130</dd>
+      <dt>站点 / 地域</dt><dd>国内站 · ap-shanghai</dd>
+      <dt>访问路径</dt><dd id="path">/</dd>
+    </dl>
+
+    <div class="row">
+      <button id="check">自检一次</button>
+      <span id="probe">未运行</span>
+    </div>
+
+    <section class="panel">
+      <h2>云函数连通性</h2>
+      <p class="hint">调用 <code>hello</code> HTTP 云函数（经 HTTP 网关 /api/hello 转发）</p>
+      <div class="row">
+        <button id="fnBtn">调用 hello 云函数</button>
+        <span id="fnProbe">未调用</span>
+      </div>
+      <pre id="fnOut">等待调用…</pre>
+    </section>
+
+    <footer>
+      控制台：<a href="https://tcb.cloud.tencent.com/dev" target="_blank" rel="noreferrer">tcb.cloud.tencent.com</a>
+      · 默认域名仅供开发测试，正式上线请绑定自定义域名
+    </footer>
+  </main>
+
+<script>
+  const pathEl = document.getElementById('path');
+  const probeEl = document.getElementById('probe');
+  const btn = document.getElementById('check');
+
+  pathEl.textContent = location.pathname + location.search;
+
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    probeEl.className = '';
+    probeEl.textContent = '请求中…';
+    const started = performance.now();
+    try {
+      const res = await fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' });
+      const ms = Math.round(performance.now() - started);
+      probeEl.className = res.ok ? 'ok' : 'err';
+      probeEl.textContent = `HTTP ${res.status} · ${ms} ms · CDN 回源正常`;
+    } catch (err) {
+      probeEl.className = 'err';
+      probeEl.textContent = '请求失败：' + err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  const fnBtn = document.getElementById('fnBtn');
+  const fnProbe = document.getElementById('fnProbe');
+  const fnOut = document.getElementById('fnOut');
+  const FN_URL = 'https://curved-barracuda-d3e5huo3346f130-1408846507.ap-shanghai.app.tcloudbase.com/api/hello';
+
+  fnBtn.addEventListener('click', async () => {
+    fnBtn.disabled = true;
+    fnProbe.className = '';
+    fnProbe.textContent = '调用中…';
+    fnOut.textContent = '…';
+    const started = performance.now();
+    try {
+      const res = await fetch(FN_URL + '?name=火火&t=' + Date.now(), { cache: 'no-store' });
+      const ms = Math.round(performance.now() - started);
+      const data = await res.json();
+      fnProbe.className = res.ok ? 'ok' : 'err';
+      fnProbe.textContent = `HTTP ${res.status} · ${ms} ms`;
+      fnOut.textContent = JSON.stringify(data, null, 2);
+    } catch (err) {
+      fnProbe.className = 'err';
+      fnProbe.textContent = '调用失败';
+      fnOut.textContent = String(err);
+    } finally {
+      fnBtn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

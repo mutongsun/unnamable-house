@@ -1,0 +1,103 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课程名单 · 课资守护</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="courses">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2 2 0 0 1 6 6.5h3.6l1.4 2H18a2 2 0 0 1 2 2v6.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="m9.5 14 2 2 3.5-3.5"/></svg>
+      </div>
+      <div class="brand-text"><strong>课资守护</strong><span>课程资料追更 · 本地工具</span></div>
+    </div>
+    <div class="section-label">工作台</div>
+    <nav class="nav">
+      <a href="index.html" data-nav="overview">守护总览</a>
+      <a href="courses.html" data-nav="courses">课程名单</a>
+      <a href="sources.html" data-nav="sources">监控源</a>
+      <a href="tasks.html" data-nav="tasks">任务点</a>
+      <a href="logs.html" data-nav="logs">运行记录</a>
+      <a href="settings.html" data-nav="settings">设置与说明</a>
+    </nav>
+    <div class="side-foot">
+      <div class="side-foot-title"><span class="dot is-off" data-plan-dot></span><span data-plan-label>监听未开启</span></div>
+      <p>默认每 10 分钟检查一次</p>
+      <p data-side-library>课资库：—</p>
+      <div class="side-foot-meta">只读监听 · 数据不上传</div>
+      <div class="side-foot-ver">v1.3</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="page-head">
+      <h1><span class="bar"></span>课程名单</h1>
+      <span class="pill" data-plan-pill><span class="dot is-off"></span>监听未开启</span>
+    </header>
+    <p class="page-sub">一学期加一次即可。课程名会变成课资库里的文件夹，关键词用来从文件名里认课程。</p>
+
+    <div class="card card-pad reveal">
+      <div class="toolbar">
+        <button class="btn btn-sm btn-primary" data-add-open>＋ 添加课程</button>
+        <button class="btn btn-sm" data-batch>批量添加</button>
+        <span class="count" data-course-count>0 门</span>
+        <span class="spacer"></span>
+        <button class="btn btn-sm" data-enable>启用所选</button>
+        <button class="btn btn-sm" data-disable>停用所选</button>
+        <button class="btn btn-sm" data-remove>删除所选</button>
+      </div>
+
+      <div class="table-wrap table-scroll" style="max-height: 560px;">
+        <table>
+          <thead>
+            <tr>
+              <th class="check-cell"><input type="checkbox" data-select-all aria-label="全选"></th>
+              <th style="width: 72px;">启用</th>
+              <th>课程</th>
+              <th>关键词</th>
+              <th style="width: 82px;">今日</th>
+              <th style="width: 92px;">监控源</th>
+              <th>归档目录</th>
+            </tr>
+          </thead>
+          <tbody data-course-body></tbody>
+        </table>
+      </div>
+
+      <div class="foot-note">
+        <span data-course-foot>—</span>
+        <span class="spacer"></span>
+        <a href="sources.html">去配置监控源 →</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" data-modal>
+    <div class="modal-card">
+      <h3>添加课程</h3>
+      <div class="field">
+        <div class="field-label">课程名称</div>
+        <input type="text" data-add-name placeholder="例如：高等数学">
+        <div class="field-hint">会作为课资库里的文件夹名，建议和课表上写的一致。</div>
+      </div>
+      <div class="field">
+        <div class="field-label">关键词（可选，逗号分隔）</div>
+        <input type="text" data-add-keywords placeholder="高数, 数学, math">
+        <div class="field-hint">文件名里出现这些词时，会自动归到这门的文件夹。</div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-sm" data-add-cancel>取消</button>
+        <button class="btn btn-sm btn-primary" data-add-confirm>添加</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="mock.js"></script>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

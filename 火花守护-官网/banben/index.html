@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>版本守护 · 作业版本归类与对比</title>
+<meta name="description" content="版本守护是一个只在 Windows 本地运行的作业版本管理工具：盯住作业文件夹，把同一份 Word、PPT、代码的多个版本自动归成一组，标好 v1、v2、v3，能对比差异、能找回旧版，不覆盖也不删除原文件。">
+<meta name="theme-color" content="#1b1a18">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%23ff5a2d'/><path d='m12 5 8 4.5-8 4.5-8-4.5L12 5z' fill='none' stroke='white' stroke-width='1.5' stroke-linejoin='round'/><path d='m4 14 8 4.5 8-4.5' fill='none' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="../site.css">
+<style>
+  /* 本页专用：内测状态按钮占位 + 更宽的状态列 */
+  .btn[disabled],.btn.is-disabled{opacity:.62;cursor:not-allowed;background:#fff;color:var(--sub);border-color:var(--line)}
+  .btn[disabled]:hover{background:#fff;border-color:var(--line);color:var(--sub)}
+  .pv-tr{grid-template-columns:1fr 1.72fr 74px}
+  .pv-tr .warn{color:var(--primary);display:flex;align-items:center;gap:4px}
+  .pv-tr .warn::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--primary)}
+  .pv-tr .old{color:var(--sub)}
+  .soon-note{margin-top:14px;font-size:12.5px;color:var(--sub)}
+  .soon-note code{font-family:var(--mono);font-size:11.5px;background:#fff;border:1px solid var(--line-soft);border-radius:4px;padding:1px 6px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="../">
+      <span class="mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 5 8 4.5-8 4.5-8-4.5L12 5z"/><path d="m4 14 8 4.5 8-4.5"/></svg>
+      </span>
+      版本守护
+    </a>
+    <nav class="nav">
+      <a href="../">← 返回</a>
+      <a href="#features">功能</a>
+      <a href="#how">怎么用</a>
+      <a href="#download">内测进度</a>
+      <a href="#risk">注意事项</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+    <span class="spacer"></span>
+    <span class="btn is-disabled">内测中</span>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+          作业版本管理 · Windows 本地小工具 · v1.0 内测中
+        </span>
+        <h1>改多少版都行，<br>把<em>版本</em>归好。</h1>
+        <p class="lead">
+          盯住你的作业文件夹，把同一份 Word、PPT、代码的多个版本自动归成一组，标好 v1、v2、v3；
+          能对比差异、能找回旧版，不再靠「最终版(3)」猜。
+        </p>
+        <div class="hero-cta">
+          <span class="btn btn-primary btn-lg is-disabled">
+            内测中 · 下载暂未开放
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+          </span>
+          <a class="btn btn-lg" href="#features">看看它做什么</a>
+        </div>
+        <div class="chips">
+          <span class="chip"><span class="dot"></span>文件只读索引，不乱删</span>
+          <span class="chip">同一份作业自动归组</span>
+          <span class="chip">本地运行 · 可随时暂停</span>
+        </div>
+      </div>
+
+      <div class="preview" aria-hidden="true">
+        <div class="pv-bar">
+          <i></i><i></i><i></i><span>版本守护 v1.0 — 作业版本归类与对比</span>
+        </div>
+        <div class="pv-body">
+          <div class="pv-side">
+            <div class="pv-brand"><i></i>版本守护</div>
+            <div class="pv-nav">
+              <div class="on">守护总览</div>
+              <div>作业分组</div>
+              <div>监控文件夹</div>
+              <div>运行记录</div>
+              <div>设置与说明</div>
+            </div>
+          </div>
+          <div class="pv-main">
+            <div class="pv-h">今日进度</div>
+            <div class="pv-stats">
+              <div class="pv-stat"><b>9</b><span>已归组作业</span></div>
+              <div class="pv-stat g"><b>4</b><span>今日新版本</span></div>
+              <div class="pv-stat"><b>2</b><span>重复待清理</span></div>
+            </div>
+            <div class="pv-table">
+              <div class="pv-tr h"><span>名称</span><span>内容</span><span>状态</span></div>
+              <div class="pv-tr"><span>实验一</span><span>实验一最终2.docx · v3</span><span class="ok">当前版</span></div>
+              <div class="pv-tr"><span>实验一</span><span>实验一最终.docx · v2</span><span class="old">旧版</span></div>
+              <div class="pv-tr"><span>数据结构大作业</span><span>main_final.py · v5</span><span class="ok">当前版</span></div>
+              <div class="pv-tr"><span>小组汇报</span><span>汇报PPT_张三改.pptx · v2</span><span class="warn">待合并</span></div>
+              <div class="pv-tr"><span>英语论文</span><span>论文_备份.docx</span><span class="warn">与 v2 相同</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 功能 -->
+  <section class="block" id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">FEATURES</div>
+        <h2>只管改，版本交给它</h2>
+        <p>把「这是第几版、和上一版差在哪、旧版还能不能找回来」这三件事自动化；不覆盖原文件，清理建议只提示不代删。</p>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 5 8 4.5-8 4.5-8-4.5L12 5z"/><path d="m4 14 8 4.5 8-4.5"/></svg></div>
+          <h3>同一份作业自动归组</h3>
+          <p>按文件名相似、内容相似、修改时间接近判断是不是同一份作业，自动标出 v1、v2、v3，并把当前版单独标出来。</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M17 4v16"/><path d="M3 8h4M3 16h4M17 8h4M17 16h4"/></svg></div>
+          <h3>v2 → v3 改了哪</h3>
+          <p>Word、PPT 直接提取文本，标出新增、删除和改写的段落；代码按行对比，红色是要删的、绿色是新加的。</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></div>
+          <h3>旧版随时找回来</h3>
+          <p>任意一版都能一键打开；想拿回旧结构时，复制一份恢复成当前版，原文件不动，不用再求人发一份。</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v5c0 4.4-3 8.3-7 9-4-.7-7-4.6-7-9V7z"/><path d="m9 12 2 2 4-4"/></svg></div>
+          <h3>只读索引，不乱删</h3>
+          <p>不移动、不删除、不改名你的原文件；内容完全相同的重复文件只标「待清理」，删不删你自己决定。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 怎么用 -->
+  <section class="block" id="how" style="background:#fff;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">HOW IT WORKS</div>
+        <h2>三步，之后只管改</h2>
+        <p>它只在本机看文件内容和修改时间，不上传作业，也不替你交任何东西。</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <h3>指定作业文件夹</h3>
+          <p>桌面、下载、课程文件夹都可以一起加进来；先只加最乱的那个，效果最直观。</p>
+        </div>
+        <div class="step">
+          <h3>自动归组并标号</h3>
+          <p>首次扫描会按相似度把版本串起来，显示成「实验一 · v1 / v2 / v3」，同一份只算一组。</p>
+        </div>
+        <div class="step">
+          <h3>看差异，找回旧版</h3>
+          <p>点开一组就能看任意两版的差异；要旧结构时，把那一版复制回来当当前版。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 边界说明 -->
+  <section class="block" id="risk">
+    <div class="wrap">
+      <div class="risk">
+        <h2>先看清楚它的边界</h2>
+        <ul>
+          <li>只做<strong>只读索引</strong>：不自动删除、不覆盖、不改名原文件；恢复版本等于复制一份副本。</li>
+          <li>Word / PPT 的差异基于<strong>文本提取</strong>，复杂排版、图片变化只提示「有改动」，不做逐像素对比。</li>
+          <li>代码 diff <strong>只在本地比对</strong>，不会运行你的代码，也不会把代码发到网上。</li>
+          <li>不做云同步、不上传作业内容；分组记录只存在本机的 SQLite 里。</li>
+          <li>小组多人各改一版时，「待合并」只是一个提示，怎么合还得你自己来。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="block" id="faq" style="padding-top:8px">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">FAQ</div>
+        <h2>常见问题</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>会不会把我的文件改乱或者删掉？</summary>
+          <p>不会。它只读索引，归档和恢复都是复制副本，原文件和原目录保持原样；需要清理时会告诉你哪些内容完全相同，删不删由你决定。</p>
+        </details>
+        <details>
+          <summary>它怎么判断「这是同一份作业」？</summary>
+          <p>先归一化文件名（去掉「最终」「备份」「(2)」这类后缀），再看文本相似度和修改时间是不是挨着；阈值和时间窗口都能在设置里调。</p>
+        </details>
+        <details>
+          <summary>Word / PPT 里的图片改了能看出来吗？</summary>
+          <p>不能逐张对比。图片、母版这类改动只会在对比结果里提示「有改动」，文字段落的新增、删除和改写才会逐条标出来。</p>
+        </details>
+        <details>
+          <summary>能对比哪些格式？</summary>
+          <p>目前按 .docx / .pptx 提取文本，代码按纯文本做行级 diff。老的 .doc / .ppt 建议先另存为新格式再进来。</p>
+        </details>
+        <details>
+          <summary>旧版本能直接恢复吗？</summary>
+          <p>可以。把任意一版复制一份成为当前版，不覆盖原文件；如果不想要了，把副本删掉即可。</p>
+        </details>
+        <details>
+          <summary>现在能下载吗？</summary>
+          <p>还在内测，下载包暂时没放出。归组规则和对比界面打磨完就会在这里上 zip，并附大小和 SHA-256 校验。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 下载 / 内测进度 -->
+  <section class="block" id="download" style="background:#fff;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">BETA</div>
+        <h2>内测中，下载暂未开放</h2>
+        <p>正在把归组规则和对比界面调顺手；放出后会照旧给 zip 包、大小和 SHA-256，解压即用、不需要管理员权限。</p>
+      </div>
+
+      <div class="steps" style="margin-bottom:26px">
+        <div class="step">
+          <h3>解压到任意目录</h3>
+          <p>整个文件夹放一起运行，别只把 exe 单独拖出来。</p>
+        </div>
+        <div class="step">
+          <h3>双击「版本守护.exe」</h3>
+          <p>弹出面板并常驻托盘；关掉窗口只是收进托盘，监听继续。</p>
+        </div>
+        <div class="step">
+          <h3>加一个作业文件夹</h3>
+          <p>先只加最乱的那个目录，扫完在「作业分组」里看归得对不对。</p>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+        <span class="btn btn-primary btn-lg is-disabled">
+          内测中 · 暂未开放下载
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+        </span>
+        <span style="font-size:12.5px;color:var(--sub)">Windows 10 / 11 x64 · 上线后提供 zip 与 SHA-256 校验</span>
+      </div>
+      <p class="soon-note">想先看界面效果，可以去 <a href="../kezi/">课资守护</a> 和 <a href="../huohua/">火花守护</a> 的页面——它们用的是同一套面板风格。</p>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="block" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta">
+        <div>
+          <h2>先试试已经上线的姊妹篇</h2>
+          <p>《课资守护》收别人的资料，《火花守护》续社交；《版本守护》管你自己的作业版本，都是本地运行、数据不往外走。</p>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a class="btn btn-primary btn-lg" href="../kezi/">看看课资守护</a>
+          <a class="btn btn-ghost btn-lg" href="../huohua/">看看火花守护</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <div>版本守护 v1.0 · 内测中 ｜ 非学校或平台官方工具，与它们无隶属关系</div>
+    <div>
+      <a href="../">首页</a>
+      &nbsp;·&nbsp;
+      <a href="../kezi/">课资守护</a>
+      &nbsp;·&nbsp;
+      <a href="../huohua/">火花守护</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

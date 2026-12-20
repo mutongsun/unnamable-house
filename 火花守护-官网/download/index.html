@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>下载 火花守护 · Windows 版</title>
+<meta name="description" content="下载火花守护 Windows 版：免安装压缩包，内置 OCR，解压即可运行。附版本号、文件大小与 SHA-256 校验值。">
+<meta name="theme-color" content="#1b1a18">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%23ff5a2d'/><path d='M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+  :root{
+    --primary:#ff5a2d; --primary-hover:#e84c22; --primary-weak:#fff0eb;
+    --ink:#1b1a18; --ink-soft:#4a4640; --sub:#7c766d;
+    --bg:#fbf9f6; --surface:#fff; --line:#e9e4dc; --line-soft:#f1ece5;
+    --success:#16a34a; --warn-bg:#fff8e6; --warn-line:#f0e0b4; --warn-ink:#8a6d1f;
+    --display:"Segoe UI Semibold","PingFang SC","Microsoft YaHei UI",sans-serif;
+    --body:"PingFang SC","Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;
+    --mono:"Cascadia Mono",Consolas,ui-monospace,monospace;
+    --wrap:1120px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+
+  .top{position:sticky;top:0;z-index:20;background:rgba(251,249,246,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line-soft)}
+  .top-in{display:flex;align-items:center;gap:28px;height:62px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:17px}
+  .mark{width:30px;height:30px;border-radius:8px;flex:none;background:linear-gradient(160deg,#ff7a45,#f03d16);display:grid;place-items:center;color:#fff;box-shadow:0 2px 8px rgba(240,61,22,.3)}
+  .nav{display:flex;gap:22px;font-size:14px;color:var(--ink-soft)}
+  .nav a:hover{color:var(--primary)}
+  .top .spacer{flex:1}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 18px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink);font-family:var(--body);font-size:14px;cursor:pointer;transition:.16s ease}
+  .btn:hover{border-color:#d8d2c8;background:#fdfbf8}
+  .btn-primary{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+  .btn-primary:hover{background:var(--primary-hover);border-color:var(--primary-hover);color:#fff}
+  .btn-lg{height:48px;padding:0 24px;font-size:15px}
+
+  .head{padding:56px 0 10px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;height:26px;padding:0 10px;border-radius:999px;background:var(--primary-weak);color:var(--primary);font-size:12px;font-weight:600}
+  .head h1{margin:16px 0 12px;font-family:var(--display);font-size:40px;line-height:1.25}
+  .head h1 em{font-style:normal;color:var(--primary)}
+  .head p{margin:0;color:var(--ink-soft);font-size:15px;max-width:640px}
+
+  section.block{padding:34px 0 64px}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:26px 26px 24px;box-shadow:0 12px 34px rgba(40,30,18,.06)}
+  .dl-row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .meta{font-size:12.5px;color:var(--sub)}
+  .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:26px 0 0;counter-reset:s}
+  .step{position:relative;background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px 20px 20px}
+  .step::before{counter-increment:s;content:counter(s);position:absolute;top:-12px;left:20px;width:26px;height:26px;border-radius:7px;background:var(--primary);color:#fff;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:700;box-shadow:0 4px 10px rgba(255,90,45,.28)}
+  .step h3{margin:6px 0 6px;font-size:15px;font-family:var(--display)}
+  .step p{margin:0;font-size:13px;color:var(--sub)}
+
+  .hash-box{margin-top:22px;border:1px solid var(--line);background:#fbf9f6;border-radius:10px;padding:16px 18px;font-size:12.5px}
+  .hash-row{display:flex;gap:12px;padding:5px 0;align-items:flex-start;flex-wrap:wrap}
+  .hash-row>span{width:64px;color:var(--sub);flex:none}
+  .hash-row code{font-family:var(--mono);font-size:12px;color:var(--ink);background:#fff;border:1px solid var(--line-soft);border-radius:4px;padding:2px 8px;word-break:break-all;line-height:1.7}
+  .hash-tip{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);color:var(--sub)}
+  .hash-tip code{font-family:var(--mono);font-size:11.5px;background:#fff;border:1px solid var(--line-soft);border-radius:4px;padding:1px 6px}
+
+  .risk{margin-top:26px;background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:10px;padding:22px 24px;color:var(--warn-ink)}
+  .risk h2{margin:0 0 10px;font-family:var(--display);font-size:16px;color:#7a5c12}
+  .risk ul{margin:0;padding-left:18px;font-size:13.5px;line-height:2}
+  .risk li::marker{color:#d8b06a}
+
+  footer{border-top:1px solid var(--line);padding:26px 0 40px;font-size:12.5px;color:var(--sub)}
+  .foot-in{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  footer a{color:var(--ink-soft)}
+  footer a:hover{color:var(--primary)}
+
+  @media (max-width:780px){
+    .nav{display:none}
+    .head h1{font-size:30px}
+    .steps{grid-template-columns:minmax(0,1fr)}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="../">
+      <span class="mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+      </span>
+      火花守护
+    </a>
+    <nav class="nav">
+      <a href="../">官网首页</a>
+      <a href="../#risk">注意事项</a>
+      <a href="../sparkguard/">在线演示</a>
+    </nav>
+    <span class="spacer"></span>
+    <a class="btn btn-primary" href="sparkguard-v1.2.1-win64.zip" download>下载 Windows 版</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap head">
+    <span class="eyebrow"><span aria-hidden="true">●</span> 免安装 · 解压即用</span>
+    <h1>下载 <em>火花守护</em> Windows 版</h1>
+    <p>压缩包里已经包含运行所需的全部组件（含 OCR 模型），不需要另装 Python。首次启动会请求管理员权限，这是抖音客户端本身的权限要求。</p>
+  </div>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="panel">
+        <div class="dl-row">
+          <a class="btn btn-primary btn-lg" href="sparkguard-v1.2.1-win64.zip" download>
+            下载 <span data-dl-version>v1.2.1</span> · <span data-dl-size-inline>读取中…</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+          </a>
+          <span class="meta">Windows 10 / 11 x64 · zip 压缩包 · 解压后约 597 MB</span>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <h3>解压到任意目录</h3>
+            <p>建议解压到纯英文路径（例如 D:\SparkGuard），中文目录也能用，程序会自己处理。</p>
+          </div>
+          <div class="step">
+            <h3>右键「火花守护.exe」以管理员运行</h3>
+            <p>直接双击也可以，程序会自己弹 UAC；杀毒软件可能提示风险，因为它需要操作窗口和键鼠。</p>
+          </div>
+          <div class="step">
+            <h3>打开就是网页版界面</h3>
+            <p>启动后直接进入守护总览，点「立即续火花」开始；需要校准界面时点顶部「桌面版（校准）」。</p>
+          </div>
+        </div>
+
+        <div class="hash-box">
+          <div class="hash-row"><span>版本</span><code data-dl-version>v1.2.1</code></div>
+          <div class="hash-row"><span>文件名</span><code data-dl-file>sparkguard-v1.2.1-win64.zip</code></div>
+          <div class="hash-row"><span>大小</span><code data-dl-size>读取中…</code></div>
+          <div class="hash-row"><span>SHA-256</span><code data-dl-hash>读取中…</code></div>
+          <div class="hash-row"><span>发布日期</span><code data-dl-date>—</code></div>
+          <div class="hash-tip">
+            下载后校验是否完整、是否与官网一致（PowerShell）：
+            <br><code>Get-FileHash .\sparkguard-v1.2.1-win64.zip -Algorithm SHA256</code>
+            <br>输出里的 Hash 应和上面这串完全相同；不一致说明下载损坏或被替换，请不要运行。
+          </div>
+        </div>
+
+        <div class="risk">
+          <h2>下载前请确认</h2>
+          <ul>
+            <li>本机需要已安装并登录<strong>抖音电脑版</strong>（8.8.x 测试通过），否则工具没有可操作的对象。</li>
+            <li>压缩包不含任何好友名单或账号信息，<strong>所有数据都在你自己电脑的 data 目录里</strong>。</li>
+            <li>未做数字签名，Windows 可能提示「未知发布者」；如果你介意，可以只用在线演示看看界面。</li>
+            <li>界面自动化有风险，请只对真正的互关好友低频使用，每天一次即可。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <div>火花守护 · <span data-dl-version>v1.2.1</span> ｜ 非抖音官方工具，与抖音无隶属关系</div>
+    <div>
+      <a href="../">官网首页</a>
+      &nbsp;·&nbsp;
+      <a href="../sparkguard/">在线演示</a>
+      &nbsp;·&nbsp;
+      <span>名单与记录只保存在本机</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // 版本号、大小、哈希都从同目录的 version.json 读取，避免页面写死值和文件不一致
+  (function () {
+    var q = function (sel) { return document.querySelector(sel); };
+    var qa = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
+    var fmt = function (bytes) { return (bytes / 1048576).toFixed(1) + ' MB'; };
+
+    fetch('version.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('manifest ' + r.status); return r.json(); })
+      .then(function (v) {
+        qa('[data-dl-version]').forEach(function (el) { el.textContent = 'v' + v.version; });
+        qa('a[download]').forEach(function (a) { a.setAttribute('href', v.file); });
+        if (q('[data-dl-file]')) q('[data-dl-file]').textContent = v.file;
+        if (q('[data-dl-size]')) q('[data-dl-size]').textContent = fmt(v.size);
+        if (q('[data-dl-hash]')) q('[data-dl-hash]').textContent = v.sha256;
+        if (q('[data-dl-date]')) q('[data-dl-date]').textContent = v.released;
+        qa('[data-dl-size-inline]').forEach(function (el) { el.textContent = fmt(v.size); });
+      })
+      .catch(function () {
+        if (q('[data-dl-size]')) q('[data-dl-size]').textContent = '读取失败，请刷新重试';
+        if (q('[data-dl-hash]')) q('[data-dl-hash]').textContent = '读取失败，请刷新重试';
+      });
+  })();
+</script>
+
+</body>
+</html>

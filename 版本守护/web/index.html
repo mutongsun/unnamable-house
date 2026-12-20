@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>守护总览 · 版本守护</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="overview">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 5 8 4.5-8 4.5-8-4.5L12 5z"/><path d="m4 14 8 4.5 8-4.5"/></svg>
+      </div>
+      <div class="brand-text"><strong>版本守护</strong><span>作业版本归类 · 本地工具</span></div>
+    </div>
+    <div class="section-label">工作台</div>
+    <nav class="nav">
+      <a href="index.html" class="active">守护总览</a>
+      <a href="groups.html">作业分组</a>
+      <a href="folders.html">监控文件夹</a>
+      <a href="logs.html">运行记录</a>
+      <a href="settings.html">设置与说明</a>
+    </nav>
+    <div class="side-foot">
+      <div class="side-foot-title"><span class="dot is-on"></span><span>只读索引</span></div>
+      <p>不移动、不删除、不覆盖原文件</p>
+      <p>数据只在本机</p>
+      <div class="side-foot-meta">版本守护 · VersionGuard</div>
+      <div class="side-foot-ver" data-version>v1.0</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="page-head">
+      <h1><span class="bar"></span>守护总览</h1>
+      <span class="pill"><span class="dot is-on"></span>本地运行</span>
+    </header>
+    <p class="page-sub">一眼看清已经归好多少份作业、今天改出了几个新版本、哪些是重复文件。</p>
+
+    <section class="grid-top">
+      <div class="card card-pad reveal hero">
+        <div class="hero-badges">
+          <span class="tag is-primary"><span class="dot is-on"></span>只读索引</span>
+          <span class="tag">不删不覆盖</span>
+        </div>
+        <div class="hero-body">
+          <div>
+            <h2>改多少版都行，版本交给它。</h2>
+            <p class="lead" data-overview-sub>正在读取本地状态…</p>
+            <div class="hero-actions">
+              <button class="btn btn-primary btn-block" data-scan>立即扫描 <span aria-hidden="true">→</span></button>
+              <a class="btn btn-ghost" href="groups.html">去看作业分组</a>
+            </div>
+          </div>
+        </div>
+        <div class="banner">它只读文件名、修改时间和文档正文来做归组；恢复旧版是复制一份副本，原文件永远不会被改动。</div>
+      </div>
+
+      <div class="card card-pad reveal lastrun">
+        <div class="card-title">上次扫描 <a class="btn-text" href="logs.html">查看记录 →</a></div>
+        <h3 data-lastrun>还没有扫描记录</h3>
+        <div class="at mono" data-lastrun-at></div>
+        <div class="lastrun-body">
+          <p>第一次扫描会把监控文件夹里已有的作业先登记一遍，之后只处理新出现或改动过的文件。</p>
+        </div>
+        <div class="banner">小提示：它需要常驻运行才能及时发现新版本；关掉窗口会收进托盘，扫描继续。</div>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="stat is-primary reveal">
+        <div class="stat-label">已归组作业</div>
+        <div class="stat-value" data-stat="groups">0</div>
+      </div>
+      <div class="stat is-success reveal">
+        <div class="stat-label">今日新版本</div>
+        <div class="stat-value" data-stat="today">0</div>
+      </div>
+      <div class="stat is-warning reveal">
+        <div class="stat-label">重复待清理</div>
+        <div class="stat-value" data-stat="dup">0</div>
+      </div>
+      <div class="stat is-danger reveal">
+        <div class="stat-label">索引文件</div>
+        <div class="stat-value" data-stat="files">0</div>
+      </div>
+    </section>
+
+    <section class="grid-bottom">
+      <div class="card card-pad reveal">
+        <div class="card-title">最近变化 <a class="btn-text" href="logs.html">全部记录 →</a></div>
+        <div class="table-wrap table-scroll">
+          <table>
+            <thead>
+              <tr><th style="width:92px">时间</th><th style="width:104px">动作</th><th>文件 / 分组</th><th>说明</th></tr>
+            </thead>
+            <tbody data-recent-body></tbody>
+          </table>
+        </div>
+        <div class="foot-note">
+          <span>只记录变化，不改动文件</span>
+          <span class="spacer"></span>
+          <a href="folders.html">管理监控文件夹</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
