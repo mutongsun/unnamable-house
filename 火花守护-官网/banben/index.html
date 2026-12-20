@@ -5,19 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>版本守护 · 作业版本归类与对比</title>
 <meta name="description" content="版本守护是一个只在 Windows 本地运行的作业版本管理工具：盯住作业文件夹，把同一份 Word、PPT、代码的多个版本自动归成一组，标好 v1、v2、v3，能对比差异、能找回旧版，不覆盖也不删除原文件。">
-<meta name="theme-color" content="#1b1a18">
+<meta name="theme-color" content="#FFD60A">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%23ff5a2d'/><path d='m12 5 8 4.5-8 4.5-8-4.5L12 5z' fill='none' stroke='white' stroke-width='1.5' stroke-linejoin='round'/><path d='m4 14 8 4.5 8-4.5' fill='none' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>">
-<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../site.css?v=20261220">
 <style>
-  /* 本页专用：内测状态按钮占位 + 更宽的状态列 */
-  .btn[disabled],.btn.is-disabled{opacity:.62;cursor:not-allowed;background:#fff;color:var(--sub);border-color:var(--line)}
-  .btn[disabled]:hover{background:#fff;border-color:var(--line);color:var(--sub)}
+  /* 本页专用：更宽的状态列（按钮、提示等通用样式见 site.css） */
   .pv-tr{grid-template-columns:1fr 1.72fr 74px}
-  .pv-tr .warn{color:var(--primary);display:flex;align-items:center;gap:4px}
-  .pv-tr .warn::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--primary)}
-  .pv-tr .old{color:var(--sub)}
-  .soon-note{margin-top:14px;font-size:12.5px;color:var(--sub)}
-  .soon-note code{font-family:var(--mono);font-size:11.5px;background:#fff;border:1px solid var(--line-soft);border-radius:4px;padding:1px 6px}
+  .pv-tr .warn{color:var(--primary);display:flex;align-items:center;gap:4px;font-weight:700}
+  .pv-tr .warn::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--primary)}
 </style>
 </head>
 <body>
@@ -142,7 +137,7 @@
   </section>
 
   <!-- 怎么用 -->
-  <section class="block" id="how" style="background:#fff;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)">
+  <section class="block" id="how" style="background:#fff;border-top:2px solid var(--line);border-bottom:2px solid var(--line)">
     <div class="wrap">
       <div class="sec-head">
         <div class="kicker">HOW IT WORKS</div>
@@ -219,7 +214,7 @@
   </section>
 
   <!-- 下载 / 内测进度 -->
-  <section class="block" id="download" style="background:#fff;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)">
+  <section class="block" id="download" style="background:#fff;border-top:2px solid var(--line);border-bottom:2px solid var(--line)">
     <div class="wrap">
       <div class="sec-head">
         <div class="kicker">BETA</div>
