@@ -163,6 +163,25 @@ class GrouperCase(unittest.TestCase):
                     if g["title"] == "小组汇报")
         self.assertEqual(len(view["versions"]), 2)
 
+    def test_group_title_prefers_shorter_name(self) -> None:
+        """先扫到「小组汇报_张三改」再看「小组汇报」时，组名也要归成更短的基础名，不受目录枚举顺序影响。"""
+        base = time.time() - 800
+        long_name = os.path.join(self.folder, "小组汇报_张三改.docx")
+        make_docx(long_name, "第一页：选题背景\n第二页：方法改进\n第三页：结果")
+        os.utime(long_name, (base + 300, base + 300))
+        self.grouper.scan(self.cfg)
+        self.assertTrue(self.store.groups(), "先扫长名应建立分组")
+
+        short_name = os.path.join(self.folder, "小组汇报.docx")
+        make_docx(short_name, "第一页：选题背景\n第二页：方法")
+        os.utime(short_name, (base, base))
+        self.grouper.scan(self.cfg)
+
+        titles = [g["title"] for g in self.store.groups()]
+        self.assertEqual(titles, ["小组汇报"])
+        gid = self.store.groups()[0]["id"]
+        self.assertEqual(len(self.store.group_view(gid)["versions"]), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

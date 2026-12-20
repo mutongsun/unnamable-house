@@ -174,6 +174,26 @@ class StateStore:
             self.conn.commit()
             return int(cur.lastrowid)
 
+    def retitle_group(self, group_id: int, old_key: str, new_key: str) -> None:
+        """把分组的主名换成更短更基础的名字（比如「小组汇报」优于「小组汇报 张三」）。
+
+        只在标题还是自动生成（等于旧 key）时才改 title，用户手动改过名就只更新 key。
+        """
+        with self.lock:
+            row = self.conn.execute("SELECT title FROM groups WHERE id=?", (group_id,)).fetchone()
+            if not row:
+                return
+            if (row["title"] or "") == (old_key or ""):
+                self.conn.execute(
+                    "UPDATE groups SET key=?, title=?, updated=? WHERE id=?",
+                    (new_key, new_key, _now(), group_id),
+                )
+            else:
+                self.conn.execute(
+                    "UPDATE groups SET key=?, updated=? WHERE id=?", (new_key, _now(), group_id)
+                )
+            self.conn.commit()
+
     def assign_group(self, file_id: int, group_id: int, mtime: float, simhash: int) -> None:
         with self.lock:
             self.conn.execute("UPDATE files SET group_id=? WHERE id=?", (group_id, file_id))

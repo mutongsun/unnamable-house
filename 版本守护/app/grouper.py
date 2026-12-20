@@ -211,6 +211,10 @@ class Grouper:
                     best_score = score
                     best = g
         if best:
+            gkey = best.get("key") or ""
+            # 分组名跟扫描顺序无关：后来遇到更短的基础名（如「小组汇报」）就换掉长名（「小组汇报 张三」）
+            if key and gkey and key != gkey and len(key) < len(gkey) and key in gkey:
+                self.store.retitle_group(int(best["id"]), gkey, key)
             return int(best["id"]), False
         title = key or "未命名"
         return self.store.create_group(key, title, mtime, simhash_value), True
