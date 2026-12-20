@@ -211,8 +211,17 @@
   /* 屋主卡片 */
   .about.owner{display:grid;grid-template-columns:264px minmax(0,1fr);gap:38px;align-items:center;padding:34px 40px;border-radius:20px}
   .owner-photo-wrap{position:relative;display:flex;justify-content:center}
-  .owner-photo{position:relative;display:block;width:100%;max-width:264px;aspect-ratio:4/5;object-fit:cover;object-position:center 16%;border-radius:18px;border:2px solid #F5F1E8;background:#0C0B0A;box-shadow:6px 6px 0 var(--accent)}
-  .owner-badge{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);background:var(--accent);color:#fff;font-size:11px;font-weight:800;padding:3px 12px;border-radius:999px;border:2px solid var(--border);box-shadow:2px 2px 0 var(--border);white-space:nowrap;font-family:var(--mono)}
+  /* 双层叠放：默认人像在上、题字在下错位微露；悬停/聚焦时两张互换位置 */
+  .owner-stack{position:relative;display:block;width:100%;max-width:264px;aspect-ratio:4/5;padding:0;border:0;background:none;font:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+  .owner-stack:focus-visible{outline:3px solid var(--bg);outline-offset:6px;border-radius:22px}
+  .owner-photo{position:absolute;inset:0;display:block;width:100%;height:100%;border-radius:18px;border:2px solid #F5F1E8;object-fit:cover;object-position:center 16%;background:#0C0B0A;transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s ease}
+  .owner-photo.face{z-index:2;transform:translate(0,0) rotate(0) scale(1);box-shadow:6px 6px 0 var(--accent)}
+  .owner-photo.ink{z-index:1;object-fit:contain;background:#fff;transform:translate(10px,14px) rotate(2.5deg) scale(.95);box-shadow:3px 3px 0 rgba(17,17,17,.55)}
+  .owner-stack:hover .owner-photo.face,
+  .owner-stack:focus-visible .owner-photo.face{z-index:1;transform:translate(10px,14px) rotate(-2deg) scale(.95);box-shadow:3px 3px 0 rgba(17,17,17,.55)}
+  .owner-stack:hover .owner-photo.ink,
+  .owner-stack:focus-visible .owner-photo.ink{z-index:3;transform:translate(0,0) rotate(0) scale(1);box-shadow:6px 6px 0 var(--accent)}
+  .owner-badge{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);z-index:5;background:var(--accent);color:#fff;font-size:11px;font-weight:800;padding:3px 12px;border-radius:999px;border:2px solid var(--border);box-shadow:2px 2px 0 var(--border);white-space:nowrap;font-family:var(--mono);pointer-events:none}
   .owner-body h2{margin:0 0 10px;color:#fff;font-family:var(--display);font-weight:900;letter-spacing:-.01em}
   .owner-body p{margin:0 0 12px;font-size:13.5px;color:#BDB6A9;max-width:620px;line-height:1.9}
   .owner-body p strong{color:#fff;font-weight:800}
@@ -248,7 +257,7 @@
     .tool-filter{width:100%}
     .about{padding:28px 22px}
     .about.owner{grid-template-columns:minmax(0,1fr);gap:26px;padding:28px 22px}
-    .owner-photo{max-width:200px}
+    .owner-stack{max-width:200px}
   }
 
 </style>
@@ -530,7 +539,10 @@
       </div>
       <div class="about owner">
         <div class="owner-photo-wrap">
-          <img class="owner-photo" src="assets/owner.png" alt="不可名状之屋的屋主" width="264" height="330" loading="lazy">
+          <button class="owner-stack" type="button" aria-label="屋主照片与题字「断念之殇」，鼠标移入或点击切换">
+            <img class="owner-photo face" src="assets/owner.png" alt="不可名状之屋的屋主" width="264" height="330" loading="lazy">
+            <img class="owner-photo ink" src="assets/owner-calligraphy.jpg" alt="题字：断念之殇" width="264" height="330" loading="lazy">
+          </button>
           <span class="owner-badge">屋主 / 2026</span>
         </div>
         <div class="owner-body">
