@@ -61,5 +61,21 @@
       { "label": "查看详情", "type": "secondary", "href": "/banben/" }
     ],
     "featured": true
+  },
+  {
+    "id": "shishua",
+    "name": "视刷守护",
+    "category": "windows",
+    "status": "已上线",
+    "platform": ["Windows"],
+    "version": "v1.0",
+    "summary": "学习通视频任务点本地工具：读取课程章节页，把没完成的任务点排成清单，一键连播、自动打开章节页、盯着进度，看完一节自动切下一节。",
+    "icon": "play",
+    "tags": ["本地运行", "Cookie 只存本机", "只读检查", "自动连播", "免提权"],
+    "actions": [
+      { "label": "下载 Windows 版", "type": "primary", "href": "/download/shishua-1.0-win64.zip", "download": true },
+      { "label": "查看详情", "type": "secondary", "href": "/shishua/" }
+    ],
+    "featured": true
   }
 ]

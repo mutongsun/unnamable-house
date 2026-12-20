@@ -13,6 +13,7 @@
 | **火花守护-web** | 同一套界面的网页版，用于演示与内嵌面板 | 静态页面 + 本地接口 | [`火花守护-web/`](火花守护-web/) |
 | **课资守护** | 盯课程群文件、学习通任务点和教务通知，自动归档 | Windows 桌面（PyQt5 + 本地面板） | [`课资守护/`](课资守护/) |
 | **版本守护** | 把同一份作业的多个版本自动归组、对比、找回旧版 | Windows 桌面（PyQt5 + 本地面板） | [`版本守护/`](版本守护/) |
+| **视刷守护** | 盯学习通视频任务点，排队打开章节页、看完自动切下一节 | Windows 桌面（PyQt5 + 本地面板） | [`视刷守护/`](视刷守护/) |
 | **官网** | 工具集主页、各工具落地页与下载页 | 纯静态站点 | [`火花守护-官网/`](火花守护-官网/) |
 | **云函数示例** | CloudBase HTTP 云函数（hello） | Node.js | [`cloudfunctions/`](cloudfunctions/) |
 
@@ -44,6 +45,7 @@
 ├─ 火花守护-web/        # 网页版面板（静态，接口不通时用内置示例数据）
 ├─ 课资守护/            # 课程资料归档 + 学习通任务点（app/ web/ tests/）
 ├─ 版本守护/            # 作业版本归组与对比（app/ web/ tests/）
+├─ 视刷守护/            # 学习通视频任务点排队与连播（app/ web/ tests/）
 ├─ 火花守护-官网/       # 官网静态站点（index.html / tools.json / download/ / 各工具落地页）
 ├─ cloudfunctions/      # CloudBase 云函数示例
 ├─ docs/screenshots/    # README 截图
@@ -108,6 +110,25 @@ cd 版本守护
 python -m pytest tests -q
 ```
 
+### 视刷守护（桌面程序）
+
+```bat
+cd 视刷守护
+python main.py            :: 本地面板 http://127.0.0.1:8790，窗口 + 托盘
+python -m app.webapi      :: 只跑面板
+```
+
+- 在「设置与说明」粘贴一段学习通 Cookie（只存本机 `data/config.json`）
+- 在「课程与章节」加课程「章节」页地址，刷新一次后去「任务点清单」看哪些还没完成
+- 「开始连播」会按未完成顺序打开章节页，定时复查完成状态，看完自动切下一节；视频要在浏览器里正常播放，程序不伪造观看进度
+
+测试：
+
+```bat
+cd 视刷守护
+python -m pytest tests -q
+```
+
 ### 官网（静态站点）
 
 ```bat
@@ -158,7 +179,19 @@ pyinstaller --noconfirm --windowed --name 课资守护 --icon assets/icon.ico ^
 
 ```bat
 cd 版本守护
+set PATH=D:\anaconda3\Library\bin;%PATH%
 pyinstaller --noconfirm --windowed --name 版本守护 ^
+  --add-data "web;web" ^
+  --exclude-module PySide6 --exclude-module PySide2 --exclude-module PyQt6 --exclude-module tkinter ^
+  --distpath dist --workpath build main.py
+```
+
+**视刷守护**：
+
+```bat
+cd 视刷守护
+set PATH=D:\anaconda3\Library\bin;%PATH%
+pyinstaller --noconfirm --windowed --name 视刷守护 ^
   --add-data "web;web" ^
   --exclude-module PySide6 --exclude-module PySide2 --exclude-module PyQt6 --exclude-module tkinter ^
   --distpath dist --workpath build main.py
@@ -174,13 +207,13 @@ pyinstaller --noconfirm --windowed --name 版本守护 ^
 - 装在中文目录时，打包版会自动创建英文目录联接重启一次（`main.py` 里的 `_relaunch_via_ascii_link`），
   数据仍写回真实安装目录（环境变量 `COURSEGUARD_HOME` / `VERSIONGUARD_HOME`）。
 - 升级时**不要覆盖 `data/`**：里面是监控配置、索引库，可能还有你自己粘贴的学习通 Cookie。
-- 课资守护打包完成后，把 `dist_kezi\课资守护` 里的**内容**（`_internal` 与 exe，不要多包一层目录）压缩成 zip 上传官网，别只发 exe；版本守护同理，`dist\版本守护` 压成 `banben-1.0-win64.zip`。
+- 课资守护打包完成后，把 `dist_kezi\课资守护` 里的**内容**（`_internal` 与 exe，不要多包一层目录）压缩成 zip 上传官网，别只发 exe；版本守护、视刷守护同理（`banben-1.0-win64.zip`、`shishua-1.0-win64.zip`）。
 - 每次打包后先把 `data/` 删掉再压缩，别把本机配置和索引库发出去。
 
 ### 官网发布
 
 1. 把新的 zip 放进 `火花守护-官网/download/`，删掉旧版本包；
-2. 更新 `download/kezi.json`、`download/banben.json`、`download/version.json` 的 `version` / `size` / `sha256` / `released`（sha256 用 `Get-FileHash` 算）；落地页里写死的后备大小、哈希也一起改成新值；
+2. 更新 `download/kezi.json`、`download/banben.json`、`download/shishua.json`、`download/version.json` 的 `version` / `size` / `sha256` / `released`（sha256 用 `Get-FileHash` 算）；落地页里写死的后备大小、哈希也一起改成新值；
 3. 更新 `tools.json` 里的版本号与下载链接，页面链接加 `?v=新版本` 绕过静态托管缓存；
 4. 整体上传到 CloudBase 静态托管（或任意静态服务器），确认下载页显示的哈希与实际文件一致。
 

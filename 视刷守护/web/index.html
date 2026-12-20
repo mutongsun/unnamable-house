@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>守护总览 · 视刷守护</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="overview">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l8 5-8 5V7z"/><path d="M5 20h14"/></svg>
+      </div>
+      <div class="brand-text"><strong>视刷守护</strong><span>学习通视频任务点 · 本地工具</span></div>
+    </div>
+    <div class="section-label">工作台</div>
+    <nav class="nav">
+      <a href="index.html" data-nav="overview" class="active">守护总览</a>
+      <a href="videos.html" data-nav="videos">任务点清单</a>
+      <a href="courses.html" data-nav="courses">课程与章节</a>
+      <a href="logs.html" data-nav="logs">运行记录</a>
+      <a href="settings.html" data-nav="settings">设置与说明</a>
+    </nav>
+    <div class="side-foot">
+      <div class="side-foot-title"><span class="dot is-on"></span><span>只读检查</span></div>
+      <p>只读章节页任务点状态</p>
+      <p>Cookie 只存在本机</p>
+      <div class="side-foot-meta">视刷守护 · VideoGuard</div>
+      <div class="side-foot-ver" data-version>v1.0</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="page-head">
+      <h1><span class="bar"></span>守护总览</h1>
+      <span class="pill"><span class="dot is-on"></span>本地运行</span>
+    </header>
+    <p class="page-sub">看清哪些视频任务点还没看完，让程序替你排队、打开章节页、盯着进度，看完一节自动切下一节。</p>
+
+    <section class="grid-top">
+      <div class="card card-pad reveal hero">
+        <div class="hero-badges">
+          <span class="tag is-primary"><span class="dot is-on"></span>自动连播</span>
+          <span class="tag">看完自动切下一节</span>
+        </div>
+        <div class="hero-body">
+          <div>
+            <h2>视频任务点，排好队挨个看。</h2>
+            <p class="lead" data-overview-sub>正在读取本地状态…</p>
+            <div class="hero-actions">
+              <button class="btn btn-primary btn-block" data-session-start>开始连播 <span aria-hidden="true">→</span></button>
+              <button class="btn btn-ghost" data-session-stop>暂停连播</button>
+              <button class="btn btn-ghost" data-scan>刷新任务点</button>
+            </div>
+          </div>
+        </div>
+        <div class="banner">它只负责排队、打开章节页和检查完成状态；视频本身要在浏览器里正常播放（可以静音挂着），不会伪造观看进度。</div>
+      </div>
+
+      <div class="card card-pad reveal lastrun">
+        <div class="card-title">上次检查 <a class="btn-text" href="logs.html">查看记录 →</a></div>
+        <h3 data-lastrun>还没有检查记录</h3>
+        <div class="at mono" data-lastrun-at></div>
+        <div class="lastrun-body">
+          <p>先在「设置与说明」粘一次学习通 Cookie，再去「课程与章节」加课程；刷新后这里会显示每轮检查的结果。</p>
+        </div>
+        <div class="banner">小提示：它需要常驻运行才能盯着进度；关掉窗口会收进托盘，后台检查继续。</div>
+      </div>
+    </section>
+
+    <section class="card card-pad reveal" style="margin-top:16px">
+      <div class="card-title">当前连播
+        <span class="spacer"></span>
+        <span class="status is-log" data-session-state>未开始</span>
+        <button class="btn btn-sm" data-session-next style="margin-left:8px">下一节</button>
+      </div>
+      <h3 style="margin:6px 0 4px;font-size:15px" data-session-current>还没有打开任何章节</h3>
+      <p style="margin:0;color:var(--text-sub);font-size:12.5px" data-session-msg>点「开始连播」会按未完成顺序排队，打开章节页；看完自动切下一个。</p>
+    </section>
+
+    <section class="stats">
+      <div class="stat is-primary reveal">
+        <div class="stat-label">任务点总数</div>
+        <div class="stat-value" data-stat="total">0</div>
+      </div>
+      <div class="stat is-warning reveal">
+        <div class="stat-label">还没看完</div>
+        <div class="stat-value" data-stat="pending">0</div>
+      </div>
+      <div class="stat is-success reveal">
+        <div class="stat-label">已完成</div>
+        <div class="stat-value" data-stat="done">0</div>
+      </div>
+      <div class="stat is-danger reveal">
+        <div class="stat-label">今日完成</div>
+        <div class="stat-value" data-stat="today">0</div>
+      </div>
+    </section>
+
+    <section class="grid-bottom">
+      <div class="card card-pad reveal">
+        <div class="card-title">最近变化 <a class="btn-text" href="logs.html">全部记录 →</a></div>
+        <div class="table-wrap table-scroll">
+          <table>
+            <thead>
+              <tr><th style="width:92px">时间</th><th style="width:104px">动作</th><th>章节 / 任务点</th><th>说明</th></tr>
+            </thead>
+            <tbody data-recent-body></tbody>
+          </table>
+        </div>
+        <div class="foot-note">
+          <span>只记录状态变化，不碰学习通里的数据</span>
+          <span class="spacer"></span>
+          <a href="videos.html">查看任务点清单</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

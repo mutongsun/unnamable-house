@@ -1,0 +1,5 @@
+APP_NAME = "视刷守护"
+APP_NAME_EN = "VideoGuard"
+VERSION = "1.0.0"
+VERSION_LABEL = "v1.0"
+PLATFORM = "Windows 10/11 x64"

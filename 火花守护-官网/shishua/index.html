@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>视刷守护 · 学习通视频任务点守护</title>
+<meta name="description" content="视刷守护是一个只在 Windows 本地运行的学习通视频任务点工具：读取课程章节页，把还没完成的任务点排成清单，一键连播、自动打开章节页、盯着进度，看完一节自动切下一节。Cookie 只存本机，不上传。">
+<meta name="theme-color" content="#FFD60A">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%23ff5a2d'/><path d='M9 7l8 5-8 5V7z' fill='none' stroke='white' stroke-width='1.7' stroke-linejoin='round'/><path d='M5 20h14' fill='none' stroke='white' stroke-width='1.7' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="../site.css?v=20261220">
+<style>
+  /* 本页专用：更宽的预览表格（按钮、提示等通用样式见 site.css） */
+  .pv-tr{grid-template-columns:1fr 1.55fr 70px}
+  .pv-tr .warn{color:var(--primary);display:flex;align-items:center;gap:4px;font-weight:700}
+  .pv-tr .warn::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--primary)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="../">
+      <span class="mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l8 5-8 5V7z"/><path d="M5 20h14"/></svg>
+      </span>
+      视刷守护
+    </a>
+    <nav class="nav">
+      <a href="../">← 返回</a>
+      <a href="#features">功能</a>
+      <a href="#how">怎么用</a>
+      <a href="#download">下载</a>
+      <a href="#risk">注意事项</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+    <span class="spacer"></span>
+    <a class="btn btn-primary" href="../download/shishua-1.0-win64.zip" download>下载 v1.0</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+          学习通视频任务点 · Windows 本地小工具 · v1.0
+        </span>
+        <h1>视频任务点，<br>排好队<em>挨个看</em>。</h1>
+        <p class="lead">
+          盯住学习通课程的章节页，把还没完成的视频任务点列成清单；点一下开始连播，
+          它负责排队、打开章节页、盯着进度，看完一节自动切下一节。
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" href="../download/shishua-1.0-win64.zip" download>
+            下载 shishua-1.0-win64.zip
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+          </a>
+          <a class="btn btn-lg" href="#features">看看它做什么</a>
+        </div>
+        <div class="chips">
+          <span class="chip"><span class="dot"></span>只读检查章节页</span>
+          <span class="chip">Cookie 只存本机</span>
+          <span class="chip">看完自动切下一节</span>
+        </div>
+      </div>
+
+      <div class="preview" aria-hidden="true">
+        <div class="pv-bar">
+          <i></i><i></i><i></i><span>视刷守护 v1.0 — 学习通视频任务点守护</span>
+        </div>
+        <div class="pv-body">
+          <div class="pv-side">
+            <div class="pv-brand"><i></i>视刷守护</div>
+            <div class="pv-nav">
+              <div class="on">守护总览</div>
+              <div>任务点清单</div>
+              <div>课程与章节</div>
+              <div>运行记录</div>
+              <div>设置与说明</div>
+            </div>
+          </div>
+          <div class="pv-main">
+            <div class="pv-h">今日进度</div>
+            <div class="pv-stats">
+              <div class="pv-stat"><b>3</b><span>待看任务点</span></div>
+              <div class="pv-stat g"><b>2</b><span>今日完成</span></div>
+              <div class="pv-stat"><b>1</b><span>等待播放</span></div>
+            </div>
+            <div class="pv-table">
+              <div class="pv-tr h"><span>课程</span><span>章节 / 任务点</span><span>状态</span></div>
+              <div class="pv-tr"><span>高等数学</span><span>1.1 函数的概念（视频）</span><span class="ok">已完成</span></div>
+              <div class="pv-tr"><span>高等数学</span><span>1.3 连续与间断（视频）</span><span class="warn">播放中</span></div>
+              <div class="pv-tr"><span>大学英语</span><span>Unit 2 听力（视频）</span><span class="old">待完成</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 功能 -->
+  <section class="block" id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">FEATURES</div>
+        <h2>只管看，排队和盯进度交给它</h2>
+        <p>把「还有哪些没看、下一个看哪个、这节看完没有」这三件事自动化；它不伪造进度，只做排队、打开和复查。</p>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div>
+          <h3>未完成任务点排成清单</h3>
+          <p>读课程章节页，把还没完成的视频任务点按顺序列出来，每门课还剩几个、哪些已经完成一眼看清。</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l8 5-8 5V7z"/><path d="M5 20h14"/></svg></div>
+          <h3>连播：看完一节自动切下一个</h3>
+          <p>点「开始连播」按顺序打开章节页，定时复查当前这节是否已完成；显示完成了就自动打开下一个未完成项。</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v5c0 4.4-3 8.3-7 9-4-.7-7-4.6-7-9V7z"/><path d="m9 12 2 2 4-4"/></svg></div>
+          <h3>只读检查，不乱动</h3>
+          <p>只用 Cookie 打开章节页读任务点状态，不提交表单、不碰验证码、不改学习通里的任何数据。</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 10h8M8 14h5"/></svg></div>
+          <h3>进度和 Cookie 都在本机</h3>
+          <p>课程、任务点、完成记录都写在本机 SQLite；Cookie 只存在 data 目录里，不上传、不云同步。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 怎么用 -->
+  <section class="block" id="how" style="background:#fff;border-top:2px solid var(--line);border-bottom:2px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">HOW IT WORKS</div>
+        <h2>三步，之后只管看</h2>
+        <p>先粘一次学习通 Cookie，再加课程章节页；任务点和完成状态都从学习通页面读，不靠猜。</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <h3>粘一次 Cookie</h3>
+          <p>浏览器登录学习通网页版，F12 → Network 复制请求头里的整段 Cookie，粘到「设置与说明」里保存。</p>
+        </div>
+        <div class="step">
+          <h3>加课程章节页</h3>
+          <p>进入课程点左侧「章节」，把地址栏整段地址复制到「课程与章节」；刷新一次就列出任务点。</p>
+        </div>
+        <div class="step">
+          <h3>点开始连播</h3>
+          <p>它按未完成顺序打开章节页并定时复查；视频在浏览器里正常播放（可静音），看完自动切下一节。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 边界说明 -->
+  <section class="block" id="risk">
+    <div class="wrap">
+      <div class="risk">
+        <h2>先看清楚它的边界</h2>
+        <ul>
+          <li>它<strong>不伪造观看进度</strong>：只负责排队、打开章节页和检查完成状态；视频要在浏览器里正常播放（可以静音挂着）。</li>
+          <li>只做<strong>只读检查</strong>：只用 Cookie 打开章节页读取任务点状态，不提交表单、不碰验证码、不改学习通里的数据。</li>
+          <li><strong>测验、阅读类任务点</strong>也会列在清单里，但需要你自己完成，程序不会替你答题。</li>
+          <li>多开、倍速或短时间连续切太快有平台风控风险，<strong>风险自担</strong>；建议一次只开一个页面，按正常速度播放。</li>
+          <li>Cookie、课程地址、任务点记录只存在本机 <code>data\</code> 目录，不上传、不云同步；卸载前删掉整个文件夹即可。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="block" id="faq" style="padding-top:8px">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">FAQ</div>
+        <h2>常见问题</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>它会自动帮我把视频刷完吗？</summary>
+          <p>它负责排队、打开章节页和检查完成状态，视频本身要在浏览器里正常播放（建议静音挂着）；程序不会模拟播放或伪造观看进度，这一点先说清楚。</p>
+        </details>
+        <details>
+          <summary>它怎么判断这一节看完了？</summary>
+          <p>连播中每隔一段时间（默认 30 秒）重新读一次课程章节页；当前这节显示「已完成」就会记一笔，并自动打开下一个未完成的任务点。</p>
+        </details>
+        <details>
+          <summary>Cookie 会不会被上传？</summary>
+          <p>不会。Cookie 只保存在本机 <code>data\config.json</code> 里，只用来打开课程章节页读取任务点状态；面板里也只显示尾号。</p>
+        </details>
+        <details>
+          <summary>测验和阅读任务点也能处理吗？</summary>
+          <p>它们会和视频任务点一起列在清单里，但需要你自己点开完成，程序只负责提醒你还有哪些没做。</p>
+        </details>
+        <details>
+          <summary>能加几门课？Cookie 过期了怎么办？</summary>
+          <p>课程数量不限，加进去的都会一起刷新。Cookie 过期后读取会失败并提示「像是登录页」或「Cookie 可能过期」，重新从浏览器复制一段保存就行。</p>
+        </details>
+        <details>
+          <summary>现在能下载吗？</summary>
+          <p>可以，就在本页下方的「下载 Windows 版」。解压即用，不需要管理员权限，也不影响你原来的学习通账号。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 下载 -->
+  <section class="block" id="download" style="background:#fff;border-top:2px solid var(--line);border-bottom:2px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">DOWNLOAD</div>
+        <h2>下载 Windows 版</h2>
+        <p>免安装，解压就能用；不需要管理员权限，也没有账号体系。第一次打开是空的课程列表，先粘 Cookie 再加课程就行。</p>
+      </div>
+
+      <div class="steps" style="margin-bottom:26px">
+        <div class="step">
+          <h3>解压到任意目录</h3>
+          <p>整个文件夹放在一起运行，别只把 exe 单独拖出来，否则会缺运行库；装在中文目录也可以。</p>
+        </div>
+        <div class="step">
+          <h3>双击「视刷守护.exe」</h3>
+          <p>弹出面板并常驻托盘；关掉窗口只是收进托盘，连播和后台检查继续。</p>
+        </div>
+        <div class="step">
+          <h3>粘 Cookie、加课程、开始连播</h3>
+          <p>先去「设置与说明」粘学习通 Cookie，再去「课程与章节」加课程，刷新后点「开始连播」。</p>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+        <a class="btn btn-primary btn-lg" href="../download/shishua-1.0-win64.zip" download>
+          下载 <span data-ss-version>v1.0</span> · shishua-1.0-win64.zip · <span data-ss-size>131.8 MB</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+        </a>
+        <span style="font-size:12.5px;color:var(--sub)">Windows 10 / 11 x64 · zip 压缩包 · 解压后约 322 MB · 免管理员权限</span>
+      </div>
+
+      <div class="hash-box">
+        <div class="hash-row"><span>版本</span><code data-ss-version>v1.0</code></div>
+        <div class="hash-row"><span>文件名</span><code data-ss-file>shishua-1.0-win64.zip</code></div>
+        <div class="hash-row"><span>大小</span><code data-ss-size>131.8 MB</code></div>
+        <div class="hash-row"><span>SHA-256</span><code data-ss-hash>f16eb81bd2fa1583cd23a22b7d0b7b512a88e60229bb6f9d76315a1197209205</code></div>
+        <div class="hash-row"><span>发布日期</span><code data-ss-date>2026-12-20</code></div>
+        <div class="hash-tip">
+          下载后校验是否完整（PowerShell）：
+          <br><code>Get-FileHash .\shishua-1.0-win64.zip -Algorithm SHA256</code>
+          <br>输出里的 Hash 应和上面这串完全相同；不一致说明下载损坏，请不要运行。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="block" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta">
+        <div>
+          <h2>先试试已经上线的姊妹篇</h2>
+          <p>《课资守护》追课程资料，《版本守护》管作业版本，《火花守护》续社交；《视刷守护》盯视频任务点，都是本地运行、数据不往外走。</p>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a class="btn btn-primary btn-lg" href="../kezi/">看看课资守护</a>
+          <a class="btn btn-ghost btn-lg" href="../banben/">看看版本守护</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <div>视刷守护 v1.0 ｜ 非学校、学习通或平台官方工具，与它们无隶属关系</div>
+    <div>
+      <a href="../">首页</a>
+      &nbsp;·&nbsp;
+      <a href="../kezi/">课资守护</a>
+      &nbsp;·&nbsp;
+      <a href="../banben/">版本守护</a>
+      &nbsp;·&nbsp;
+      <a href="../download/">下载页</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // 版本号、大小、SHA-256 都从 download/shishua.json 读，避免页面写死值和文件不一致
+  (function () {
+    var fmt = function (b) { return (b / 1048576).toFixed(1) + ' MB'; };
+    var qa = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+    fetch('../download/shishua.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('manifest'); return r.json(); })
+      .then(function (v) {
+        qa('[data-ss-version]').forEach(function (n) { n.textContent = 'v' + v.version; });
+        qa('[data-ss-size]').forEach(function (n) { n.textContent = fmt(v.size); });
+        qa('a[download]').forEach(function (a) { a.href = '../download/' + v.file; });
+        var hash = document.querySelector('[data-ss-hash]');
+        if (hash) hash.textContent = v.sha256;
+        var file = document.querySelector('[data-ss-file]');
+        if (file) file.textContent = v.file;
+        var date = document.querySelector('[data-ss-date]');
+        if (date) date.textContent = v.released;
+      })
+      .catch(function () {});
+  })();
+</script>
+
+</body>
+</html>

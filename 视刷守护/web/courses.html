@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课程与章节 · 视刷守护</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="courses">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l8 5-8 5V7z"/><path d="M5 20h14"/></svg>
+      </div>
+      <div class="brand-text"><strong>视刷守护</strong><span>学习通视频任务点 · 本地工具</span></div>
+    </div>
+    <div class="section-label">工作台</div>
+    <nav class="nav">
+      <a href="index.html" data-nav="overview">守护总览</a>
+      <a href="videos.html" data-nav="videos">任务点清单</a>
+      <a href="courses.html" data-nav="courses" class="active">课程与章节</a>
+      <a href="logs.html" data-nav="logs">运行记录</a>
+      <a href="settings.html" data-nav="settings">设置与说明</a>
+    </nav>
+    <div class="side-foot">
+      <div class="side-foot-title"><span class="dot is-on"></span><span>只读检查</span></div>
+      <p>只读取章节页的任务点</p>
+      <p>不改动课程和进度</p>
+      <div class="side-foot-meta">视刷守护 · VideoGuard</div>
+      <div class="side-foot-ver" data-version>v1.0</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="page-head">
+      <h1><span class="bar"></span>课程与章节</h1>
+      <span class="pill" data-course-count>0 门</span>
+    </header>
+    <p class="page-sub">把学习通课程的「章节」页地址加进来，程序会读这一章有哪些任务点、哪些还没完成。</p>
+
+    <div class="card card-pad reveal">
+      <div class="field">
+        <div class="field-label">课程名</div>
+        <input type="text" data-course-name placeholder="例如：高等数学 / 数据结构">
+      </div>
+      <div class="field">
+        <div class="field-label">课程「章节」页地址</div>
+        <input type="text" data-course-url placeholder="https://mooc2-ans.chaoxing.com/mooc2-ans/mycourse/studentcourse?courseid=…&clazzid=…">
+        <div class="field-hint">在学习通网页里点开课程 → 左侧「章节」→ 复制浏览器地址栏整段地址；课程首页地址粘贴进来也会自动换成章节页。</div>
+      </div>
+      <button class="btn btn-primary" data-add-course>添加并开始读取</button>
+      <div class="foot-note" style="margin-top:12px">
+        <span data-cookie-tip>正在检查 Cookie 状态…</span>
+      </div>
+    </div>
+
+    <div class="card card-pad reveal" style="margin-top:16px">
+      <div class="card-title">正在关注的课程</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>课程</th><th>章节页地址</th><th style="width:74px">任务点</th><th style="width:74px">未完成</th><th style="width:74px">已完成</th><th style="width:150px;text-align:right">操作</th></tr>
+          </thead>
+          <tbody data-course-body></tbody>
+        </table>
+      </div>
+      <div class="foot-note">
+        <span>移除只会清掉本机记录，不会动学习通里的任何数据</span>
+        <span class="spacer"></span>
+        <a href="videos.html">查看任务点清单 →</a>
+      </div>
+    </div>
+
+    <div class="card card-pad reveal" style="margin-top:16px">
+      <div class="card-title">怎么拿到章节页地址和 Cookie</div>
+      <ul class="notice-list">
+        <li><strong>章节页地址</strong>：浏览器登录学习通网页版 → 进入课程 → 点左侧「章节」→ 复制地址栏（形如 <code>…/mycourse/studentcourse?courseid=…&amp;clazzid=…</code>）。</li>
+        <li><strong>Cookie</strong>：同一个浏览器按 F12 → Network（网络）→ 刷新页面 → 随便点一个请求 → 复制请求头里的整段 Cookie，粘到「设置与说明」里保存。</li>
+        <li><strong>有效期</strong>：Cookie 过期后任务点会读不到，面板会提示「像是登录页」，重新复制一段再保存就行。</li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

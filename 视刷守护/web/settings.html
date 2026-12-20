@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>设置与说明 · 视刷守护</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="settings">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l8 5-8 5V7z"/><path d="M5 20h14"/></svg>
+      </div>
+      <div class="brand-text"><strong>视刷守护</strong><span>学习通视频任务点 · 本地工具</span></div>
+    </div>
+    <div class="section-label">工作台</div>
+    <nav class="nav">
+      <a href="index.html" data-nav="overview">守护总览</a>
+      <a href="videos.html" data-nav="videos">任务点清单</a>
+      <a href="courses.html" data-nav="courses">课程与章节</a>
+      <a href="logs.html" data-nav="logs">运行记录</a>
+      <a href="settings.html" data-nav="settings" class="active">设置与说明</a>
+    </nav>
+    <div class="side-foot">
+      <div class="side-foot-title"><span class="dot is-on"></span><span>本地运行</span></div>
+      <p>不需要管理员权限</p>
+      <p>Cookie 只存在本机</p>
+      <div class="side-foot-meta">视刷守护 · VideoGuard</div>
+      <div class="side-foot-ver" data-version>v1.0</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="page-head">
+      <h1><span class="bar"></span>设置与说明</h1>
+      <span class="pill" data-version>v1.0</span>
+    </header>
+    <p class="page-sub">学习通登录态只存本机 data\config.json；检查节奏和连播行为按你的习惯调，默认值就能用。</p>
+
+    <div class="card card-pad reveal">
+      <div class="card-title">学习通登录态</div>
+      <div class="field">
+        <div class="field-label">Cookie</div>
+        <textarea data-cookie rows="3" placeholder="把浏览器里学习通的整段 Cookie 粘到这里；留空保存表示不修改"></textarea>
+        <div class="field-hint" data-cookie-hint>正在读取状态…</div>
+      </div>
+      <label class="check"><input type="checkbox" data-clear-cookie> 清空已保存的 Cookie</label>
+      <div class="banner" style="margin-top:10px">复制方法：浏览器登录学习通网页版 → F12 → Network（网络）→ 刷新页面 → 点一个请求 → 复制请求头里的整段 Cookie。它只用来读取章节页的任务点状态。</div>
+    </div>
+
+    <div class="card card-pad reveal" style="margin-top:16px">
+      <div class="card-title">检查与连播</div>
+      <div class="field-row">
+        <div class="field">
+          <div class="field-label">空闲时检查间隔（分钟）</div>
+          <input type="number" min="1" max="240" step="1" data-set="interval">
+          <div class="field-hint">没有在连播时，后台每隔多久刷新一次任务点状态。默认 10 分钟。</div>
+        </div>
+        <div class="field">
+          <div class="field-label">连播时复查间隔（秒）</div>
+          <input type="number" min="10" max="600" step="5" data-set="pollSec">
+          <div class="field-hint">连播中多久读一次「这节看完没有」。默认 30 秒，不建议太快。</div>
+        </div>
+      </div>
+      <div class="checks">
+        <label class="check"><input type="checkbox" data-set="scheduleEnabled"> 开启空闲时自动检查</label>
+        <label class="check"><input type="checkbox" data-set="autoNext"> 看完当前一节后自动打开下一节</label>
+        <label class="check"><input type="checkbox" data-set="notifyTray"> 有新任务点或看完时弹托盘提醒</label>
+      </div>
+      <div class="save-row">
+        <button class="btn btn-primary" data-save-settings>保存设置</button>
+        <span class="save-ok" data-save-ok>已保存</span>
+      </div>
+    </div>
+
+    <div class="card card-pad reveal" style="margin-top:16px">
+      <div class="card-title">它怎么工作 / 边界</div>
+      <ul class="notice-list">
+        <li><strong>只读检查</strong>：只用 Cookie 打开课程章节页，读每个任务点是否已完成；不提交表单、不碰验证码、不改学习通里的数据。</li>
+        <li><strong>怎么算「刷」</strong>：程序负责排队、在浏览器打开对应章节页、定时复查完成状态；视频要在浏览器里正常播放（可静音），程序不会伪造观看进度。</li>
+        <li><strong>自动切下一节</strong>：当前章节显示已完成才会打开下一个未完成任务点；测验、阅读类任务点需要你自己完成。</li>
+        <li><strong>风险提示</strong>：多开、倍速或短时间连续切太快的风险由你自己承担；建议一次只开一个页面，按正常速度播放。</li>
+        <li><strong>数据</strong>：Cookie、课程地址、任务点记录都在本机 <code>data\</code> 下；不上传、不云同步，卸载前删掉文件夹即可。</li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
