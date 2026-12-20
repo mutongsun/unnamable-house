@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>随机点名/抽签 · 不可名状之屋</title>
+<meta name="description" content="粘贴名单随机抽一个，可排除已抽中，纯本地随机数。">
+<meta name="theme-color" content="#FFD60A">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%23E2572B'/><path d='M13 3 5 14h6l-1 7 8-11h-6z' fill='none' stroke='white' stroke-width='1.6' stroke-linejoin='round'/></svg>">
+<style>
+:root{--bg:#FFD60A;--ink:#111;--accent:#FF4B2B;--accent-h:#E33A1B;--muted:#5C564B;--soft:#2B2620;--green:#1E6B37;--green-bg:#DFF5E4;--display:"Segoe UI Black","Arial Black","PingFang SC","Microsoft YaHei UI",sans-serif;--body:"PingFang SC","Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.7;font-weight:500}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:980px;margin:0 auto;padding:0 22px}
+.bar{border-bottom:2px solid var(--ink)}
+.bar-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:900;font-size:16px}
+.mark{width:30px;height:30px;border-radius:8px;background:var(--ink);color:var(--bg);display:grid;place-items:center;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.back{font-size:13px;font-weight:700;border-bottom:2px solid var(--ink)}
+.head{padding:32px 0 18px}
+.kicker{font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.12em;color:var(--accent)}
+h1{margin:8px 0;font-family:var(--display);font-size:34px;line-height:1.2;font-weight:900;letter-spacing:-.01em}
+.lead{margin:0;color:var(--soft);font-size:14.5px;max-width:660px}
+.card{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:20px;box-shadow:5px 5px 0 var(--ink);margin-bottom:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:#fff;font:700 13.5px var(--body);cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent-h)}
+.btn-sm{height:32px;padding:0 12px;font-size:12.5px;box-shadow:2px 2px 0 var(--ink)}
+.lbl{font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--muted);margin:0 0 6px;display:block}
+textarea,input[type=text],input[type=number],input[type=datetime-local],select{width:100%;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;font:13.5px/1.65 var(--mono);color:var(--ink);background:#FFFDF5;outline:none}
+textarea{min-height:150px;resize:vertical}
+textarea:focus,input:focus,select:focus{box-shadow:3px 3px 0 var(--accent)}
+label.check{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;cursor:pointer}
+label.check input{width:16px;height:16px;accent-color:var(--accent)}
+.field{margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
+.stat{background:#FFF6C9;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;box-shadow:2px 2px 0 var(--ink)}
+.stat:nth-child(2n){background:#FFC9D2}.stat:nth-child(3n){background:#C5DBFF}
+.stat b{display:block;font:800 21px/1.35 var(--mono)}
+.stat span{font-size:11.5px;color:var(--soft)}
+.err{margin-top:12px;display:none;border:2px solid var(--ink);border-radius:10px;background:#FFC9D2;padding:10px 14px;font-size:13px}
+.err.on{display:block}
+.ok{margin-top:12px;display:none;border:2px solid var(--ink);border-radius:10px;background:var(--green-bg);color:var(--green);padding:10px 14px;font-size:13px;font-weight:700}
+.ok.on{display:block}
+.hint{font-size:12.5px;color:var(--muted);margin-top:8px}
+.privacy{text-align:center;font-size:12.5px;color:var(--soft);padding:6px 0 40px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}h1{font-size:27px}.card{padding:16px}}
+
+textarea{min-height:190px}
+.result{font:900 42px/1.25 var(--display);text-align:center;border:2px solid var(--ink);border-radius:12px;background:#FFF6C9;padding:22px 14px;box-shadow:4px 4px 0 var(--ink);min-height:96px;display:flex;align-items:center;justify-content:center;word-break:break-all}
+.history{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.history span{font-size:12.5px;border:2px solid var(--ink);border-radius:999px;padding:2px 10px;background:#fff}
+@media(max-width:720px){.result{font-size:30px}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="../../">
+      <span class="mark" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg></span>
+      不可名状之屋
+    </a>
+    <a class="back" href="../../#tools">← 全部工具</a>
+  </div>
+</header>
+<main class="wrap">
+  <div class="head">
+    <div class="kicker">TOOL · 断网可用</div>
+    <h1>随机点名/抽签</h1>
+    <p class="lead">粘贴名单随机抽一个，勾上「排除已抽中」就变抽签，不重复。</p>
+  </div>
+
+  <div class="card">
+    <label class="lbl" for="names">名单（一行一个）</label>
+    <textarea id="names" spellcheck="false" placeholder="张三&#10;李四&#10;王五&#10;赵六"></textarea>
+    <div class="row" style="margin-top:12px">
+      <label class="check"><input type="checkbox" id="exclude" checked> 抽中后排除，不重复抽</label>
+      <button class="btn btn-primary" id="pick" type="button">抽一个</button>
+      <button class="btn" id="reset" type="button">重置已抽</button>
+    </div>
+    <div class="err" id="err"></div>
+  </div>
+  <div class="card">
+    <label class="lbl">抽中结果</label>
+    <div class="result" id="result" aria-live="polite">—</div>
+    <p class="hint" id="remain" style="margin-top:10px">共 0 人</p>
+    <div class="lbl" style="margin-top:12px">已抽中记录</div>
+    <div class="history" id="history"><span style="opacity:.55">还没有抽取记录</span></div>
+  </div>
+
+  <p class="privacy">本地处理 · 不上传 · 断网可用</p>
+</main>
+<script>
+
+(function () {
+  var namesEl = document.getElementById('names'), result = document.getElementById('result'), err = document.getElementById('err');
+  var history = [], lastCount = 0;
+  function list() {
+    return namesEl.value.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+  }
+  function randomIndex(n) {
+    var max = Math.floor(0xFFFFFFFF / n) * n, buf = new Uint32Array(1), v;
+    do { crypto.getRandomValues(buf); v = buf[0]; } while (v >= max);
+    return v % n;
+  }
+  function renderRemain() {
+    var all = list();
+    var remain = document.getElementById('exclude').checked ? all.filter(function (n) { return history.indexOf(n) < 0; }) : all;
+    document.getElementById('remain').textContent = '名单共 ' + all.length + ' 人，当前可抽 ' + remain.length + ' 人' + (history.length ? '，已抽 ' + history.length + ' 次' : '');
+    var box = document.getElementById('history');
+    box.innerHTML = history.length ? history.map(function (n, i) { return '<span>' + (i + 1) + '. ' + n.replace(/[&<>]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }) + '</span>'; }).join('') : '<span style="opacity:.55">还没有抽取记录</span>';
+  }
+  document.getElementById('pick').addEventListener('click', function () {
+    err.className = 'err';
+    var all = list();
+    if (!all.length) { err.textContent = '名单是空的，先在上面一行一个填进去'; err.className = 'err on'; return; }
+    var pool = document.getElementById('exclude').checked ? all.filter(function (n) { return history.indexOf(n) < 0; }) : all;
+    if (!pool.length) {
+      result.textContent = '都抽完啦';
+      err.textContent = '所有人都抽过了，点「重置已抽」重新开始，或取消勾选「抽中后排除」';
+      err.className = 'err on';
+      renderRemain(); return;
+    }
+    var picked = pool[randomIndex(pool.length)];
+    result.textContent = picked;
+    history.push(picked);
+    renderRemain();
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    history = []; result.textContent = '—'; err.className = 'err'; renderRemain();
+  });
+  namesEl.addEventListener('input', renderRemain);
+  document.getElementById('exclude').addEventListener('change', renderRemain);
+  renderRemain();
+})();
+
+</script>
+</body>
+</html>

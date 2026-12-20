@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UUID 生成器 · 不可名状之屋</title>
+<meta name="description" content="批量生成 UUID v4，可一次复制多条，纯本地随机数生成。">
+<meta name="theme-color" content="#FFD60A">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%23E2572B'/><path d='M13 3 5 14h6l-1 7 8-11h-6z' fill='none' stroke='white' stroke-width='1.6' stroke-linejoin='round'/></svg>">
+<style>
+:root{--bg:#FFD60A;--ink:#111;--accent:#FF4B2B;--accent-h:#E33A1B;--muted:#5C564B;--soft:#2B2620;--green:#1E6B37;--green-bg:#DFF5E4;--display:"Segoe UI Black","Arial Black","PingFang SC","Microsoft YaHei UI",sans-serif;--body:"PingFang SC","Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.7;font-weight:500}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:980px;margin:0 auto;padding:0 22px}
+.bar{border-bottom:2px solid var(--ink)}
+.bar-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:900;font-size:16px}
+.mark{width:30px;height:30px;border-radius:8px;background:var(--ink);color:var(--bg);display:grid;place-items:center;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.back{font-size:13px;font-weight:700;border-bottom:2px solid var(--ink)}
+.head{padding:32px 0 18px}
+.kicker{font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.12em;color:var(--accent)}
+h1{margin:8px 0;font-family:var(--display);font-size:34px;line-height:1.2;font-weight:900;letter-spacing:-.01em}
+.lead{margin:0;color:var(--soft);font-size:14.5px;max-width:660px}
+.card{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:20px;box-shadow:5px 5px 0 var(--ink);margin-bottom:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:#fff;font:700 13.5px var(--body);cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent-h)}
+.btn-sm{height:32px;padding:0 12px;font-size:12.5px;box-shadow:2px 2px 0 var(--ink)}
+.lbl{font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--muted);margin:0 0 6px;display:block}
+textarea,input[type=text],input[type=number],input[type=datetime-local],select{width:100%;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;font:13.5px/1.65 var(--mono);color:var(--ink);background:#FFFDF5;outline:none}
+textarea{min-height:150px;resize:vertical}
+textarea:focus,input:focus,select:focus{box-shadow:3px 3px 0 var(--accent)}
+label.check{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;cursor:pointer}
+label.check input{width:16px;height:16px;accent-color:var(--accent)}
+.field{margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
+.stat{background:#FFF6C9;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;box-shadow:2px 2px 0 var(--ink)}
+.stat:nth-child(2n){background:#FFC9D2}.stat:nth-child(3n){background:#C5DBFF}
+.stat b{display:block;font:800 21px/1.35 var(--mono)}
+.stat span{font-size:11.5px;color:var(--soft)}
+.err{margin-top:12px;display:none;border:2px solid var(--ink);border-radius:10px;background:#FFC9D2;padding:10px 14px;font-size:13px}
+.err.on{display:block}
+.ok{margin-top:12px;display:none;border:2px solid var(--ink);border-radius:10px;background:var(--green-bg);color:var(--green);padding:10px 14px;font-size:13px;font-weight:700}
+.ok.on{display:block}
+.hint{font-size:12.5px;color:var(--muted);margin-top:8px}
+.privacy{text-align:center;font-size:12.5px;color:var(--soft);padding:6px 0 40px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}h1{font-size:27px}.card{padding:16px}}
+
+textarea{min-height:190px}
+input[type=number]{width:110px}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="../../">
+      <span class="mark" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg></span>
+      不可名状之屋
+    </a>
+    <a class="back" href="../../#tools">← 全部工具</a>
+  </div>
+</header>
+<main class="wrap">
+  <div class="head">
+    <div class="kicker">TOOL · 断网可用</div>
+    <h1>UUID 生成器</h1>
+    <p class="lead">批量生成 UUID v4，可一次复制多条。</p>
+  </div>
+
+  <div class="card">
+    <div class="row" style="align-items:flex-end">
+      <div class="field" style="margin:0">
+        <label class="lbl" for="count">生成数量（1–100）</label>
+        <input type="number" id="count" min="1" max="100" value="5">
+      </div>
+      <label class="check" style="height:40px"><input type="checkbox" id="upper"> 大写</label>
+      <label class="check" style="height:40px"><input type="checkbox" id="nohyphen"> 去掉连字符</label>
+      <button class="btn btn-primary" id="gen" type="button">生成 UUID v4</button>
+      <button class="btn" id="copy" type="button">复制全部</button>
+    </div>
+    <div class="ok" id="ok"></div>
+    <div class="err" id="err"></div>
+  </div>
+  <div class="card">
+    <label class="lbl" for="output">结果（每行一个）</label>
+    <textarea id="output" spellcheck="false" readonly></textarea>
+    <p class="hint">优先用浏览器自带的 crypto.randomUUID()，不支持时退回 crypto.getRandomValues() 生成，都是本地随机数。</p>
+  </div>
+
+  <p class="privacy">本地处理 · 不上传 · 断网可用</p>
+</main>
+<script>
+
+(function () {
+  var out = document.getElementById('output');
+  var ok = document.getElementById('ok'), err = document.getElementById('err');
+  function hide() { ok.className = 'ok'; err.className = 'err'; }
+  function uuidV4() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+    var b = new Uint8Array(16);
+    window.crypto.getRandomValues(b);
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    var h = Array.prototype.map.call(b, function (x) { return (x + 0x100).toString(16).slice(1); }).join('');
+    return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+  }
+  function generate() {
+    hide();
+    var n = Math.max(1, Math.min(100, Math.floor(Number(document.getElementById('count').value) || 1)));
+    document.getElementById('count').value = n;
+    var upper = document.getElementById('upper').checked;
+    var noHy = document.getElementById('nohyphen').checked;
+    var list = [];
+    for (var i = 0; i < n; i++) {
+      var u = uuidV4();
+      if (upper) u = u.toUpperCase();
+      if (noHy) u = u.replace(/-/g, '');
+      list.push(u);
+    }
+    out.value = list.join('\n');
+    ok.textContent = '已生成 ' + n + ' 个 UUID v4';
+    ok.className = 'ok on';
+  }
+  document.getElementById('gen').addEventListener('click', generate);
+  document.getElementById('copy').addEventListener('click', function () {
+    if (!out.value) { err.textContent = '还没有生成结果'; err.className = 'err on'; return; }
+    var btn = this, old = btn.textContent;
+    function done() { btn.textContent = '已复制'; setTimeout(function () { btn.textContent = old; }, 1200); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(out.value).then(done);
+    else { out.select(); document.execCommand('copy'); done(); }
+  });
+  generate();
+})();
+
+</script>
+</body>
+</html>

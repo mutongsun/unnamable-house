@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>本地密码机 · 不可名状之屋</title>
+<meta name="description" content="生成随机密码，支持长度、大小写、数字、符号，纯本地不上传不保存。">
+<meta name="theme-color" content="#FFD60A">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%23E2572B'/><path d='M13 3 5 14h6l-1 7 8-11h-6z' fill='none' stroke='white' stroke-width='1.6' stroke-linejoin='round'/></svg>">
+<style>
+:root{--bg:#FFD60A;--ink:#111;--accent:#FF4B2B;--accent-h:#E33A1B;--muted:#5C564B;--soft:#2B2620;--green:#1E6B37;--green-bg:#DFF5E4;--display:"Segoe UI Black","Arial Black","PingFang SC","Microsoft YaHei UI",sans-serif;--body:"PingFang SC","Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.7;font-weight:500}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:980px;margin:0 auto;padding:0 22px}
+.bar{border-bottom:2px solid var(--ink)}
+.bar-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:900;font-size:16px}
+.mark{width:30px;height:30px;border-radius:8px;background:var(--ink);color:var(--bg);display:grid;place-items:center;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.back{font-size:13px;font-weight:700;border-bottom:2px solid var(--ink)}
+.head{padding:32px 0 18px}
+.kicker{font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.12em;color:var(--accent)}
+h1{margin:8px 0;font-family:var(--display);font-size:34px;line-height:1.2;font-weight:900;letter-spacing:-.01em}
+.lead{margin:0;color:var(--soft);font-size:14.5px;max-width:660px}
+.card{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:20px;box-shadow:5px 5px 0 var(--ink);margin-bottom:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:#fff;font:700 13.5px var(--body);cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent-h)}
+.btn-sm{height:32px;padding:0 12px;font-size:12.5px;box-shadow:2px 2px 0 var(--ink)}
+.lbl{font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--muted);margin:0 0 6px;display:block}
+textarea,input[type=text],input[type=number],input[type=datetime-local],select{width:100%;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;font:13.5px/1.65 var(--mono);color:var(--ink);background:#FFFDF5;outline:none}
+textarea{min-height:150px;resize:vertical}
+textarea:focus,input:focus,select:focus{box-shadow:3px 3px 0 var(--accent)}
+label.check{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;cursor:pointer}
+label.check input{width:16px;height:16px;accent-color:var(--accent)}
+.field{margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
+.stat{background:#FFF6C9;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;box-shadow:2px 2px 0 var(--ink)}
+.stat:nth-child(2n){background:#FFC9D2}.stat:nth-child(3n){background:#C5DBFF}
+.stat b{display:block;font:800 21px/1.35 var(--mono)}
+.stat span{font-size:11.5px;color:var(--soft)}
+.err{margin-top:12px;display:none;border:2px solid var(--ink);border-radius:10px;background:#FFC9D2;padding:10px 14px;font-size:13px}
+.err.on{display:block}
+.ok{margin-top:12px;display:none;border:2px solid var(--ink);border-radius:10px;background:var(--green-bg);color:var(--green);padding:10px 14px;font-size:13px;font-weight:700}
+.ok.on{display:block}
+.hint{font-size:12.5px;color:var(--muted);margin-top:8px}
+.privacy{text-align:center;font-size:12.5px;color:var(--soft);padding:6px 0 40px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}h1{font-size:27px}.card{padding:16px}}
+
+.pwd{font:800 24px/1.5 var(--mono);background:#111;color:#FFD60A;border:2px solid var(--ink);border-radius:12px;padding:14px 16px;word-break:break-all;min-height:70px;box-shadow:3px 3px 0 var(--ink)}
+.range-row{display:flex;gap:12px;align-items:center}
+.range-row input[type=range]{flex:1;accent-color:var(--accent)}
+.range-row input[type=number]{width:86px}
+.meter{height:12px;border:2px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden;margin-top:12px}
+.meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="../../">
+      <span class="mark" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg></span>
+      不可名状之屋
+    </a>
+    <a class="back" href="../../#tools">← 全部工具</a>
+  </div>
+</header>
+<main class="wrap">
+  <div class="head">
+    <div class="kicker">TOOL · 断网可用</div>
+    <h1>本地密码机</h1>
+    <p class="lead">生成随机密码，支持长度、大小写、数字、符号；只在当前页面生成，不保存不上传。</p>
+  </div>
+
+  <div class="card">
+    <label class="lbl">随机密码</label>
+    <div class="pwd" id="pwd" role="textbox" aria-readonly="true">—</div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn btn-primary" id="gen" type="button">重新生成</button>
+      <button class="btn" id="copy" type="button">复制</button>
+      <span class="hint" id="strength" style="margin:0"></span>
+    </div>
+    <div class="meter" aria-hidden="true"><i id="bar"></i></div>
+  </div>
+
+  <div class="card">
+    <div class="field">
+      <label class="lbl" for="len">密码长度（4–64）</label>
+      <div class="range-row">
+        <input type="range" id="lenRange" min="4" max="64" value="16">
+        <input type="number" id="len" min="4" max="64" value="16">
+      </div>
+    </div>
+    <div class="row">
+      <label class="check"><input type="checkbox" id="cUpper" checked> 大写字母 A-Z</label>
+      <label class="check"><input type="checkbox" id="cLower" checked> 小写字母 a-z</label>
+      <label class="check"><input type="checkbox" id="cDigit" checked> 数字 0-9</label>
+      <label class="check"><input type="checkbox" id="cSymbol"> 符号 !@#$…</label>
+      <label class="check"><input type="checkbox" id="cNoAmbig"> 排除易混淆字符（0O1lI）</label>
+    </div>
+    <div class="err" id="err"></div>
+    <p class="hint">密码只在当前页面生成，不保存、不上传、没有历史记录；关掉页面就没了。</p>
+  </div>
+
+  <p class="privacy">本地处理 · 不上传 · 断网可用</p>
+</main>
+<script>
+
+(function () {
+  var pwdEl = document.getElementById('pwd');
+  var err = document.getElementById('err');
+  var upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', lower = 'abcdefghijklmnopqrstuvwxyz', digits = '0123456789', symbols = '!@#$%^&*()-_=+[]{};:,.?';
+
+  function randInt(n) {
+    var max = Math.floor(0xFFFFFFFF / n) * n;
+    var buf = new Uint32Array(1);
+    var v;
+    do { crypto.getRandomValues(buf); v = buf[0]; } while (v >= max);
+    return v % n;
+  }
+  function pick(chars) { return chars[randInt(chars.length)]; }
+
+  function currentLen() {
+    var v = Math.max(4, Math.min(64, Math.floor(Number(document.getElementById('len').value) || 16)));
+    document.getElementById('len').value = v;
+    document.getElementById('lenRange').value = String(v);
+    return v;
+  }
+
+  function generate() {
+    err.className = 'err';
+    var len = currentLen();
+    var sets = [];
+    var noAmbig = document.getElementById('cNoAmbig').checked;
+    function clean(s) { return noAmbig ? s.replace(/[0O1lI]/g, '') : s; }
+    if (document.getElementById('cUpper').checked) sets.push(clean(upper));
+    if (document.getElementById('cLower').checked) sets.push(clean(lower));
+    if (document.getElementById('cDigit').checked) sets.push(clean(digits));
+    if (document.getElementById('cSymbol').checked) sets.push(clean(symbols));
+    if (!sets.length) { err.textContent = '至少勾选一种字符类型'; err.className = 'err on'; pwdEl.textContent = '—'; document.getElementById('bar').style.width = '0'; document.getElementById('strength').textContent = ''; return; }
+    var all = sets.join('');
+    var chars = [];
+    sets.forEach(function (s) { if (chars.length < len) chars.push(pick(s)); });
+    while (chars.length < len) chars.push(pick(all));
+    for (var i = chars.length - 1; i > 0; i--) {
+      var j = randInt(i + 1);
+      var t = chars[i]; chars[i] = chars[j]; chars[j] = t;
+    }
+    var pwd = chars.join('');
+    pwdEl.textContent = pwd;
+    var bits = Math.round(len * Math.log2(all.length));
+    var level = bits >= 100 ? '很强' : bits >= 70 ? '强' : bits >= 45 ? '中等' : '偏弱';
+    document.getElementById('strength').textContent = '估算强度：' + level + '（约 ' + bits + ' bit 熵）';
+    document.getElementById('bar').style.width = Math.min(100, Math.round(bits / 1.2)) + '%';
+    document.getElementById('bar').style.background = bits >= 70 ? '#1E6B37' : bits >= 45 ? '#FF4B2B' : '#111';
+  }
+  document.getElementById('gen').addEventListener('click', generate);
+  document.getElementById('lenRange').addEventListener('input', function () { document.getElementById('len').value = this.value; generate(); });
+  document.getElementById('len').addEventListener('change', generate);
+  ['cUpper', 'cLower', 'cDigit', 'cSymbol', 'cNoAmbig'].forEach(function (id) {
+    document.getElementById(id).addEventListener('change', generate);
+  });
+  document.getElementById('copy').addEventListener('click', function () {
+    var text = pwdEl.textContent;
+    if (!text || text === '—') return;
+    var btn = this, old = btn.textContent;
+    function done() { btn.textContent = '已复制'; setTimeout(function () { btn.textContent = old; }, 1200); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done);
+    else { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); }
+  });
+  generate();
+})();
+
+</script>
+</body>
+</html>

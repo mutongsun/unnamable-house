@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base64 编解码 · 不可名状之屋</title>
+<meta name="description" content="文本与 Base64 互转，支持 URL 安全字符集和 UTF-8 中文，纯本地处理。">
+<meta name="theme-color" content="#FFD60A">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%23E2572B'/><path d='M13 3 5 14h6l-1 7 8-11h-6z' fill='none' stroke='white' stroke-width='1.6' stroke-linejoin='round'/></svg>">
+<style>
+:root{--bg:#FFD60A;--ink:#111;--accent:#FF4B2B;--accent-h:#E33A1B;--muted:#5C564B;--soft:#2B2620;--green:#1E6B37;--green-bg:#DFF5E4;--display:"Segoe UI Black","Arial Black","PingFang SC","Microsoft YaHei UI",sans-serif;--body:"PingFang SC","Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.7;font-weight:500}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:980px;margin:0 auto;padding:0 22px}
+.bar{border-bottom:2px solid var(--ink)}
+.bar-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:900;font-size:16px}
+.mark{width:30px;height:30px;border-radius:8px;background:var(--ink);color:var(--bg);display:grid;place-items:center;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.back{font-size:13px;font-weight:700;border-bottom:2px solid var(--ink)}
+.head{padding:32px 0 18px}
+.kicker{font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.12em;color:var(--accent)}
+h1{margin:8px 0;font-family:var(--display);font-size:34px;line-height:1.2;font-weight:900;letter-spacing:-.01em}
+.lead{margin:0;color:var(--soft);font-size:14.5px;max-width:660px}
+.card{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:20px;box-shadow:5px 5px 0 var(--ink);margin-bottom:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:#fff;font:700 13.5px var(--body);cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent-h)}
+.btn-sm{height:32px;padding:0 12px;font-size:12.5px;box-shadow:2px 2px 0 var(--ink)}
+.lbl{font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--muted);margin:0 0 6px;display:block}
+textarea,input[type=text],input[type=number],input[type=datetime-local],select{width:100%;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;font:13.5px/1.65 var(--mono);color:var(--ink);background:#FFFDF5;outline:none}
+textarea{min-height:150px;resize:vertical}
+textarea:focus,input:focus,select:focus{box-shadow:3px 3px 0 var(--accent)}
+label.check{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;cursor:pointer}
+label.check input{width:16px;height:16px;accent-color:var(--accent)}
+.field{margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
+.stat{background:#FFF6C9;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;box-shadow:2px 2px 0 var(--ink)}
+.stat:nth-child(2n){background:#FFC9D2}.stat:nth-child(3n){background:#C5DBFF}
+.stat b{display:block;font:800 21px/1.35 var(--mono)}
+.stat span{font-size:11.5px;color:var(--soft)}
+.err{margin-top:12px;display:none;border:2px solid var(--ink);border-radius:10px;background:#FFC9D2;padding:10px 14px;font-size:13px}
+.err.on{display:block}
+.ok{margin-top:12px;display:none;border:2px solid var(--ink);border-radius:10px;background:var(--green-bg);color:var(--green);padding:10px 14px;font-size:13px;font-weight:700}
+.ok.on{display:block}
+.hint{font-size:12.5px;color:var(--muted);margin-top:8px}
+.privacy{text-align:center;font-size:12.5px;color:var(--soft);padding:6px 0 40px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}h1{font-size:27px}.card{padding:16px}}
+
+textarea{min-height:170px}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="../../">
+      <span class="mark" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg></span>
+      不可名状之屋
+    </a>
+    <a class="back" href="../../#tools">← 全部工具</a>
+  </div>
+</header>
+<main class="wrap">
+  <div class="head">
+    <div class="kicker">TOOL · 断网可用</div>
+    <h1>Base64 编解码</h1>
+    <p class="lead">文本与 Base64 互转，支持 URL 安全字符集，中文也不会乱码。</p>
+  </div>
+
+  <div class="card">
+    <div class="row" style="margin-bottom:12px">
+      <label class="check"><input type="checkbox" id="urlSafe"> URL 安全字符集（- _ 代替 + /，去掉末尾 =）</label>
+    </div>
+    <div class="grid2">
+      <div>
+        <label class="lbl" for="plain">原文</label>
+        <textarea id="plain" spellcheck="false" placeholder="输入要编码的文本…"></textarea>
+      </div>
+      <div>
+        <label class="lbl" for="b64">Base64</label>
+        <textarea id="b64" spellcheck="false" placeholder="或者把 Base64 粘到这里再解码…"></textarea>
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn btn-primary" id="enc" type="button">编码 →</button>
+      <button class="btn" id="dec" type="button">← 解码</button>
+      <button class="btn" id="swap" type="button">互换</button>
+      <button class="btn" id="copyPlain" type="button">复制原文</button>
+      <button class="btn" id="copyB64" type="button">复制 Base64</button>
+      <button class="btn" id="clear" type="button">清空</button>
+    </div>
+    <div class="err" id="err"></div>
+    <div class="ok" id="ok"></div>
+    <p class="hint">支持中文等 UTF-8 文本；全部在本页面内编码，不上传。</p>
+  </div>
+
+  <p class="privacy">本地处理 · 不上传 · 断网可用</p>
+</main>
+<script>
+
+(function () {
+  var plain = document.getElementById('plain'), b64 = document.getElementById('b64');
+  var err = document.getElementById('err'), ok = document.getElementById('ok');
+  function hide() { err.className = 'err'; ok.className = 'ok'; }
+  function sayOk(m) { hide(); ok.textContent = m; ok.className = 'ok on'; }
+  function sayErr(m) { hide(); err.textContent = m; err.className = 'err on'; }
+
+  function encode(text, urlSafe) {
+    var bytes = new TextEncoder().encode(text);
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    var out = btoa(bin);
+    if (urlSafe) out = out.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return out;
+  }
+  function decode(text, urlSafe) {
+    var s = text.trim();
+    if (urlSafe) s = s.replace(/-/g, '+').replace(/_/g, '/');
+    if (!/^[A-Za-z0-9+/=\s]*$/.test(s)) throw new Error('含有 Base64 以外的字符');
+    s = s.replace(/\s+/g, '');
+    while (s.length % 4) s += '=';
+    var bin = atob(s);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function copy(text, btn) {
+    if (!text) return;
+    var old = btn.textContent;
+    function done() { btn.textContent = '已复制'; setTimeout(function () { btn.textContent = old; }, 1200); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done);
+    else { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); }
+  }
+  document.getElementById('enc').addEventListener('click', function () {
+    if (!plain.value) { sayErr('原文是空的，先输入要编码的文本'); return; }
+    try { b64.value = encode(plain.value, document.getElementById('urlSafe').checked); sayOk('已编码 · ' + b64.value.length + ' 个字符'); }
+    catch (e) { sayErr('编码失败：' + e.message); }
+  });
+  document.getElementById('dec').addEventListener('click', function () {
+    if (!b64.value.trim()) { sayErr('Base64 是空的，先粘一段进来'); return; }
+    try { plain.value = decode(b64.value, document.getElementById('urlSafe').checked); sayOk('已解码 · ' + plain.value.length + ' 个字符'); }
+    catch (e) { sayErr('解码失败：' + (e.message || '不是合法的 Base64')); }
+  });
+  document.getElementById('swap').addEventListener('click', function () { var t = plain.value; plain.value = b64.value; b64.value = t; hide(); });
+  document.getElementById('copyPlain').addEventListener('click', function () { copy(plain.value, this); });
+  document.getElementById('copyB64').addEventListener('click', function () { copy(b64.value, this); });
+  document.getElementById('clear').addEventListener('click', function () { plain.value = ''; b64.value = ''; hide(); });
+})();
+
+</script>
+</body>
+</html>

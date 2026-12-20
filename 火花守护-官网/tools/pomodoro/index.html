@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>极简番茄钟 · 不可名状之屋</title>
+<meta name="description" content="25 分钟专注倒计时，结束响铃，不记账号、无广告、纯本地。">
+<meta name="theme-color" content="#FFD60A">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%23E2572B'/><path d='M13 3 5 14h6l-1 7 8-11h-6z' fill='none' stroke='white' stroke-width='1.6' stroke-linejoin='round'/></svg>">
+<style>
+:root{--bg:#FFD60A;--ink:#111;--accent:#FF4B2B;--accent-h:#E33A1B;--muted:#5C564B;--soft:#2B2620;--green:#1E6B37;--green-bg:#DFF5E4;--display:"Segoe UI Black","Arial Black","PingFang SC","Microsoft YaHei UI",sans-serif;--body:"PingFang SC","Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.7;font-weight:500}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:980px;margin:0 auto;padding:0 22px}
+.bar{border-bottom:2px solid var(--ink)}
+.bar-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:900;font-size:16px}
+.mark{width:30px;height:30px;border-radius:8px;background:var(--ink);color:var(--bg);display:grid;place-items:center;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.back{font-size:13px;font-weight:700;border-bottom:2px solid var(--ink)}
+.head{padding:32px 0 18px}
+.kicker{font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.12em;color:var(--accent)}
+h1{margin:8px 0;font-family:var(--display);font-size:34px;line-height:1.2;font-weight:900;letter-spacing:-.01em}
+.lead{margin:0;color:var(--soft);font-size:14.5px;max-width:660px}
+.card{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:20px;box-shadow:5px 5px 0 var(--ink);margin-bottom:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:#fff;font:700 13.5px var(--body);cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent-h)}
+.btn-sm{height:32px;padding:0 12px;font-size:12.5px;box-shadow:2px 2px 0 var(--ink)}
+.lbl{font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--muted);margin:0 0 6px;display:block}
+textarea,input[type=text],input[type=number],input[type=datetime-local],select{width:100%;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;font:13.5px/1.65 var(--mono);color:var(--ink);background:#FFFDF5;outline:none}
+textarea{min-height:150px;resize:vertical}
+textarea:focus,input:focus,select:focus{box-shadow:3px 3px 0 var(--accent)}
+label.check{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;cursor:pointer}
+label.check input{width:16px;height:16px;accent-color:var(--accent)}
+.field{margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
+.stat{background:#FFF6C9;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;box-shadow:2px 2px 0 var(--ink)}
+.stat:nth-child(2n){background:#FFC9D2}.stat:nth-child(3n){background:#C5DBFF}
+.stat b{display:block;font:800 21px/1.35 var(--mono)}
+.stat span{font-size:11.5px;color:var(--soft)}
+.err{margin-top:12px;display:none;border:2px solid var(--ink);border-radius:10px;background:#FFC9D2;padding:10px 14px;font-size:13px}
+.err.on{display:block}
+.ok{margin-top:12px;display:none;border:2px solid var(--ink);border-radius:10px;background:var(--green-bg);color:var(--green);padding:10px 14px;font-size:13px;font-weight:700}
+.ok.on{display:block}
+.hint{font-size:12.5px;color:var(--muted);margin-top:8px}
+.privacy{text-align:center;font-size:12.5px;color:var(--soft);padding:6px 0 40px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}h1{font-size:27px}.card{padding:16px}}
+
+.clock{font:800 86px/1.1 var(--mono);text-align:center;letter-spacing:-.02em;margin:8px 0 4px}
+.mode-row{display:flex;justify-content:center;gap:10px;margin:14px 0 4px}
+.pill{height:36px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:#fff;font:700 13px var(--body);cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+.pill.on{background:var(--ink);color:var(--bg);box-shadow:2px 2px 0 var(--accent)}
+.center{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.state{text-align:center;font-size:13px;color:var(--soft);margin-top:8px;min-height:22px}
+@media(max-width:720px){.clock{font-size:60px}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="../../">
+      <span class="mark" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg></span>
+      不可名状之屋
+    </a>
+    <a class="back" href="../../#tools">← 全部工具</a>
+  </div>
+</header>
+<main class="wrap">
+  <div class="head">
+    <div class="kicker">TOOL · 断网可用</div>
+    <h1>极简番茄钟</h1>
+    <p class="lead">25 分钟专注倒计时，结束响铃，不记账号、无广告。</p>
+  </div>
+
+  <div class="card">
+    <div class="mode-row">
+      <button class="pill on" id="modeFocus" type="button">专注 25:00</button>
+      <button class="pill" id="modeBreak" type="button">休息 05:00</button>
+    </div>
+    <div class="clock" id="time" role="timer" aria-live="polite">25:00</div>
+    <div class="state" id="state">准备好了就点开始；到点会响铃。</div>
+    <div class="center">
+      <button class="btn btn-primary" id="toggle" type="button">开始</button>
+      <button class="btn" id="reset" type="button">重置</button>
+    </div>
+    <p class="hint" style="text-align:center;margin-top:16px">今天完成：<b id="doneCount">0</b> 个专注 · 不记账号、不上传、无广告</p>
+  </div>
+  <div class="card">
+    <div class="lbl">小说明</div>
+    <p class="hint" style="margin-top:0">用本机时钟计时，切到别的标签页也不会变慢；响铃用浏览器自带音频，不需要联网。</p>
+  </div>
+
+  <p class="privacy">本地处理 · 不上传 · 断网可用</p>
+</main>
+<script>
+
+(function () {
+  var MODES = { focus: 25 * 60, break: 5 * 60 };
+  var mode = 'focus';
+  var total = MODES.focus;
+  var remaining = total;
+  var endAt = 0;
+  var timer = null;
+  var audioCtx = null;
+  var done = 0;
+
+  var timeEl = document.getElementById('time'), toggle = document.getElementById('toggle'), stateEl = document.getElementById('state');
+  function render() {
+    var s = Math.max(0, remaining);
+    var m = Math.floor(s / 60), sec = s % 60;
+    var text = String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+    timeEl.textContent = text;
+    document.title = text + ' · 番茄钟 · 不可名状之屋';
+  }
+  function setMode(next) {
+    stop();
+    mode = next;
+    total = MODES[mode];
+    remaining = total;
+    document.getElementById('modeFocus').className = 'pill' + (mode === 'focus' ? ' on' : '');
+    document.getElementById('modeBreak').className = 'pill' + (mode === 'break' ? ' on' : '');
+    stateEl.textContent = mode === 'focus' ? '专注模式：25 分钟，到点响铃。' : '休息模式：5 分钟，起身活动一下。';
+    render();
+  }
+  function beep() {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      [0, 0.28, 0.56].forEach(function (offset) {
+        var t = audioCtx.currentTime + offset;
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.exponentialRampToValueAtTime(0.35, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(t); osc.stop(t + 0.24);
+      });
+    } catch (e) { /* 音频不可用就只做文字提醒 */ }
+  }
+  function tick() {
+    var now = Date.now();
+    remaining = Math.max(0, Math.round((endAt - now) / 1000));
+    render();
+    if (remaining <= 0) {
+      stop();
+      if (mode === 'focus') { done++; document.getElementById('doneCount').textContent = done; }
+      stateEl.textContent = mode === 'focus' ? '专注结束，休息一下！' : '休息结束，继续加油！';
+      beep();
+    }
+  }
+  function start() {
+    if (timer) return;
+    if (remaining <= 0) remaining = total;
+    if (!audioCtx) { try { var Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) audioCtx = new Ctx(); } catch (e) {} }
+    endAt = Date.now() + remaining * 1000;
+    timer = setInterval(tick, 250);
+    toggle.textContent = '暂停';
+    stateEl.textContent = mode === 'focus' ? '专注中… 别切去刷视频。' : '休息中… 放松一下。';
+  }
+  function stop() {
+    if (timer) { clearInterval(timer); timer = null; }
+    toggle.textContent = '开始';
+  }
+  toggle.addEventListener('click', function () { if (timer) { stop(); stateEl.textContent = '已暂停。点「开始」继续。'; } else start(); });
+  document.getElementById('reset').addEventListener('click', function () { stop(); remaining = total; stateEl.textContent = '已重置。'; render(); });
+  document.getElementById('modeFocus').addEventListener('click', function () { setMode('focus'); });
+  document.getElementById('modeBreak').addEventListener('click', function () { setMode('break'); });
+  render();
+})();
+
+</script>
+</body>
+</html>

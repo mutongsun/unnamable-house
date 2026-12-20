@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>二维码生成 · 不可名状之屋</title>
+<meta name="description" content="输入文本或链接本地生成二维码，可下载 PNG，纯本地不上传。">
+<meta name="theme-color" content="#FFD60A">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%23E2572B'/><path d='M13 3 5 14h6l-1 7 8-11h-6z' fill='none' stroke='white' stroke-width='1.6' stroke-linejoin='round'/></svg>">
+<style>
+:root{--bg:#FFD60A;--ink:#111;--accent:#FF4B2B;--accent-h:#E33A1B;--muted:#5C564B;--soft:#2B2620;--green:#1E6B37;--green-bg:#DFF5E4;--display:"Segoe UI Black","Arial Black","PingFang SC","Microsoft YaHei UI",sans-serif;--body:"PingFang SC","Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.7;font-weight:500}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:980px;margin:0 auto;padding:0 22px}
+.bar{border-bottom:2px solid var(--ink)}
+.bar-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:900;font-size:16px}
+.mark{width:30px;height:30px;border-radius:8px;background:var(--ink);color:var(--bg);display:grid;place-items:center;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.back{font-size:13px;font-weight:700;border-bottom:2px solid var(--ink)}
+.head{padding:32px 0 18px}
+.kicker{font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.12em;color:var(--accent)}
+h1{margin:8px 0;font-family:var(--display);font-size:34px;line-height:1.2;font-weight:900;letter-spacing:-.01em}
+.lead{margin:0;color:var(--soft);font-size:14.5px;max-width:660px}
+.card{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:20px;box-shadow:5px 5px 0 var(--ink);margin-bottom:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:#fff;font:700 13.5px var(--body);cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent-h)}
+.btn-sm{height:32px;padding:0 12px;font-size:12.5px;box-shadow:2px 2px 0 var(--ink)}
+.lbl{font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--muted);margin:0 0 6px;display:block}
+textarea,input[type=text],input[type=number],input[type=datetime-local],select{width:100%;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;font:13.5px/1.65 var(--mono);color:var(--ink);background:#FFFDF5;outline:none}
+textarea{min-height:150px;resize:vertical}
+textarea:focus,input:focus,select:focus{box-shadow:3px 3px 0 var(--accent)}
+label.check{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;cursor:pointer}
+label.check input{width:16px;height:16px;accent-color:var(--accent)}
+.field{margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
+.stat{background:#FFF6C9;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;box-shadow:2px 2px 0 var(--ink)}
+.stat:nth-child(2n){background:#FFC9D2}.stat:nth-child(3n){background:#C5DBFF}
+.stat b{display:block;font:800 21px/1.35 var(--mono)}
+.stat span{font-size:11.5px;color:var(--soft)}
+.err{margin-top:12px;display:none;border:2px solid var(--ink);border-radius:10px;background:#FFC9D2;padding:10px 14px;font-size:13px}
+.err.on{display:block}
+.ok{margin-top:12px;display:none;border:2px solid var(--ink);border-radius:10px;background:var(--green-bg);color:var(--green);padding:10px 14px;font-size:13px;font-weight:700}
+.ok.on{display:block}
+.hint{font-size:12.5px;color:var(--muted);margin-top:8px}
+.privacy{text-align:center;font-size:12.5px;color:var(--soft);padding:6px 0 40px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}h1{font-size:27px}.card{padding:16px}}
+
+textarea{min-height:110px}
+.qrwrap{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.qrbox{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:12px;box-shadow:4px 4px 0 var(--ink);flex:none}
+.qrbox canvas{display:block;width:280px;height:280px;max-width:100%;image-rendering:pixelated}
+.qrinfo{flex:1;min-width:220px}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="../../">
+      <span class="mark" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg></span>
+      不可名状之屋
+    </a>
+    <a class="back" href="../../#tools">← 全部工具</a>
+  </div>
+</header>
+<main class="wrap">
+  <div class="head">
+    <div class="kicker">TOOL · 断网可用</div>
+    <h1>二维码生成</h1>
+    <p class="lead">输入文本或链接，本地用 Canvas 生成二维码，可下载 PNG；不调用任何在线接口。</p>
+  </div>
+
+  <div class="card">
+    <label class="lbl" for="qrText">要生成二维码的文本或链接</label>
+    <textarea id="qrText" spellcheck="false" placeholder="例如：https://example.com 或一段文字"></textarea>
+    <div class="row" style="margin-top:12px">
+      <button class="btn btn-primary" id="gen" type="button">生成二维码</button>
+      <button class="btn" id="download" type="button">下载 PNG</button>
+      <span class="hint" id="byteInfo" style="margin:0">0 字节</span>
+    </div>
+    <div class="err" id="err"></div>
+  </div>
+  <div class="card">
+    <div class="qrwrap">
+      <div class="qrbox"><canvas id="qr" width="280" height="280" aria-label="生成的二维码"></canvas></div>
+      <div class="qrinfo">
+        <div class="lbl">说明</div>
+        <ul class="notice-list" style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.9">
+          <li>纯本地用 Canvas 画出来的二维码，不调用任何在线接口，断网也能用。</li>
+          <li>纠错等级 M，支持约 215 字节以内（中文约 70 个字、短链接完全够用），超长会提示。</li>
+          <li>想保存就点「下载 PNG」，图片直接存到你电脑里。</li>
+        </ul>
+        <p class="hint" id="genState">等待输入…</p>
+      </div>
+    </div>
+  </div>
+
+  <p class="privacy">本地处理 · 不上传 · 断网可用</p>
+</main>
+<script>
+
+(function () {
+  var EC = {
+    1: [10, 1, 16, 0, 0], 2: [16, 1, 28, 0, 0], 3: [26, 1, 44, 0, 0], 4: [18, 2, 32, 0, 0],
+    5: [24, 2, 43, 0, 0], 6: [16, 4, 27, 0, 0], 7: [18, 4, 31, 0, 0], 8: [22, 2, 38, 2, 39],
+    9: [22, 3, 36, 2, 37], 10: [26, 4, 43, 1, 44]
+  };
+  var ALIGN = { 1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30], 6: [6, 34], 7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50] };
+  var EXP = new Array(512), LOG = new Array(256);
+  (function () {
+    var x = 1;
+    for (var i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+    for (i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  })();
+  function gfMul(a, b) { return (a && b) ? EXP[LOG[a] + LOG[b]] : 0; }
+  function generator(ecLen) {
+    var poly = [1];
+    for (var i = 0; i < ecLen; i++) {
+      var next = new Array(poly.length + 1).fill(0);
+      for (var j = 0; j < poly.length; j++) {
+        next[j] ^= poly[j];
+        next[j + 1] ^= gfMul(poly[j], EXP[i]);
+      }
+      poly = next;
+    }
+    return poly;
+  }
+  function remainder(data, gen, ecLen) {
+    var work = data.concat(new Array(ecLen).fill(0));
+    for (var i = 0; i < data.length; i++) {
+      var coef = work[i];
+      if (!coef) continue;
+      for (var j = 0; j < gen.length; j++) work[i + j] ^= gfMul(gen[j], coef);
+    }
+    return work.slice(data.length);
+  }
+  function pickVersion(byteLen) {
+    for (var v = 1; v <= 10; v++) {
+      var t = EC[v], dataCw = t[1] * t[2] + t[3] * t[4], lenBits = v < 10 ? 8 : 16;
+      if (byteLen < Math.pow(2, lenBits) && 4 + lenBits + byteLen * 8 <= dataCw * 8) return v;
+    }
+    return 0;
+  }
+  function makeCodewords(bytes, v) {
+    var t = EC[v], dataCw = t[1] * t[2] + t[3] * t[4];
+    var bits = [];
+    function push(val, len) { for (var i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); }
+    push(4, 4);
+    push(bytes.length, v < 10 ? 8 : 16);
+    bytes.forEach(function (b) { push(b, 8); });
+    var cap = dataCw * 8;
+    var term = Math.min(4, cap - bits.length);
+    for (var i = 0; i < term; i++) bits.push(0);
+    while (bits.length % 8) bits.push(0);
+    var cw = [];
+    for (i = 0; i < bits.length; i += 8) {
+      var val = 0;
+      for (var j = 0; j < 8; j++) val = (val << 1) | bits[i + j];
+      cw.push(val);
+    }
+    var pad = [0xec, 0x11], p = 0;
+    while (cw.length < dataCw) { cw.push(pad[p % 2]); p++; }
+    var blocks = [], k = 0;
+    for (i = 0; i < t[1]; i++) { blocks.push(cw.slice(k, k + t[2])); k += t[2]; }
+    for (i = 0; i < t[3]; i++) { blocks.push(cw.slice(k, k + t[4])); k += t[4]; }
+    var ecLen = t[0], gen = generator(ecLen);
+    var eccs = blocks.map(function (b) { return remainder(b, gen, ecLen); });
+    var out = [], maxLen = Math.max.apply(null, blocks.map(function (b) { return b.length; }));
+    for (i = 0; i < maxLen; i++) blocks.forEach(function (b) { if (i < b.length) out.push(b[i]); });
+    for (i = 0; i < ecLen; i++) eccs.forEach(function (e) { out.push(e[i]); });
+    return out;
+  }
+  function formatBits(mask) {
+    var data = mask; // 纠错等级 M = 0b00
+    var d = data << 10;
+    for (var i = 14; i >= 10; i--) if ((d >> i) & 1) d ^= 0x537 << (i - 10);
+    return ((data << 10) | d) ^ 0x5412;
+  }
+  function versionBits(v) {
+    var d = v << 12;
+    for (var i = 17; i >= 12; i--) if ((d >> i) & 1) d ^= 0x1f25 << (i - 12);
+    return (v << 12) | d;
+  }
+  function maskBit(mask, r, c) {
+    switch (mask) {
+      case 0: return (r + c) % 2 === 0;
+      case 1: return r % 2 === 0;
+      case 2: return c % 3 === 0;
+      case 3: return (r + c) % 3 === 0;
+      case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+      case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+      case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+      default: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+    }
+  }
+  function build(v, codewords, mask) {
+    var size = 17 + 4 * v;
+    var m = [], res = [];
+    for (var r = 0; r < size; r++) { m.push(new Array(size).fill(0)); res.push(new Array(size).fill(false)); }
+    function setF(rr, cc, val) {
+      if (rr < 0 || cc < 0 || rr >= size || cc >= size) return;
+      m[rr][cc] = val ? 1 : 0; res[rr][cc] = true;
+    }
+    function finder(r0, c0) {
+      for (var dr = -1; dr <= 7; dr++) for (var dc = -1; dc <= 7; dc++) {
+        var inPat = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+        var dark = inPat && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+        setF(r0 + dr, c0 + dc, dark);
+      }
+    }
+    finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+    for (var i = 8; i < size - 8; i++) { setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }
+    var pos = ALIGN[v];
+    for (var a = 0; a < pos.length; a++) for (var b = 0; b < pos.length; b++) {
+      var cr = pos[a], cc2 = pos[b];
+      if ((cr <= 8 && cc2 <= 8) || (cr <= 8 && cc2 >= size - 9) || (cr >= size - 9 && cc2 <= 8)) continue;
+      for (var dr2 = -2; dr2 <= 2; dr2++) for (var dc2 = -2; dc2 <= 2; dc2++) setF(cr + dr2, cc2 + dc2, Math.max(Math.abs(dr2), Math.abs(dc2)) !== 1);
+    }
+    setF(size - 8, 8, true);
+    function reserve(rr, cc) { if (rr >= 0 && cc >= 0 && rr < size && cc < size) res[rr][cc] = true; }
+    for (i = 0; i < 9; i++) { if (i !== 6) { reserve(8, i); reserve(i, 8); } }
+    for (i = 0; i < 8; i++) { reserve(8, size - 1 - i); reserve(size - 1 - i, 8); }
+    if (v >= 7) {
+      for (i = 0; i < 18; i++) {
+        var vr = Math.floor(i / 3), vc = i % 3 + size - 8 - 3;
+        reserve(vr, vc); reserve(vc, vr);
+      }
+    }
+    var bitIdx = 0, dir = -1;
+    for (var col = size - 1; col > 0; col -= 2) {
+      if (col === 6) col = 5;
+      for (var k = 0; k < size; k++) {
+        var row = dir < 0 ? size - 1 - k : k;
+        for (var x = 0; x < 2; x++) {
+          var c = col - x;
+          if (res[row][c]) continue;
+          var bit = bitIdx < codewords.length * 8 ? ((codewords[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1) : 0;
+          bitIdx++;
+          if (maskBit(mask, row, c)) bit ^= 1;
+          m[row][c] = bit;
+        }
+      }
+      dir = -dir;
+    }
+    var fmt = formatBits(mask);
+    for (i = 0; i < 15; i++) {
+      var mod = (fmt >> i) & 1;
+      if (i < 6) m[i][8] = mod;
+      else if (i < 8) m[i + 1][8] = mod;
+      else m[size - 15 + i][8] = mod;
+      if (i < 8) m[8][size - i - 1] = mod;
+      else if (i < 9) m[8][15 - i] = mod;
+      else m[8][15 - i - 1] = mod;
+    }
+    m[size - 8][8] = 1;
+    if (v >= 7) {
+      var vb = versionBits(v);
+      for (i = 0; i < 18; i++) {
+        var bitv = (vb >> i) & 1;
+        m[Math.floor(i / 3)][i % 3 + size - 8 - 3] = bitv;
+        m[i % 3 + size - 8 - 3][Math.floor(i / 3)] = bitv;
+      }
+    }
+    return m;
+  }
+  function penalty(m) {
+    var size = m.length, score = 0, i, j;
+    for (i = 0; i < size; i++) {
+      var run = 1;
+      for (j = 1; j < size; j++) {
+        if (m[i][j] === m[i][j - 1]) run++;
+        else { if (run >= 5) score += 3 + (run - 5); run = 1; }
+      }
+      if (run >= 5) score += 3 + (run - 5);
+      run = 1;
+      for (j = 1; j < size; j++) {
+        if (m[j][i] === m[j - 1][i]) run++;
+        else { if (run >= 5) score += 3 + (run - 5); run = 1; }
+      }
+      if (run >= 5) score += 3 + (run - 5);
+    }
+    for (i = 0; i < size - 1; i++) for (j = 0; j < size - 1; j++) {
+      var c = m[i][j];
+      if (c === m[i][j + 1] && c === m[i + 1][j] && c === m[i + 1][j + 1]) score += 3;
+    }
+    var dark = 0;
+    for (i = 0; i < size; i++) for (j = 0; j < size; j++) dark += m[i][j];
+    score += Math.floor(Math.abs(dark * 100 / (size * size) - 50) / 5) * 10;
+    return score;
+  }
+  function encode(text) {
+    var bytes = Array.from(new TextEncoder().encode(text));
+    var v = pickVersion(bytes.length);
+    if (!v) throw new Error('内容太长了：最多约 215 字节（中文约 70 个字），请缩短后再生成');
+    var cw = makeCodewords(bytes, v), best = null, bestScore = Infinity;
+    for (var mask = 0; mask < 8; mask++) {
+      var mat = build(v, cw, mask);
+      var sc = penalty(mat);
+      if (sc < bestScore) { bestScore = sc; best = mat; }
+    }
+    return best;
+  }
+  function draw(text) {
+    var m = encode(text);
+    var size = m.length, quiet = 4;
+    var scale = Math.max(4, Math.floor(280 / (size + quiet * 2)));
+    var total = (size + quiet * 2) * scale;
+    var canvas = document.getElementById('qr');
+    canvas.width = total; canvas.height = total;
+    canvas.style.width = total + 'px'; canvas.style.height = total + 'px';
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, total, total);
+    ctx.fillStyle = '#111111';
+    for (var r = 0; r < size; r++) for (var c = 0; c < size; c++) {
+      if (m[r][c]) ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+    }
+    return { version: (size - 17) / 4, size: size };
+  }
+  var input = document.getElementById('qrText'), err = document.getElementById('err'), state = document.getElementById('genState');
+  function bytesOf(s) { return new TextEncoder().encode(s).length; }
+  function updateInfo() { document.getElementById('byteInfo').textContent = bytesOf(input.value) + ' 字节'; }
+  function generate() {
+    err.className = 'err';
+    var text = input.value;
+    if (!text) { err.textContent = '先输入要生成二维码的文本或链接'; err.className = 'err on'; state.textContent = '等待输入…'; return; }
+    try {
+      var info = draw(text);
+      state.textContent = '已生成 · 版本 ' + info.version + ' · ' + info.size + '×' + info.size + ' 模块';
+    } catch (e) {
+      err.textContent = e.message;
+      err.className = 'err on';
+      state.textContent = '生成失败';
+    }
+  }
+  input.addEventListener('input', updateInfo);
+  document.getElementById('gen').addEventListener('click', generate);
+  document.getElementById('download').addEventListener('click', function () {
+    if (!input.value) { generate(); return; }
+    if (err.className === 'err on') generate();
+    if (err.className === 'err on') return;
+    var canvas = document.getElementById('qr');
+    var a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = 'qrcode.png';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  input.value = 'https://curved-barracuda-d3e5huo3346f130-1408846507.tcloudbaseapp.com/';
+  updateInfo();
+  generate();
+})();
+
+</script>
+</body>
+</html>

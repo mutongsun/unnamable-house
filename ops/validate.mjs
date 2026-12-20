@@ -27,7 +27,7 @@ export const PAGE_BY_MANIFEST = {
 };
 
 const STATUSES = ['已上线', '内测中', '规划中'];
-const CATEGORIES = ['windows', 'web', 'script', 'archived'];
+const CATEGORIES = ['windows', 'web', 'web-tool', 'script', 'archived'];
 const ACT_TYPES = ['primary', 'secondary', 'ghost'];
 const REQUIRED_FILES = [
   'index.html', 'site.css', 'tools.json',

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>键盘/屏幕小检测 · 不可名状之屋</title>
+<meta name="description" content="按键回显、坏点纯色切换，买二手设备时顺手测，纯本地。">
+<meta name="theme-color" content="#FFD60A">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%23E2572B'/><path d='M13 3 5 14h6l-1 7 8-11h-6z' fill='none' stroke='white' stroke-width='1.6' stroke-linejoin='round'/></svg>">
+<style>
+:root{--bg:#FFD60A;--ink:#111;--accent:#FF4B2B;--accent-h:#E33A1B;--muted:#5C564B;--soft:#2B2620;--green:#1E6B37;--green-bg:#DFF5E4;--display:"Segoe UI Black","Arial Black","PingFang SC","Microsoft YaHei UI",sans-serif;--body:"PingFang SC","Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.7;font-weight:500}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:980px;margin:0 auto;padding:0 22px}
+.bar{border-bottom:2px solid var(--ink)}
+.bar-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:900;font-size:16px}
+.mark{width:30px;height:30px;border-radius:8px;background:var(--ink);color:var(--bg);display:grid;place-items:center;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.back{font-size:13px;font-weight:700;border-bottom:2px solid var(--ink)}
+.head{padding:32px 0 18px}
+.kicker{font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.12em;color:var(--accent)}
+h1{margin:8px 0;font-family:var(--display);font-size:34px;line-height:1.2;font-weight:900;letter-spacing:-.01em}
+.lead{margin:0;color:var(--soft);font-size:14.5px;max-width:660px}
+.card{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:20px;box-shadow:5px 5px 0 var(--ink);margin-bottom:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:#fff;font:700 13.5px var(--body);cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent-h)}
+.btn-sm{height:32px;padding:0 12px;font-size:12.5px;box-shadow:2px 2px 0 var(--ink)}
+.lbl{font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--muted);margin:0 0 6px;display:block}
+textarea,input[type=text],input[type=number],input[type=datetime-local],select{width:100%;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;font:13.5px/1.65 var(--mono);color:var(--ink);background:#FFFDF5;outline:none}
+textarea{min-height:150px;resize:vertical}
+textarea:focus,input:focus,select:focus{box-shadow:3px 3px 0 var(--accent)}
+label.check{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;cursor:pointer}
+label.check input{width:16px;height:16px;accent-color:var(--accent)}
+.field{margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
+.stat{background:#FFF6C9;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;box-shadow:2px 2px 0 var(--ink)}
+.stat:nth-child(2n){background:#FFC9D2}.stat:nth-child(3n){background:#C5DBFF}
+.stat b{display:block;font:800 21px/1.35 var(--mono)}
+.stat span{font-size:11.5px;color:var(--soft)}
+.err{margin-top:12px;display:none;border:2px solid var(--ink);border-radius:10px;background:#FFC9D2;padding:10px 14px;font-size:13px}
+.err.on{display:block}
+.ok{margin-top:12px;display:none;border:2px solid var(--ink);border-radius:10px;background:var(--green-bg);color:var(--green);padding:10px 14px;font-size:13px;font-weight:700}
+.ok.on{display:block}
+.hint{font-size:12.5px;color:var(--muted);margin-top:8px}
+.privacy{text-align:center;font-size:12.5px;color:var(--soft);padding:6px 0 40px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}h1{font-size:27px}.card{padding:16px}}
+
+.keybig{font:900 54px/1.2 var(--display);text-align:center;border:2px solid var(--ink);border-radius:12px;background:#FFF6C9;padding:20px 12px;box-shadow:4px 4px 0 var(--ink);min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;word-break:break-all}
+.keybig small{font:600 13px var(--mono);color:var(--muted)}
+.kb{display:flex;flex-direction:column;gap:6px;margin-top:14px;user-select:none}
+.kb-row{display:flex;gap:6px;justify-content:center}
+.kb-key{min-width:34px;height:34px;padding:0 7px;border:2px solid var(--ink);border-radius:7px;background:#fff;display:flex;align-items:center;justify-content:center;font:700 11px var(--mono);box-shadow:2px 2px 0 var(--ink);transition:transform .05s,background .05s}
+.kb-key.wide{min-width:64px}
+.kb-key.space{min-width:220px}
+.kb-key.down{background:var(--accent);color:#fff;transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)}
+@media(max-width:720px){.kb-key{display:none}.kb-key.wide,.kb-key.space{display:none}}
+#overlay{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;cursor:pointer;background:#fff}
+#overlay.on{display:flex}
+#overlayHint{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(17,17,17,.82);color:#fff;font-size:13px;padding:8px 16px;border-radius:999px;white-space:nowrap;transition:opacity .5s}
+#overlayHint.hide{opacity:0}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="../../">
+      <span class="mark" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg></span>
+      不可名状之屋
+    </a>
+    <a class="back" href="../../#tools">← 全部工具</a>
+  </div>
+</header>
+<main class="wrap">
+  <div class="head">
+    <div class="kicker">TOOL · 断网可用</div>
+    <h1>键盘/屏幕小检测</h1>
+    <p class="lead">按键回显、坏点纯色切换，买二手设备时顺手测一测；纯本地，不装驱动、不联网。</p>
+  </div>
+
+  <div class="card">
+    <label class="lbl">键盘检测（按下任意键看回显）</label>
+    <div class="keybig" id="keyName">请按任意键<small>按下后这里显示按键名</small></div>
+    <p class="hint" id="keyMeta" style="text-align:center">code: — · keyCode: — · 已测按键：0 个</p>
+    <div class="kb" id="kb"></div>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="card">
+    <label class="lbl">屏幕坏点检测</label>
+    <p class="hint" style="margin-top:0">进入后整屏依次切换纯色：点击 / 空格切下一个颜色，按 Esc 退出，用来顺手看看有没有亮点、暗点、坏线。</p>
+    <div class="row" style="margin-top:12px">
+      <button class="btn btn-primary" id="openOverlay" type="button">进入纯色全屏检测</button>
+    </div>
+  </div>
+
+  <div id="overlay" role="dialog" aria-label="屏幕坏点检测">
+    <div id="overlayHint">点击 / 空格切换颜色 · Esc 退出</div>
+  </div>
+
+  <p class="privacy">本地处理 · 不上传 · 断网可用</p>
+</main>
+<script>
+
+(function () {
+  var keyName = document.getElementById('keyName'), keyMeta = document.getElementById('keyMeta'), kb = document.getElementById('kb');
+  var seen = {};
+  var rows = [
+    ['Escape', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Minus', 'Equal', 'Backspace'],
+    ['Tab', 'KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyY', 'KeyU', 'KeyI', 'KeyO', 'KeyP', 'BracketLeft', 'BracketRight', 'Backslash'],
+    ['CapsLock', 'KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon', 'Quote', 'Enter'],
+    ['ShiftLeft', 'KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'KeyN', 'KeyM', 'Comma', 'Period', 'Slash', 'ShiftRight'],
+    ['ControlLeft', 'MetaLeft', 'AltLeft', 'Space', 'AltRight', 'MetaRight', 'ContextMenu', 'ControlRight']
+  ];
+  function label(code) {
+    if (/^Key[A-Z]$/.test(code)) return code.slice(3);
+    if (/^Digit\d$/.test(code)) return code.slice(5);
+    var map = { Escape: 'Esc', Backspace: '⌫', Tab: 'Tab', CapsLock: 'Caps', Enter: 'Enter', ShiftLeft: 'Shift', ShiftRight: 'Shift', ControlLeft: 'Ctrl', ControlRight: 'Ctrl', MetaLeft: 'Win', MetaRight: 'Win', AltLeft: 'Alt', AltRight: 'Alt', Space: '空格', ContextMenu: '菜单', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/' };
+    return map[code] || code;
+  }
+  var keyEls = {};
+  rows.forEach(function (row) {
+    var r = document.createElement('div'); r.className = 'kb-row';
+    row.forEach(function (code) {
+      var k = document.createElement('div');
+      k.className = 'kb-key' + (code === 'Space' ? ' space' : (code.length > 6 ? ' wide' : ''));
+      k.textContent = label(code);
+      k.dataset.code = code;
+      r.appendChild(k); keyEls[code] = k;
+    });
+    kb.appendChild(r);
+  });
+
+  function show(e, type) {
+    var code = e.code || '(无 code)';
+    keyName.innerHTML = '<span>' + String(e.key === ' ' ? '空格' : e.key).replace(/[&<>]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }) + '</span><small>' + code + (e.repeat ? ' · 连按中' : (type === 'up' ? ' · 已松开' : '')) + '</small>';
+    if (type === 'down') seen[code] = true;
+    keyMeta.textContent = 'code: ' + code + ' · keyCode: ' + e.keyCode + ' · 已测按键：' + Object.keys(seen).length + ' 个';
+  }
+  document.addEventListener('keydown', function (e) {
+    if (overlay.classList.contains('on')) return;
+    show(e, 'down');
+    if (keyEls[e.code]) keyEls[e.code].classList.add('down');
+    if (!e.ctrlKey && !e.metaKey && e.key !== 'F5' && e.key !== 'F12') e.preventDefault();
+  });
+  document.addEventListener('keyup', function (e) {
+    if (keyEls[e.code]) keyEls[e.code].classList.remove('down');
+  });
+  window.addEventListener('blur', function () {
+    Object.keys(keyEls).forEach(function (c) { keyEls[c].classList.remove('down'); });
+  });
+
+  var overlay = document.getElementById('overlay');
+  var hint = document.getElementById('overlayHint');
+  var colors = ['#ffffff', '#111111', '#ff0000', '#00c853', '#2979ff', '#ffd60a'];
+  var idx = 0, hideTimer = null;
+  function paint() {
+    overlay.style.background = colors[idx];
+    overlay.dataset.color = colors[idx];
+  }
+  function openOverlay() {
+    idx = 0; paint();
+    overlay.classList.add('on');
+    hint.classList.remove('hide');
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(function () { hint.classList.add('hide'); }, 2200);
+    if (overlay.requestFullscreen) { try { overlay.requestFullscreen(); } catch (e) {} }
+  }
+  function closeOverlay() {
+    overlay.classList.remove('on');
+    if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) {} }
+  }
+  function nextColor() { idx = (idx + 1) % colors.length; paint(); }
+  document.getElementById('openOverlay').addEventListener('click', openOverlay);
+  overlay.addEventListener('click', nextColor);
+  document.addEventListener('keydown', function (e) {
+    if (!overlay.classList.contains('on')) return;
+    if (e.key === 'Escape') { closeOverlay(); }
+    else if (e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); nextColor(); }
+  });
+})();
+
+</script>
+</body>
+</html>

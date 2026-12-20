@@ -14,6 +14,7 @@
 | **课资守护** | 盯课程群文件、学习通任务点和教务通知，自动归档 | Windows 桌面（PyQt5 + 本地面板） | [`课资守护/`](课资守护/) |
 | **版本守护** | 把同一份作业的多个版本自动归组、对比、找回旧版 | Windows 桌面（PyQt5 + 本地面板） | [`版本守护/`](版本守护/) |
 | **视刷守护** | 盯学习通视频任务点，排队打开章节页、看完自动切下一节 | Windows 桌面（PyQt5 + 本地面板） | [`视刷守护/`](视刷守护/) |
+| **在线小工具** | 12 个纯前端单页：JSON 整理、时间戳、Base64/URL 编解码、UUID、密码机、字数、文本对比、二维码、番茄钟、抽签、键屏检测 | 静态单页（断网可用） | [`火花守护-官网/tools/`](火花守护-官网/tools/) |
 | **官网** | 工具集主页、各工具落地页与下载页 | 纯静态站点 | [`火花守护-官网/`](火花守护-官网/) |
 | **云函数示例** | CloudBase HTTP 云函数（hello） | Node.js | [`cloudfunctions/`](cloudfunctions/) |
 
@@ -140,7 +141,7 @@ python -m http.server 8899
 :: 打开 http://127.0.0.1:8899/
 ```
 
-- 工具卡片来自 [`tools.json`](火花守护-官网/tools.json)，新增工具只需加一条 JSON
+- 工具卡片来自 [`tools.json`](火花守护-官网/tools.json)，新增工具只需加一条 JSON；在线小工具统一放 `火花守护-官网/tools/<id>/index.html`，`category` 用 `web-tool`，首页「在线小工具」胶囊会自动筛出来
 - 下载页版本号/大小/SHA-256 从 [`download/kezi.json`](火花守护-官网/download/kezi.json) 动态读取
 
 ### cloudfunctions（CloudBase 云函数）

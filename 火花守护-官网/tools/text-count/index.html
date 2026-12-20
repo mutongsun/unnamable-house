@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>字数和阅读时长 · 不可名状之屋</title>
+<meta name="description" content="统计字数、字符、行数、段落和预计阅读时间，纯本地处理。">
+<meta name="theme-color" content="#FFD60A">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%23E2572B'/><path d='M13 3 5 14h6l-1 7 8-11h-6z' fill='none' stroke='white' stroke-width='1.6' stroke-linejoin='round'/></svg>">
+<style>
+:root{--bg:#FFD60A;--ink:#111;--accent:#FF4B2B;--accent-h:#E33A1B;--muted:#5C564B;--soft:#2B2620;--green:#1E6B37;--green-bg:#DFF5E4;--display:"Segoe UI Black","Arial Black","PingFang SC","Microsoft YaHei UI",sans-serif;--body:"PingFang SC","Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.7;font-weight:500}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:980px;margin:0 auto;padding:0 22px}
+.bar{border-bottom:2px solid var(--ink)}
+.bar-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:900;font-size:16px}
+.mark{width:30px;height:30px;border-radius:8px;background:var(--ink);color:var(--bg);display:grid;place-items:center;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.back{font-size:13px;font-weight:700;border-bottom:2px solid var(--ink)}
+.head{padding:32px 0 18px}
+.kicker{font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.12em;color:var(--accent)}
+h1{margin:8px 0;font-family:var(--display);font-size:34px;line-height:1.2;font-weight:900;letter-spacing:-.01em}
+.lead{margin:0;color:var(--soft);font-size:14.5px;max-width:660px}
+.card{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:20px;box-shadow:5px 5px 0 var(--ink);margin-bottom:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:#fff;font:700 13.5px var(--body);cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent-h)}
+.btn-sm{height:32px;padding:0 12px;font-size:12.5px;box-shadow:2px 2px 0 var(--ink)}
+.lbl{font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--muted);margin:0 0 6px;display:block}
+textarea,input[type=text],input[type=number],input[type=datetime-local],select{width:100%;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;font:13.5px/1.65 var(--mono);color:var(--ink);background:#FFFDF5;outline:none}
+textarea{min-height:150px;resize:vertical}
+textarea:focus,input:focus,select:focus{box-shadow:3px 3px 0 var(--accent)}
+label.check{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;cursor:pointer}
+label.check input{width:16px;height:16px;accent-color:var(--accent)}
+.field{margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
+.stat{background:#FFF6C9;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;box-shadow:2px 2px 0 var(--ink)}
+.stat:nth-child(2n){background:#FFC9D2}.stat:nth-child(3n){background:#C5DBFF}
+.stat b{display:block;font:800 21px/1.35 var(--mono)}
+.stat span{font-size:11.5px;color:var(--soft)}
+.err{margin-top:12px;display:none;border:2px solid var(--ink);border-radius:10px;background:#FFC9D2;padding:10px 14px;font-size:13px}
+.err.on{display:block}
+.ok{margin-top:12px;display:none;border:2px solid var(--ink);border-radius:10px;background:var(--green-bg);color:var(--green);padding:10px 14px;font-size:13px;font-weight:700}
+.ok.on{display:block}
+.hint{font-size:12.5px;color:var(--muted);margin-top:8px}
+.privacy{text-align:center;font-size:12.5px;color:var(--soft);padding:6px 0 40px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}h1{font-size:27px}.card{padding:16px}}
+
+textarea{min-height:260px}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="../../">
+      <span class="mark" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg></span>
+      不可名状之屋
+    </a>
+    <a class="back" href="../../#tools">← 全部工具</a>
+  </div>
+</header>
+<main class="wrap">
+  <div class="head">
+    <div class="kicker">TOOL · 断网可用</div>
+    <h1>字数和阅读时长</h1>
+    <p class="lead">统计字数、字符、行数、段落和预计阅读时间，边输边算。</p>
+  </div>
+
+  <div class="card">
+    <label class="lbl" for="txt">粘贴或输入文本</label>
+    <textarea id="txt" spellcheck="false" placeholder="把要统计的文字贴在这里，下面实时更新…"></textarea>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="copy" type="button">复制统计结果</button>
+      <button class="btn" id="clear" type="button">清空</button>
+    </div>
+  </div>
+  <div class="card">
+    <label class="lbl">统计结果</label>
+    <div class="stats">
+      <div class="stat"><b id="sChars">0</b><span>字符（含空格）</span></div>
+      <div class="stat"><b id="sNoSpace">0</b><span>字符（不含空白）</span></div>
+      <div class="stat"><b id="sCjk">0</b><span>中文汉字</span></div>
+      <div class="stat"><b id="sWords">0</b><span>英文 / 数字词</span></div>
+      <div class="stat"><b id="sLines">0</b><span>行数</span></div>
+      <div class="stat"><b id="sParas">0</b><span>段落数（空行分隔）</span></div>
+      <div class="stat"><b id="sRead">0</b><span>预计阅读（分钟）</span></div>
+    </div>
+    <div class="ok" id="ok"></div>
+    <p class="hint">阅读时长按中文 300 字/分钟、英文 200 词/分钟估算；所有统计在本页面完成。</p>
+  </div>
+
+  <p class="privacy">本地处理 · 不上传 · 断网可用</p>
+</main>
+<script>
+
+(function () {
+  var txt = document.getElementById('txt');
+  var ok = document.getElementById('ok');
+  function calc() {
+    var t = txt.value;
+    var chars = Array.from(t).length;
+    var noSpace = Array.from(t.replace(/\s/g, '')).length;
+    var cjk = (t.match(/[\u3400-\u9fff]/g) || []).length;
+    var words = (t.match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g) || []).length;
+    var lines = t ? t.split(/\r?\n/).length : 0;
+    var paras = t.trim() ? t.split(/\n\s*\n/).filter(function (s) { return s.trim(); }).length : 0;
+    var minutes = 0;
+    if (t.trim()) {
+      minutes = Math.max(1, Math.ceil(cjk / 300 + words / 200));
+    }
+    document.getElementById('sChars').textContent = chars;
+    document.getElementById('sNoSpace').textContent = noSpace;
+    document.getElementById('sCjk').textContent = cjk;
+    document.getElementById('sWords').textContent = words;
+    document.getElementById('sLines').textContent = lines;
+    document.getElementById('sParas').textContent = paras;
+    document.getElementById('sRead').textContent = minutes;
+  }
+  txt.addEventListener('input', calc);
+  document.getElementById('clear').addEventListener('click', function () { txt.value = ''; calc(); ok.className = 'ok'; txt.focus(); });
+  document.getElementById('copy').addEventListener('click', function () {
+    var btn = this, old = btn.textContent;
+    var lines = [
+      '字符（含空格）：' + document.getElementById('sChars').textContent,
+      '字符（不含空白）：' + document.getElementById('sNoSpace').textContent,
+      '中文汉字：' + document.getElementById('sCjk').textContent,
+      '英文 / 数字词：' + document.getElementById('sWords').textContent,
+      '行数：' + document.getElementById('sLines').textContent,
+      '段落数：' + document.getElementById('sParas').textContent,
+      '预计阅读（分钟）：' + document.getElementById('sRead').textContent,
+    ].join('\n');
+    function done() { ok.textContent = '已复制统计结果'; ok.className = 'ok on'; setTimeout(function () { ok.className = 'ok'; }, 1500); btn.textContent = old; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(lines).then(done);
+    else { done(); }
+  });
+  calc();
+})();
+
+</script>
+</body>
+</html>

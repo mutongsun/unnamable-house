@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文本差异对比 · 不可名状之屋</title>
+<meta name="description" content="两段文本逐行对比高亮差异，纯本地不上传。">
+<meta name="theme-color" content="#FFD60A">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%23E2572B'/><path d='M13 3 5 14h6l-1 7 8-11h-6z' fill='none' stroke='white' stroke-width='1.6' stroke-linejoin='round'/></svg>">
+<style>
+:root{--bg:#FFD60A;--ink:#111;--accent:#FF4B2B;--accent-h:#E33A1B;--muted:#5C564B;--soft:#2B2620;--green:#1E6B37;--green-bg:#DFF5E4;--display:"Segoe UI Black","Arial Black","PingFang SC","Microsoft YaHei UI",sans-serif;--body:"PingFang SC","Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.7;font-weight:500}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:980px;margin:0 auto;padding:0 22px}
+.bar{border-bottom:2px solid var(--ink)}
+.bar-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:900;font-size:16px}
+.mark{width:30px;height:30px;border-radius:8px;background:var(--ink);color:var(--bg);display:grid;place-items:center;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.back{font-size:13px;font-weight:700;border-bottom:2px solid var(--ink)}
+.head{padding:32px 0 18px}
+.kicker{font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.12em;color:var(--accent)}
+h1{margin:8px 0;font-family:var(--display);font-size:34px;line-height:1.2;font-weight:900;letter-spacing:-.01em}
+.lead{margin:0;color:var(--soft);font-size:14.5px;max-width:660px}
+.card{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:20px;box-shadow:5px 5px 0 var(--ink);margin-bottom:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:#fff;font:700 13.5px var(--body);cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent-h)}
+.btn-sm{height:32px;padding:0 12px;font-size:12.5px;box-shadow:2px 2px 0 var(--ink)}
+.lbl{font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--muted);margin:0 0 6px;display:block}
+textarea,input[type=text],input[type=number],input[type=datetime-local],select{width:100%;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;font:13.5px/1.65 var(--mono);color:var(--ink);background:#FFFDF5;outline:none}
+textarea{min-height:150px;resize:vertical}
+textarea:focus,input:focus,select:focus{box-shadow:3px 3px 0 var(--accent)}
+label.check{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;cursor:pointer}
+label.check input{width:16px;height:16px;accent-color:var(--accent)}
+.field{margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
+.stat{background:#FFF6C9;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;box-shadow:2px 2px 0 var(--ink)}
+.stat:nth-child(2n){background:#FFC9D2}.stat:nth-child(3n){background:#C5DBFF}
+.stat b{display:block;font:800 21px/1.35 var(--mono)}
+.stat span{font-size:11.5px;color:var(--soft)}
+.err{margin-top:12px;display:none;border:2px solid var(--ink);border-radius:10px;background:#FFC9D2;padding:10px 14px;font-size:13px}
+.err.on{display:block}
+.ok{margin-top:12px;display:none;border:2px solid var(--ink);border-radius:10px;background:var(--green-bg);color:var(--green);padding:10px 14px;font-size:13px;font-weight:700}
+.ok.on{display:block}
+.hint{font-size:12.5px;color:var(--muted);margin-top:8px}
+.privacy{text-align:center;font-size:12.5px;color:var(--soft);padding:6px 0 40px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}h1{font-size:27px}.card{padding:16px}}
+
+textarea{min-height:170px}
+.diffbox{margin-top:12px;border:2px solid var(--ink);border-radius:10px;overflow:auto;max-height:460px;background:#FFFDF5;font:13px/1.65 var(--mono)}
+.drow{display:flex;gap:8px;padding:1px 10px;white-space:pre-wrap;word-break:break-all}
+.drow .sign{flex:none;width:14px;font-weight:800;user-select:none}
+.drow.add{background:#DFF5E4;color:#14532d}
+.drow.del{background:#FFE3D8;color:#7a1e0c}
+.drow.eq{color:var(--soft)}
+.empty{padding:18px;color:var(--muted);font-family:var(--body)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="../../">
+      <span class="mark" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg></span>
+      不可名状之屋
+    </a>
+    <a class="back" href="../../#tools">← 全部工具</a>
+  </div>
+</header>
+<main class="wrap">
+  <div class="head">
+    <div class="kicker">TOOL · 断网可用</div>
+    <h1>文本差异对比</h1>
+    <p class="lead">两段文本逐行对比高亮差异：红色是要删的，绿色是新加的，不上传。</p>
+  </div>
+
+  <div class="card">
+    <div class="grid2">
+      <div>
+        <label class="lbl" for="oldText">原文本</label>
+        <textarea id="oldText" spellcheck="false" placeholder="粘贴旧版内容…"></textarea>
+      </div>
+      <div>
+        <label class="lbl" for="newText">新文本</label>
+        <textarea id="newText" spellcheck="false" placeholder="粘贴新版内容…"></textarea>
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn btn-primary" id="run" type="button">对比差异</button>
+      <button class="btn" id="swap" type="button">左右互换</button>
+      <button class="btn" id="clear" type="button">清空</button>
+      <span class="hint" id="stats" style="margin:0"></span>
+    </div>
+    <div class="err" id="err"></div>
+  </div>
+  <div class="card">
+    <label class="lbl">逐行对比结果（红减 / 绿增）</label>
+    <div class="diffbox" id="diff"><div class="empty">填两段文本，点「对比差异」后显示在这里。</div></div>
+    <p class="hint">按行比较、按最长公共子序列对齐；单次对比限 600 行以内（两边行数相乘不超过 36 万），大文件请分段。</p>
+  </div>
+
+  <p class="privacy">本地处理 · 不上传 · 断网可用</p>
+</main>
+<script>
+
+(function () {
+  var diffBox = document.getElementById('diff'), stats = document.getElementById('stats'), err = document.getElementById('err');
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }); }
+
+  function compare() {
+    err.className = 'err';
+    var a = document.getElementById('oldText').value.replace(/\r\n?/g, '\n').split('\n');
+    var b = document.getElementById('newText').value.replace(/\r\n?/g, '\n').split('\n');
+    if (!document.getElementById('oldText').value && !document.getElementById('newText').value) {
+      err.textContent = '两段文本都是空的'; err.className = 'err on'; return;
+    }
+    if (a.length * b.length > 360000) {
+      diffBox.innerHTML = '<div class="empty">文本太长了：单次对比最多约 600 行 × 600 行，请分段对比。</div>';
+      stats.textContent = '';
+      return;
+    }
+    // 去掉两边完全相同的首尾行，缩小 DP 规模（仅作优化，不影响结果）
+    var pre = 0;
+    while (pre < a.length && pre < b.length && a[pre] === b[pre]) pre++;
+    var suf = 0;
+    while (suf < a.length - pre && suf < b.length - pre && a[a.length - 1 - suf] === b[b.length - 1 - suf]) suf++;
+    var am = a.slice(pre, a.length - suf), bm = b.slice(pre, b.length - suf);
+    var n = am.length, m = bm.length;
+    var dp = [];
+    for (var i = 0; i <= n; i++) dp.push(new Uint32Array(m + 1));
+    for (i = n - 1; i >= 0; i--) {
+      for (var j = m - 1; j >= 0; j--) {
+        dp[i][j] = am[i] === bm[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+      }
+    }
+    var rows = [];
+    var same = 0, added = 0, removed = 0;
+    for (i = 0; i < pre; i++) { rows.push(['eq', a[i]]); same++; }
+    i = 0; j = 0;
+    while (i < n && j < m) {
+      if (am[i] === bm[j]) { rows.push(['eq', am[i]]); same++; i++; j++; }
+      else if (dp[i + 1][j] >= dp[i][j + 1]) { rows.push(['del', am[i]]); removed++; i++; }
+      else { rows.push(['add', bm[j]]); added++; j++; }
+    }
+    while (i < n) { rows.push(['del', am[i]]); removed++; i++; }
+    while (j < m) { rows.push(['add', bm[j]]); added++; j++; }
+    for (i = a.length - suf; i < a.length; i++) { rows.push(['eq', a[i]]); same++; }
+
+    var signMap = { add: '+', del: '-', eq: ' ' };
+    diffBox.innerHTML = rows.map(function (r) {
+      return '<div class="drow ' + r[0] + '"><span class="sign">' + signMap[r[0]] + '</span><span>' + (esc(r[1]) || ' ') + '</span></div>';
+    }).join('');
+    stats.textContent = '新增 ' + added + ' 行 · 删除 ' + removed + ' 行 · 相同 ' + same + ' 行';
+  }
+  document.getElementById('run').addEventListener('click', compare);
+  document.getElementById('swap').addEventListener('click', function () {
+    var a = document.getElementById('oldText'), b = document.getElementById('newText');
+    var t = a.value; a.value = b.value; b.value = t;
+    compare();
+  });
+  document.getElementById('clear').addEventListener('click', function () {
+    document.getElementById('oldText').value = ''; document.getElementById('newText').value = ''; stats.textContent = '';
+    err.className = 'err';
+    diffBox.innerHTML = '<div class="empty">填两段文本，点「对比差异」后显示在这里。</div>';
+  });
+})();
+
+</script>
+</body>
+</html>

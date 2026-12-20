@@ -4,14 +4,29 @@
     "name": "火花守护",
     "category": "windows",
     "status": "已上线",
-    "platform": ["Windows"],
+    "platform": [
+      "Windows"
+    ],
     "version": "v1.2.1",
     "summary": "抖音续火花本地工具：到点自动给名单里的好友和群聊发「续火花」表情，也能先扫描出今天还没发的人。",
     "icon": "flame",
-    "tags": ["本地运行", "数据不上传", "需管理员权限"],
+    "tags": [
+      "本地运行",
+      "数据不上传",
+      "需管理员权限"
+    ],
     "actions": [
-      { "label": "下载 Windows 版", "type": "primary", "href": "/download/sparkguard-v1.2.1-win64.zip", "download": true },
-      { "label": "查看详情", "type": "secondary", "href": "/huohua/" }
+      {
+        "label": "下载 Windows 版",
+        "type": "primary",
+        "href": "/download/sparkguard-v1.2.1-win64.zip",
+        "download": true
+      },
+      {
+        "label": "查看详情",
+        "type": "secondary",
+        "href": "/huohua/"
+      }
     ],
     "featured": true
   },
@@ -20,13 +35,23 @@
     "name": "火花守护 · 在线演示",
     "category": "web",
     "status": "已上线",
-    "platform": ["Web"],
+    "platform": [
+      "Web"
+    ],
     "version": "v1.2.1",
     "summary": "同一套界面的脱敏静态版本，点按钮走模拟动画，不碰任何真实账号，可以先看看长什么样。",
     "icon": "monitor",
-    "tags": ["纯前端", "示例数据", "无需登录"],
+    "tags": [
+      "纯前端",
+      "示例数据",
+      "无需登录"
+    ],
     "actions": [
-      { "label": "在线打开", "type": "primary", "href": "/sparkguard/" }
+      {
+        "label": "在线打开",
+        "type": "primary",
+        "href": "/sparkguard/"
+      }
     ],
     "featured": false
   },
@@ -35,14 +60,30 @@
     "name": "课资守护",
     "category": "windows",
     "status": "已上线",
-    "platform": ["Windows"],
+    "platform": [
+      "Windows"
+    ],
     "version": "v1.3",
     "summary": "监控课程群文件、学习通任务点、教务通知和老师网盘同步目录，有新 PPT、作业、考试安排就自动归档到课资库，并生成今日新资料清单。",
     "icon": "folder-check",
-    "tags": ["本地运行", "数据不上传", "自动归档", "免提权"],
+    "tags": [
+      "本地运行",
+      "数据不上传",
+      "自动归档",
+      "免提权"
+    ],
     "actions": [
-      { "label": "下载 Windows 版", "type": "primary", "href": "/download/kezi-1.3-win64.zip", "download": true },
-      { "label": "查看详情", "type": "secondary", "href": "/kezi/?v=1.3" }
+      {
+        "label": "下载 Windows 版",
+        "type": "primary",
+        "href": "/download/kezi-1.3-win64.zip",
+        "download": true
+      },
+      {
+        "label": "查看详情",
+        "type": "secondary",
+        "href": "/kezi/?v=1.3"
+      }
     ],
     "featured": true
   },
@@ -51,14 +92,31 @@
     "name": "版本守护",
     "category": "windows",
     "status": "已上线",
-    "platform": ["Windows"],
+    "platform": [
+      "Windows"
+    ],
     "version": "v1.0",
     "summary": "作业版本归类与对比本地工具：自动把同一份 Word/PPT/代码的多个版本归组标号，支持差异对比、旧版找回与重复提示。",
     "icon": "layers",
-    "tags": ["本地运行", "数据不上传", "自动归组", "版本对比", "免提权"],
+    "tags": [
+      "本地运行",
+      "数据不上传",
+      "自动归组",
+      "版本对比",
+      "免提权"
+    ],
     "actions": [
-      { "label": "下载 Windows 版", "type": "primary", "href": "/download/banben-1.0-win64.zip", "download": true },
-      { "label": "查看详情", "type": "secondary", "href": "/banben/" }
+      {
+        "label": "下载 Windows 版",
+        "type": "primary",
+        "href": "/download/banben-1.0-win64.zip",
+        "download": true
+      },
+      {
+        "label": "查看详情",
+        "type": "secondary",
+        "href": "/banben/"
+      }
     ],
     "featured": true
   },
@@ -67,15 +125,324 @@
     "name": "视刷守护",
     "category": "windows",
     "status": "已上线",
-    "platform": ["Windows"],
+    "platform": [
+      "Windows"
+    ],
     "version": "v1.0",
     "summary": "学习通视频任务点本地工具：读取课程章节页，把没完成的任务点排成清单，一键连播、自动打开章节页、盯着进度，看完一节自动切下一节。",
     "icon": "play",
-    "tags": ["本地运行", "Cookie 只存本机", "只读检查", "自动连播", "免提权"],
+    "tags": [
+      "本地运行",
+      "Cookie 只存本机",
+      "只读检查",
+      "自动连播",
+      "免提权"
+    ],
     "actions": [
-      { "label": "下载 Windows 版", "type": "primary", "href": "/download/shishua-1.0-win64.zip", "download": true },
-      { "label": "查看详情", "type": "secondary", "href": "/shishua/" }
+      {
+        "label": "下载 Windows 版",
+        "type": "primary",
+        "href": "/download/shishua-1.0-win64.zip",
+        "download": true
+      },
+      {
+        "label": "查看详情",
+        "type": "secondary",
+        "href": "/shishua/"
+      }
     ],
     "featured": true
+  },
+  {
+    "id": "json-format",
+    "name": "JSON 整理器",
+    "category": "web-tool",
+    "status": "已上线",
+    "platform": [
+      "Web"
+    ],
+    "version": "v1.0",
+    "summary": "格式化、压缩、校验 JSON，报错定位到行，数据只留在浏览器。",
+    "icon": "code",
+    "tags": [
+      "断网不上传",
+      "免安装",
+      "本地优先"
+    ],
+    "actions": [
+      {
+        "label": "打开使用",
+        "type": "primary",
+        "href": "/tools/json-format/"
+      }
+    ],
+    "featured": false
+  },
+  {
+    "id": "time-convert",
+    "name": "时间戳转换",
+    "category": "web-tool",
+    "status": "已上线",
+    "platform": [
+      "Web"
+    ],
+    "version": "v1.0",
+    "summary": "Unix 时间戳与日期互转，支持秒/毫秒和本地时区。",
+    "icon": "clock",
+    "tags": [
+      "断网不上传",
+      "免安装"
+    ],
+    "actions": [
+      {
+        "label": "打开使用",
+        "type": "primary",
+        "href": "/tools/time-convert/"
+      }
+    ],
+    "featured": false
+  },
+  {
+    "id": "base64-codec",
+    "name": "Base64 编解码",
+    "category": "web-tool",
+    "status": "已上线",
+    "platform": [
+      "Web"
+    ],
+    "version": "v1.0",
+    "summary": "文本与 Base64 互转，支持 URL 安全字符集。",
+    "icon": "lock",
+    "tags": [
+      "断网不上传",
+      "免安装"
+    ],
+    "actions": [
+      {
+        "label": "打开使用",
+        "type": "primary",
+        "href": "/tools/base64-codec/"
+      }
+    ],
+    "featured": false
+  },
+  {
+    "id": "url-codec",
+    "name": "URL 编解码",
+    "category": "web-tool",
+    "status": "已上线",
+    "platform": [
+      "Web"
+    ],
+    "version": "v1.0",
+    "summary": "一键编码/解码 URL 参数，顺手拆 query。",
+    "icon": "link",
+    "tags": [
+      "断网不上传",
+      "免安装"
+    ],
+    "actions": [
+      {
+        "label": "打开使用",
+        "type": "primary",
+        "href": "/tools/url-codec/"
+      }
+    ],
+    "featured": false
+  },
+  {
+    "id": "uuid-gen",
+    "name": "UUID 生成器",
+    "category": "web-tool",
+    "status": "已上线",
+    "platform": [
+      "Web"
+    ],
+    "version": "v1.0",
+    "summary": "批量生成 UUID v4，可一次复制多条。",
+    "icon": "hash",
+    "tags": [
+      "断网不上传",
+      "免安装"
+    ],
+    "actions": [
+      {
+        "label": "打开使用",
+        "type": "primary",
+        "href": "/tools/uuid-gen/"
+      }
+    ],
+    "featured": false
+  },
+  {
+    "id": "password-gen",
+    "name": "本地密码机",
+    "category": "web-tool",
+    "status": "已上线",
+    "platform": [
+      "Web"
+    ],
+    "version": "v1.0",
+    "summary": "生成随机密码，支持长度、大小写、数字、符号。",
+    "icon": "key",
+    "tags": [
+      "纯本地",
+      "不上传",
+      "可调规则"
+    ],
+    "actions": [
+      {
+        "label": "打开使用",
+        "type": "primary",
+        "href": "/tools/password-gen/"
+      }
+    ],
+    "featured": false
+  },
+  {
+    "id": "text-count",
+    "name": "字数和阅读时长",
+    "category": "web-tool",
+    "status": "已上线",
+    "platform": [
+      "Web"
+    ],
+    "version": "v1.0",
+    "summary": "统计字数、字符、行数、段落和预计阅读时间。",
+    "icon": "type",
+    "tags": [
+      "免安装",
+      "纯本地"
+    ],
+    "actions": [
+      {
+        "label": "打开使用",
+        "type": "primary",
+        "href": "/tools/text-count/"
+      }
+    ],
+    "featured": false
+  },
+  {
+    "id": "diff-lite",
+    "name": "文本差异对比",
+    "category": "web-tool",
+    "status": "已上线",
+    "platform": [
+      "Web"
+    ],
+    "version": "v1.0",
+    "summary": "两段文本逐行对比高亮差异，不上传。",
+    "icon": "diff",
+    "tags": [
+      "纯本地",
+      "免安装"
+    ],
+    "actions": [
+      {
+        "label": "打开使用",
+        "type": "primary",
+        "href": "/tools/diff-lite/"
+      }
+    ],
+    "featured": false
+  },
+  {
+    "id": "qrcode-gen",
+    "name": "二维码生成",
+    "category": "web-tool",
+    "status": "已上线",
+    "platform": [
+      "Web"
+    ],
+    "version": "v1.0",
+    "summary": "输入文本或链接本地生成二维码，可下载 PNG。",
+    "icon": "qr",
+    "tags": [
+      "纯本地",
+      "免安装",
+      "不上传"
+    ],
+    "actions": [
+      {
+        "label": "打开使用",
+        "type": "primary",
+        "href": "/tools/qrcode-gen/"
+      }
+    ],
+    "featured": false
+  },
+  {
+    "id": "pomodoro",
+    "name": "极简番茄钟",
+    "category": "web-tool",
+    "status": "已上线",
+    "platform": [
+      "Web"
+    ],
+    "version": "v1.0",
+    "summary": "25 分钟专注倒计时，结束响铃，不记账号。",
+    "icon": "timer",
+    "tags": [
+      "免安装",
+      "纯本地",
+      "无广告"
+    ],
+    "actions": [
+      {
+        "label": "打开使用",
+        "type": "primary",
+        "href": "/tools/pomodoro/"
+      }
+    ],
+    "featured": false
+  },
+  {
+    "id": "random-picker",
+    "name": "随机点名/抽签",
+    "category": "web-tool",
+    "status": "已上线",
+    "platform": [
+      "Web"
+    ],
+    "version": "v1.0",
+    "summary": "粘贴名单随机抽一个，可排除已抽中。",
+    "icon": "dice",
+    "tags": [
+      "纯本地",
+      "免安装"
+    ],
+    "actions": [
+      {
+        "label": "打开使用",
+        "type": "primary",
+        "href": "/tools/random-picker/"
+      }
+    ],
+    "featured": false
+  },
+  {
+    "id": "key-tester",
+    "name": "键盘/屏幕小检测",
+    "category": "web-tool",
+    "status": "已上线",
+    "platform": [
+      "Web"
+    ],
+    "version": "v1.0",
+    "summary": "按键回显、坏点纯色切换，买二手设备时顺手测。",
+    "icon": "keyboard",
+    "tags": [
+      "纯本地",
+      "极客小玩具"
+    ],
+    "actions": [
+      {
+        "label": "打开使用",
+        "type": "primary",
+        "href": "/tools/key-tester/"
+      }
+    ],
+    "featured": false
   }
 ]

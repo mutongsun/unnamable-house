@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>URL 编解码 · 不可名状之屋</title>
+<meta name="description" content="一键编码/解码 URL 参数，顺手拆 query，纯本地处理不上传。">
+<meta name="theme-color" content="#FFD60A">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%23E2572B'/><path d='M13 3 5 14h6l-1 7 8-11h-6z' fill='none' stroke='white' stroke-width='1.6' stroke-linejoin='round'/></svg>">
+<style>
+:root{--bg:#FFD60A;--ink:#111;--accent:#FF4B2B;--accent-h:#E33A1B;--muted:#5C564B;--soft:#2B2620;--green:#1E6B37;--green-bg:#DFF5E4;--display:"Segoe UI Black","Arial Black","PingFang SC","Microsoft YaHei UI",sans-serif;--body:"PingFang SC","Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.7;font-weight:500}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:980px;margin:0 auto;padding:0 22px}
+.bar{border-bottom:2px solid var(--ink)}
+.bar-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:900;font-size:16px}
+.mark{width:30px;height:30px;border-radius:8px;background:var(--ink);color:var(--bg);display:grid;place-items:center;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.back{font-size:13px;font-weight:700;border-bottom:2px solid var(--ink)}
+.head{padding:32px 0 18px}
+.kicker{font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.12em;color:var(--accent)}
+h1{margin:8px 0;font-family:var(--display);font-size:34px;line-height:1.2;font-weight:900;letter-spacing:-.01em}
+.lead{margin:0;color:var(--soft);font-size:14.5px;max-width:660px}
+.card{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:20px;box-shadow:5px 5px 0 var(--ink);margin-bottom:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:#fff;font:700 13.5px var(--body);cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent-h)}
+.btn-sm{height:32px;padding:0 12px;font-size:12.5px;box-shadow:2px 2px 0 var(--ink)}
+.lbl{font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--muted);margin:0 0 6px;display:block}
+textarea,input[type=text],input[type=number],input[type=datetime-local],select{width:100%;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;font:13.5px/1.65 var(--mono);color:var(--ink);background:#FFFDF5;outline:none}
+textarea{min-height:150px;resize:vertical}
+textarea:focus,input:focus,select:focus{box-shadow:3px 3px 0 var(--accent)}
+label.check{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;cursor:pointer}
+label.check input{width:16px;height:16px;accent-color:var(--accent)}
+.field{margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
+.stat{background:#FFF6C9;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;box-shadow:2px 2px 0 var(--ink)}
+.stat:nth-child(2n){background:#FFC9D2}.stat:nth-child(3n){background:#C5DBFF}
+.stat b{display:block;font:800 21px/1.35 var(--mono)}
+.stat span{font-size:11.5px;color:var(--soft)}
+.err{margin-top:12px;display:none;border:2px solid var(--ink);border-radius:10px;background:#FFC9D2;padding:10px 14px;font-size:13px}
+.err.on{display:block}
+.ok{margin-top:12px;display:none;border:2px solid var(--ink);border-radius:10px;background:var(--green-bg);color:var(--green);padding:10px 14px;font-size:13px;font-weight:700}
+.ok.on{display:block}
+.hint{font-size:12.5px;color:var(--muted);margin-top:8px}
+.privacy{text-align:center;font-size:12.5px;color:var(--soft);padding:6px 0 40px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}h1{font-size:27px}.card{padding:16px}}
+
+textarea{min-height:120px}
+.qtable{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+.qtable th,.qtable td{border:2px solid var(--ink);padding:7px 9px;text-align:left;word-break:break-all}
+.qtable th{background:#FFD60A;font-family:var(--mono);font-size:11.5px}
+.qtable td:first-child{font-family:var(--mono);width:32%}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="../../">
+      <span class="mark" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg></span>
+      不可名状之屋
+    </a>
+    <a class="back" href="../../#tools">← 全部工具</a>
+  </div>
+</header>
+<main class="wrap">
+  <div class="head">
+    <div class="kicker">TOOL · 断网可用</div>
+    <h1>URL 编解码</h1>
+    <p class="lead">一键编码/解码 URL 参数，顺手拆 query 表格。</p>
+  </div>
+
+  <div class="card">
+    <label class="lbl" for="input">输入文本或 URL</label>
+    <textarea id="input" spellcheck="false" placeholder="例如：https://example.com/search?q=不可名状之屋&page=2 或者 一段带空格和中文的参数"></textarea>
+    <div class="row" style="margin-top:12px">
+      <button class="btn btn-primary" id="enc" type="button">编码</button>
+      <button class="btn" id="dec" type="button">解码</button>
+      <button class="btn" id="split" type="button">拆 query 参数</button>
+      <button class="btn" id="copy" type="button">复制结果</button>
+      <button class="btn" id="clear" type="button">清空</button>
+    </div>
+    <div class="err" id="err"></div>
+    <div class="ok" id="ok"></div>
+  </div>
+  <div class="card">
+    <label class="lbl" for="output">结果</label>
+    <textarea id="output" spellcheck="false" readonly placeholder="点上面的按钮，结果显示在这里"></textarea>
+    <div id="queryBox"></div>
+    <p class="hint">编码用 encodeURIComponent：空格变 %20、中文变 %E4…；解码遇到坏的 % 序列会提示。</p>
+  </div>
+
+  <p class="privacy">本地处理 · 不上传 · 断网可用</p>
+</main>
+<script>
+
+(function () {
+  var input = document.getElementById('input'), output = document.getElementById('output');
+  var err = document.getElementById('err'), ok = document.getElementById('ok'), qbox = document.getElementById('queryBox');
+  function hide() { err.className = 'err'; ok.className = 'ok'; }
+  function sayOk(m) { hide(); ok.textContent = m; ok.className = 'ok on'; }
+  function sayErr(m) { hide(); err.textContent = m; err.className = 'err on'; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  document.getElementById('enc').addEventListener('click', function () {
+    qbox.innerHTML = '';
+    if (!input.value) { sayErr('先输入点内容'); return; }
+    output.value = encodeURIComponent(input.value);
+    sayOk('已按 URL 组件编码');
+  });
+  document.getElementById('dec').addEventListener('click', function () {
+    qbox.innerHTML = '';
+    if (!input.value) { sayErr('先输入点内容'); return; }
+    try { output.value = decodeURIComponent(input.value.replace(/\+/g, ' ')); sayOk('已解码（+ 当作空格处理）'); }
+    catch (e) { sayErr('解码失败：里面有不完整的 % 转义，检查一下原文本'); }
+  });
+  document.getElementById('split').addEventListener('click', function () {
+    var raw = input.value.trim();
+    if (!raw) { sayErr('先输入一个带 ? 的地址或 query 字符串'); return; }
+    var q = raw;
+    var qi = raw.indexOf('?');
+    if (qi >= 0) q = raw.slice(qi + 1);
+    q = q.split('#')[0];
+    if (!q) { sayErr('没有找到 ? 后面的参数部分'); return; }
+    var pairs = [];
+    q.split('&').forEach(function (part) {
+      if (!part) return;
+      var i = part.indexOf('=');
+      var k = i >= 0 ? part.slice(0, i) : part;
+      var v = i >= 0 ? part.slice(i + 1) : '';
+      function d(s) { try { return decodeURIComponent(s.replace(/\+/g, ' ')); } catch (e) { return s; } }
+      pairs.push([d(k), d(v)]);
+    });
+    if (!pairs.length) { sayErr('没有解析出参数'); return; }
+    output.value = pairs.map(function (p) { return p[0] + ' = ' + p[1]; }).join('\n');
+    var rows = pairs.map(function (p) { return '<tr><td>' + esc(p[0]) + '</td><td>' + esc(p[1]) + '</td></tr>'; }).join('');
+    qbox.innerHTML = '<table class="qtable"><thead><tr><th>参数名（已解码）</th><th>参数值（已解码）</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    sayOk('拆出 ' + pairs.length + ' 个参数');
+  });
+  document.getElementById('copy').addEventListener('click', function () {
+    if (!output.value) return;
+    var btn = this, old = btn.textContent;
+    function done() { btn.textContent = '已复制'; setTimeout(function () { btn.textContent = old; }, 1200); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(output.value).then(done);
+    else { output.select(); document.execCommand('copy'); done(); }
+  });
+  document.getElementById('clear').addEventListener('click', function () { input.value = ''; output.value = ''; qbox.innerHTML = ''; hide(); });
+})();
+
+</script>
+</body>
+</html>
