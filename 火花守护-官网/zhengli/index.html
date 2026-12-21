@@ -14,7 +14,8 @@
   .pv-tr .warn::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--primary)}
   .cmd{background:#111;color:#FFD60A;border:2px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;font:12.5px/1.9 var(--mono);margin:0 0 14px;white-space:pre}
   .cmd b{color:#fff}
-  .cmds{display:grid;gap:12px;margin-top:4px}
+  .cmds{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:4px}
+  .cmds>div{min-width:0}
   .cmd-name{font:800 11px var(--mono);letter-spacing:.08em;color:var(--primary);text-transform:uppercase;margin-bottom:6px}
 </style>
 </head>
@@ -302,7 +303,7 @@
       &nbsp;·&nbsp;
       <a href="../shishua/">视刷守护</a>
       &nbsp;·&nbsp;
-      <a href="../download/">下载页</a>
+      <a href="../download/">下载与校验</a>
     </div>
   </div>
 </footer>

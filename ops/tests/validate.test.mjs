@@ -109,9 +109,17 @@ function makeFixture() {
   );
   write(root, 'changelog/index.html', page('全部更新日志', '<div id="log-full"></div><script>fetch("../changelog.json")</script>'));
   write(root, 'site.css', 'body{color:#111}\n');
-  for (const p of ['huohua/index.html', 'kezi/index.html', 'banben/index.html', 'shishua/index.html', 'download/index.html']) {
+  for (const p of ['huohua/index.html', 'kezi/index.html', 'banben/index.html', 'shishua/index.html']) {
     if (!existsSync(join(root, p))) write(root, p, page(p));
   }
+  write(
+    root,
+    'download/index.html',
+    page(
+      '下载与校验',
+      '<div id="dl-list"></div><script>fetch("../tools.json");\nvar M = ["version.json", "kezi.json", "banben.json", "shishua.json", "zhengli.json"];</script>',
+    ),
+  );
   for (const p of ['sparkguard/index.html', 'sparkguard/targets.html', 'sparkguard/logs.html', 'sparkguard/settings.html']) {
     write(root, p, page('sparkguard'));
   }
@@ -237,6 +245,32 @@ test('站内链接：指向不存在的页面会被拦下', () => {
     const report = runAudit(root);
     assert.match(failText(report), /站内链接与资源引用/);
     assert.match(failText(report), /missing-page/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('站内链接：锚点找不到目标 id 会被拦下', () => {
+  const root = makeFixture();
+  try {
+    const p = join(root, 'kezi/index.html');
+    writeFileSync(p, readFileSync(p, 'utf8').replace('</body>', '<a href="/#not-exist-anchor">坏锚点</a></body>'));
+    const report = runAudit(root);
+    assert.match(failText(report), /站内链接与资源引用/);
+    assert.match(failText(report), /#not-exist-anchor/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('下载总览页：缺少清单引用会被拦下', () => {
+  const root = makeFixture();
+  try {
+    const p = join(root, 'download/index.html');
+    writeFileSync(p, readFileSync(p, 'utf8').replace('"zhengli.json"', '""'));
+    const report = runAudit(root);
+    assert.match(failText(report), /下载总览页引用/);
+    assert.match(failText(report), /zhengli\.json/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

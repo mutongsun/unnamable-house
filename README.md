@@ -16,7 +16,7 @@
 | **视刷守护** | 盯学习通视频任务点，排队打开章节页、看完自动切下一节 | Windows 桌面（PyQt5 + 本地面板） | [`视刷守护/`](视刷守护/) |
 | **整理守护** | 命令行五合一：提交包预检、打包减重、实验素材归档、截图板书归档、下载归位 | Windows 命令行（PyInstaller） | [`整理守护/`](整理守护/) |
 | **在线小工具** | 12 个纯前端单页：JSON 整理、时间戳、Base64/URL 编解码、UUID、密码机、字数、文本对比、二维码、番茄钟、抽签、键屏检测 | 静态单页（断网可用） | [`火花守护-官网/tools/`](火花守护-官网/tools/) |
-| **官网** | 工具集主页、各工具落地页与下载页 | 纯静态站点 | [`火花守护-官网/`](火花守护-官网/) |
+| **官网** | 工具集主页、各工具落地页与下载/校验总览页 | 纯静态站点 | [`火花守护-官网/`](火花守护-官网/) |
 | **云函数示例** | CloudBase HTTP 云函数（hello） | Node.js | [`cloudfunctions/`](cloudfunctions/) |
 
 ## 截图
@@ -39,6 +39,14 @@
 
 ![版本守护分组](docs/screenshots/versionguard-groups.jpg)
 
+### 视刷守护 · 官网落地页
+
+![视刷守护落地页](docs/screenshots/shishua-landing.jpg)
+
+### 整理守护 · 官网落地页
+
+![整理守护落地页](docs/screenshots/zhengli-landing.jpg)
+
 ## 目录结构
 
 ```text
@@ -49,7 +57,7 @@
 ├─ 版本守护/            # 作业版本归组与对比（app/ web/ tests/）
 ├─ 视刷守护/            # 学习通视频任务点排队与连播（app/ web/ tests/）
 ├─ 整理守护/            # 命令行五合一：提交预检 / 打包减重 / 素材与截图归档 / 下载归位（app/ tests/）
-├─ 火花守护-官网/       # 官网静态站点（index.html / tools.json / changelog.json / changelog/ 完整更新日志页 / download/ / 各工具落地页）
+├─ 火花守护-官网/       # 官网静态站点（index.html / tools.json / changelog.json / changelog/ 完整更新日志页 / download/ 清单与下载校验总览页 / 各工具落地页）
 ├─ ops/                 # 自动化校验 / 巡检 / 一键发版脚本 + Playwright 冒烟 + 自测（Node）
 ├─ .github/workflows/   # GitHub Actions：CI（校验/冒烟/单测）+ 自动部署 + 每 6 小时线上巡检
 ├─ package.json         # npm 脚本入口（validate / test:e2e / monitor / release）
@@ -161,7 +169,7 @@ python -m http.server 8899
 
 - 工具卡片来自 [`tools.json`](火花守护-官网/tools.json)，新增工具只需加一条 JSON；在线小工具统一放 `火花守护-官网/tools/<id>/index.html`，`category` 用 `web-tool`，首页「在线小工具」胶囊会自动筛出来
 - 首页工具网格默认只展示前 6 张紧凑卡片（`featured` 优先），底部「展开全部」可展开/收起，切换分类或搜索时自动回到折叠状态；卡片描述单行省略（`title` 悬停看全文）、标签最多 2 个（其余合并成 `+N`）、只保留主按钮，「查看详情」等次要操作是低干扰文字链接
-- 下载页版本号/大小/SHA-256 从 [`download/kezi.json`](火花守护-官网/download/kezi.json) 动态读取
+- 各工具落地页的版本号/大小/SHA-256 从各自的下载清单动态读取（火花守护 `download/version.json`，其余 `download/<工具 id>.json`）；`/download/` 是统一的「下载与校验」总览页，读取 [`tools.json`](火花守护-官网/tools.json) 与全部下载清单，渲染 5 个安装包的版本、大小、SHA-256 和发布日期，新增带 zip 的工具只要清单齐全就会自动出现
 - 更新日志来自 [`changelog.json`](火花守护-官网/changelog.json)（数组，最新在前，每条 `date` / `tag` / `title` / `body`，均按纯文本渲染）：首页 `#changelog` 只展示最近 6 条，完整记录在 `/changelog/` 页，按月分组并支持关键词搜索与按工具筛选；新增一条只需在数组最前面插一条，或直接用 `npm run release` 自动写入
 
 ### cloudfunctions（CloudBase 云函数）
@@ -274,9 +282,9 @@ npm run release -- --tool kezi --version 1.4 --zip D:\build\kezi-1.4-win64.zip ^
 改代码 / tools.json / 发新版
         ↓ git push / PR
 CI（.github/workflows/ci.yml）
-  ├─ ops/validate.mjs：tools.json 字段、id 唯一、清单 ↔ 版本 ↔ SHA-256 ↔ 落地页、站内链接、changelog.json 格式与页面引用
-  ├─ Playwright 冒烟：首页卡片/搜索/筛选、更新日志页搜索与筛选、下载按钮、在线演示跳转、375px 不溢出
-  └─ pytest：火花守护（Windows）、课资守护、版本守护、视刷守护
+  ├─ ops/validate.mjs：tools.json 字段、id 唯一、清单 ↔ 版本 ↔ SHA-256 ↔ 落地页、站内链接与 #锚点、下载总览页引用、changelog.json 格式与页面引用
+  ├─ Playwright 冒烟：首页卡片/搜索/筛选、更新日志页搜索与筛选、下载与校验页、下载按钮、在线演示跳转、375px 与手机顶栏不溢出/不折行
+  └─ pytest：火花守护（Windows）、课资守护、版本守护、视刷守护、整理守护
         ↓ 合并 main（四项全绿）
 CD：自动部署 火花守护-官网/ 到 CloudBase 静态托管（需仓库 Secrets）→ 发布后线上复核
         ↓
@@ -294,7 +302,7 @@ npm run test:ops                     # 校验脚本自身的单元测试（node 
 npm run test:e2e                     # Playwright 端到端冒烟（自动起本地静态服务器 4321）
 npm run monitor                      # 线上巡检（等价于 validate:online，带本地日志 ops/logs/）
 npm run monitor -- --deep            # 线上巡检 + 把安装包完整下回来核对 SHA-256（慢）
-bash ops/run-tests.sh                # 本地一键跑全部：校验 + 自测 + 4 个守护 pytest + Playwright
+bash ops/run-tests.sh                # 本地一键跑全部：校验 + 自测 + 5 个守护 pytest + Playwright
 ```
 
 ### GitHub Actions 与所需 Secrets
@@ -313,7 +321,7 @@ bash ops/run-tests.sh                # 本地一键跑全部：校验 + 自测 +
 
 > 部署任务会先检查凭据：有 `CLOUDBASE_API_KEY` 就用 API Key 方式，否则退回 `TCB_SECRET_ID/KEY`，都没有则跳过部署并在 Actions 里给出提示。
 
-- `ci.yml`：PR / push main 时跑校验、校验脚本自测、Playwright 冒烟、4 个守护单测；push main（或在 Actions 页面手动 Run workflow，分支选 main）且全部通过后执行部署 + 线上复核。
+- `ci.yml`：PR / push main 时跑校验、校验脚本自测、Playwright 冒烟、5 个守护单测；push main（或在 Actions 页面手动 Run workflow，分支选 main）且全部通过后执行部署 + 线上复核。
 - `monitor.yml`：每 6 小时（UTC 17 分）跑 `ops/monitor.mjs`，也可在 Actions 页面手动触发并勾选 deep 深查哈希。
 - 本机另有 Windows 任务计划兜底巡检：`powershell -ExecutionPolicy Bypass -File ops\register-task.ps1 -Action register`（每 6 小时跑一次 `ops/monitor.mjs`，结果写到 `ops/logs/`；`-Action status` 查看、`-Action unregister` 卸载）。
 - 外部 Uptime 检测可选：在 UptimeRobot 之类的免费服务里监控首页地址，间隔 5 分钟，作为「站点完全打不开」时的兜底告警（这类服务需要自己注册账号，不在仓库里）。

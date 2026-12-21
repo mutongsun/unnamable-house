@@ -8,7 +8,7 @@ const changelog = JSON.parse(readFileSync(join(SITE_DIR, 'changelog.json'), 'utf
 const HOME_LOG_LIMIT = 6;
 const HOME_TOOL_LIMIT = 6;
 const manifests = Object.fromEntries(
-  ['version.json', 'kezi.json', 'banben.json', 'shishua.json'].map((name) => [
+  ['version.json', 'kezi.json', 'banben.json', 'shishua.json', 'zhengli.json'].map((name) => [
     name,
     JSON.parse(readFileSync(join(SITE_DIR, 'download', name), 'utf8')),
   ]),
@@ -38,8 +38,44 @@ test('首页：工具卡、统计、更新日志、屋主与信任声明都渲�
   await expect(page.locator('#changelog .log-item')).toHaveCount(Math.min(HOME_LOG_LIMIT, changelog.length));
   await expect(page.locator('#changelog a[href="/changelog/"]')).toBeVisible();
   await expect(page.locator('.about.owner .owner-stack img.owner-photo.face')).toBeVisible();
+  await page.click('.owner-stack');
+  await expect(page.locator('.owner-stack')).toHaveClass(/swapped/);
+  await page.click('.owner-stack');
+  await expect(page.locator('.owner-stack')).not.toHaveClass(/swapped/);
   await expect(page.locator('.trust')).toBeVisible();
   await expect(page.locator('.trust-list li')).toHaveCount(4);
+  // 首屏仪表盘由 tools.json 渲染（非在线小工具的前 6 个），不再写死；页脚不再挂火花守护版本号
+  const dashTools = tools.filter((t) => t.category !== 'web-tool').slice(0, 6);
+  await expect(page.locator('#dash-list .drow')).toHaveCount(dashTools.length);
+  for (const t of dashTools) await expect(page.locator('#dash-list')).toContainText(t.name);
+  await expect(page.locator('footer')).toContainText('不可名状之屋 · 个人工具集');
+  await expect(page.locator('footer')).not.toContainText(/不可名状之屋 · v\d/);
+  expect(errors).toEqual([]);
+});
+
+test('下载与校验页：列出 5 个安装包清单，版本/大小/哈希/日期与清单一致', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('/download/');
+  await expect(page).toHaveTitle(/下载与校验/);
+  const map = { huohua: 'version.json', kezi: 'kezi.json', banben: 'banben.json', shishua: 'shishua.json', zhengli: 'zhengli.json' };
+  const entries = Object.entries(map);
+  await expect(page.locator('#dl-list .dl-card')).toHaveCount(entries.length);
+  for (const [id, name] of entries) {
+    const m = manifests[name];
+    const card = page.locator(`#dl-list .dl-card[data-tool="${id}"]`);
+    await expect(card).toBeVisible();
+    await expect(card).toContainText(`v${m.version}`);
+    await expect(card).toContainText(m.file);
+    await expect(card).toContainText(m.sha256);
+    await expect(card).toContainText(m.released);
+    await expect(card).toContainText(`${(m.size / 1048576).toFixed(1)} MB`);
+    const dl = card.locator('a.btn-primary');
+    await expect(dl).toHaveAttribute('href', m.file);
+    await expect(dl).toHaveAttribute('download', '');
+    await expect(card.locator('a.btn:not(.btn-primary)')).toHaveCount(1);
+  }
+  // 旧的火花守护专属下载页内容不再占着 /download/
+  await expect(page.locator('text=下载 火花守护')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -170,6 +206,8 @@ test('首页：精选卡片合并展示火花守护与视刷守护，右侧预�
   await expect(card.locator('.feat-copy h2:visible')).toHaveText('火花守护');
   await expect(card.locator('.pv-table:visible .pv-tr')).toHaveCount(6); // 表头 + 5 行示例
   await expect(card.locator('.feat-swap')).toContainText('视刷守护');
+  // 精选卡预览条的版本号跟着清单走，不再写死
+  await expect(card.locator('.feat-slide:not([hidden]) .pv-bar em[data-dl-version]')).toHaveText(`v${manifests['version.json'].version}`);
 
   // 点击右侧预览 → 切到视刷守护，左侧内容与预览一起换
   await page.click('#feat-stage');
@@ -183,7 +221,7 @@ test('首页：精选卡片合并展示火花守护与视刷守护，右侧预�
   await page.click('#feat-stage');
   await expect(card.locator('.feat-copy h2:visible')).toHaveText('火花守护');
 
-  // 首屏「新上线 · 视刷守护」入口直接切到视刷守护
+  // 首屏「看看 · 视刷守护」入口直接切到视刷守护
   await page.click('.hero-cta a[data-feat="1"]');
   await expect(card.locator('.feat-copy h2:visible')).toHaveText('视刷守护');
 
@@ -199,7 +237,7 @@ test('首页：精选卡片合并展示火花守护与视刷守护，右侧预�
 test('移动端 375px：首页与各落地页不横向溢出，预览表格不塌列', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 375, height: 800 } });
   const page = await ctx.newPage();
-  for (const path of ['/', '/changelog/', '/shishua/', '/banben/', '/kezi/', '/huohua/', '/download/']) {
+  for (const path of ['/', '/changelog/', '/shishua/', '/banben/', '/kezi/', '/huohua/', '/zhengli/', '/download/']) {
     await page.goto(path);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `${path} 横向溢出 ${overflow}px`).toBeLessThanOrEqual(1);
@@ -220,5 +258,66 @@ test('移动端 375px：首页与各落地页不横向溢出，预览表格不�
   await expect(page.locator('#tool-grid .tool')).toHaveCount(tools.length);
   const overflowExpanded = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflowExpanded).toBeLessThanOrEqual(1);
+  await ctx.close();
+});
+
+test('手机端 320/375px：首页顶栏不折行、不超视口，导航入口可切换分类', async ({ browser }) => {
+  for (const width of [320, 375]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 800 } });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    await expect(page.locator('#tool-grid .tool')).toHaveCount(HOME_TOOL_LIMIT);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, `${width}px 横向溢出 ${overflow}px`).toBeLessThanOrEqual(1);
+    const items = await page.evaluate(() => {
+      const vw = document.documentElement.clientWidth;
+      return [...document.querySelectorAll('.top-in > *')]
+        .filter((el) => getComputedStyle(el).display !== 'none')
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          return {
+            name: el.className || el.id || el.tagName,
+            left: r.left, right: r.right, height: r.height, vw,
+            sw: el.scrollWidth, cw: el.clientWidth,
+          };
+        });
+    });
+    for (const item of items) {
+      expect(item.left, `${width}px ${item.name} 超出左侧`).toBeGreaterThanOrEqual(0);
+      expect(item.right, `${width}px ${item.name} 超出右侧`).toBeLessThanOrEqual(item.vw + 1);
+      expect(item.height, `${width}px ${item.name} 被挤成多行`).toBeLessThanOrEqual(48);
+      expect(item.sw, `${width}px ${item.name} 被横向压扁`).toBeLessThanOrEqual(item.cw + 1);
+    }
+    // 小屏隐藏顶栏搜索和导航：搜索框在 #tools 区块里，分类胶囊也可用
+    await expect(page.locator('#search-jump')).toBeHidden();
+    await expect(page.locator('.top .nav')).toBeHidden();
+    await ctx.close();
+  }
+});
+
+test('平板窄宽 768px：首页 / 落地页 / 更新日志 / 下载页顶栏不折行不超视口', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 768, height: 900 } });
+  const page = await ctx.newPage();
+  for (const path of ['/', '/huohua/', '/zhengli/', '/changelog/', '/download/']) {
+    await page.goto(path);
+    await page.waitForLoadState('networkidle');
+    const bad = await page.evaluate(() => {
+      const vw = document.documentElement.clientWidth;
+      return [...document.querySelectorAll('.top-in > *')]
+        .filter((el) => getComputedStyle(el).display !== 'none')
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          return {
+            name: el.className || el.id || el.tagName,
+            left: r.left, right: r.right, height: r.height, vw,
+            sw: el.scrollWidth, cw: el.clientWidth,
+          };
+        })
+        .filter((x) => x.left < 0 || x.right > x.vw + 1 || x.height > 48 || (x.cw > 0 && x.sw > x.cw + 1));
+    });
+    expect(bad, `${path} 顶栏异常：${JSON.stringify(bad)}`).toEqual([]);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, `${path} 横向溢出`).toBeLessThanOrEqual(1);
+  }
   await ctx.close();
 });

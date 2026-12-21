@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>不可名状之屋 · 个人工具集</title>
-<meta name="description" content="个人独立工具集：本地小软件和在线演示，打开即用。旗舰工具是抖音续火花工具《火花守护》，数据优先留在本地，无广告无登录。">
+<meta name="description" content="个人独立工具集：火花守护、课资守护、版本守护、视刷守护、整理守护等本地小软件，以及 12 个断网也能用的在线小工具；数据优先留在本地，无广告无登录。">
 <meta name="theme-color" content="#FFD60A">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%23E2572B'/><path d='M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <style>
@@ -30,22 +30,22 @@
 
   /* ---------- 顶栏 ---------- */
   .top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:2px solid var(--border)}
-  .top-in{display:flex;align-items:center;gap:24px;height:66px}
+  .top-in{display:flex;align-items:center;gap:16px;height:66px}
   .brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:900;font-size:17px;white-space:nowrap;letter-spacing:-.01em}
   .mark{width:32px;height:32px;border-radius:9px;flex:none;background:var(--ink);display:grid;place-items:center;color:var(--bg);border:2px solid var(--border);box-shadow:var(--shadow-xs)}
-  .nav{display:flex;gap:18px;font-size:13.5px;font-weight:600;color:var(--ink)}
-  .nav a{padding:2px 4px;border-bottom:2px solid transparent}
+  .nav{display:flex;gap:12px;font-size:13.5px;font-weight:600;color:var(--ink)}
+  .nav a{padding:2px 2px;border-bottom:2px solid transparent;white-space:nowrap}
   .nav a:hover{border-bottom-color:var(--border)}
   .top .spacer{flex:1}
   .search-btn{
     display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 10px 0 12px;
     border:2px solid var(--border);border-radius:999px;background:#fff;color:var(--muted);
-    font-size:13px;font-family:var(--body);font-weight:600;cursor:pointer;box-shadow:var(--shadow-xs);
+    font-size:13px;font-family:var(--body);font-weight:600;white-space:nowrap;cursor:pointer;box-shadow:var(--shadow-xs);
     transition:transform .12s ease,box-shadow .12s ease;
   }
   .search-btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--border);color:var(--ink)}
   .search-btn kbd{font-family:var(--mono);font-size:11px;background:var(--bg);border:2px solid var(--border);border-radius:6px;padding:0 5px;color:var(--ink)}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:42px;padding:0 20px;border-radius:999px;border:2px solid var(--border);background:#fff;color:var(--ink);font-family:var(--body);font-size:14px;font-weight:700;cursor:pointer;box-shadow:var(--shadow-sm);transition:transform .12s ease,box-shadow .12s ease}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:42px;padding:0 20px;border-radius:999px;border:2px solid var(--border);background:#fff;color:var(--ink);font-family:var(--body);font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:var(--shadow-sm);transition:transform .12s ease,box-shadow .12s ease}
   .btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--border)}
   .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--border)}
   .btn-primary{background:var(--accent);border-color:var(--border);color:#fff}
@@ -132,6 +132,7 @@
   .pv-bar i:nth-child(2){background:var(--bg)}
   .pv-bar i:nth-child(3){background:var(--green)}
   .pv-bar span{margin-left:7px;font-size:10.5px;color:#B9B2A6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono)}
+  .pv-bar em{font-style:normal}
   .pv-body{display:grid;grid-template-columns:118px minmax(0,1fr);min-height:280px}
   .pv-side{background:var(--ink);padding:13px 9px;color:#B9B2A6;font-size:11px;border-right:2px solid var(--border)}
   .pv-brand{display:flex;align-items:center;gap:6px;color:#fff;font-weight:800;margin-bottom:12px;font-family:var(--display);font-size:11.5px}
@@ -174,7 +175,7 @@
   .search-box input{height:38px;width:230px;padding:0 12px 0 34px;border:2px solid var(--border);border-radius:999px;background:#fff;font-family:var(--body);font-size:13.5px;color:var(--ink);outline:none;box-shadow:2px 2px 0 var(--border)}
   .search-box input:focus{box-shadow:3px 3px 0 var(--accent)}
 
-  .tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+  .tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px}
   .tool{background:#fff;border:2px solid var(--border);border-radius:14px;padding:15px 16px;display:flex;flex-direction:column;box-shadow:var(--shadow-sm);transition:transform .14s ease,box-shadow .14s ease}
   .tool:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--border)}
   .tool-top{display:flex;align-items:center;gap:9px;margin-bottom:8px}
@@ -243,7 +244,9 @@
   .owner-stack:hover .owner-photo.face,
   .owner-stack:focus-visible .owner-photo.face{z-index:1;transform:translate(10px,14px) rotate(-2deg) scale(.95);box-shadow:3px 3px 0 rgba(17,17,17,.55)}
   .owner-stack:hover .owner-photo.ink,
-  .owner-stack:focus-visible .owner-photo.ink{z-index:3;transform:translate(0,0) rotate(0) scale(1);box-shadow:6px 6px 0 var(--accent)}
+  .owner-stack:focus-visible .owner-photo.ink,
+  .owner-stack.swapped .owner-photo.ink{z-index:3;transform:translate(0,0) rotate(0) scale(1);box-shadow:6px 6px 0 var(--accent)}
+  .owner-stack.swapped .owner-photo.face{z-index:1;transform:translate(10px,14px) rotate(-2deg) scale(.95);box-shadow:3px 3px 0 rgba(17,17,17,.55)}
   .owner-badge{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);z-index:5;background:var(--accent);color:#fff;font-size:11px;font-weight:800;padding:3px 12px;border-radius:999px;border:2px solid var(--border);box-shadow:2px 2px 0 var(--border);white-space:nowrap;font-family:var(--mono);pointer-events:none}
   .owner-body h2{margin:0 0 10px;color:#fff;font-family:var(--display);font-weight:900;letter-spacing:-.01em}
   .owner-body p{margin:0 0 12px;font-size:13.5px;color:#BDB6A9;max-width:620px;line-height:1.9}
@@ -259,6 +262,9 @@
   footer a{font-weight:700;border-bottom:2px solid transparent}
   footer a:hover{border-bottom-color:var(--border)}
 
+  @media (max-width:1100px){
+    .nav{display:none}
+  }
   @media (max-width:980px){
     .hero-grid{grid-template-columns:minmax(0,1fr);gap:36px}
     .hero h1{font-size:38px}
@@ -270,7 +276,8 @@
   }
   @media (max-width:680px){
     .nav{display:none}
-    .search-btn kbd{display:none}
+    .top-in{gap:12px}
+    .search-btn{display:none}
     .hero{padding:44px 0 36px}
     .hero h1{font-size:31px}
     section.block{padding:46px 0}
@@ -287,6 +294,9 @@
     .about.owner{grid-template-columns:minmax(0,1fr);gap:26px;padding:28px 22px}
     .owner-stack{max-width:200px}
   }
+  @media (max-width:360px){
+    .top-in > .btn{display:none}
+  }
 
 </style>
 </head>
@@ -302,8 +312,9 @@
     </a>
     <nav class="nav">
       <a href="#tools">全部工具</a>
-      <a href="#tools" data-cat="windows">本地应用</a>
-      <a href="#tools" data-cat="web">在线小站</a>
+      <a href="#tools" data-cat="windows">Windows 本地工具</a>
+      <a href="#tools" data-cat="web-tool">在线小工具</a>
+      <a href="#tools" data-cat="web">在线网页版</a>
       <a href="/huohua/">火花守护</a>
       <a href="#changelog">更新日志</a>
       <a href="#about">关于我</a>
@@ -327,12 +338,12 @@
         <span class="badge"><span class="dot"></span>个人工具集 · 持续更新中 · v2026</span>
         <h1>每天顺手一点，<br>把<em>常用小工具</em>都收在这里。</h1>
         <p class="lead">
-          这里放着我自己的本地小软件：自动续火花的《火花守护》、追课程资料的《课资守护》、管作业版本的《版本守护》，还有盯视频任务点的《视刷守护》；另有一排断网也能用的在线小工具（JSON、编码、二维码、番茄钟……）。都先自己用过再放到这里，打开就能用，不注册、不订阅。
+          这里放着我自己的本地小软件：自动续火花的《火花守护》、追课程资料的《课资守护》、管作业版本的《版本守护》、盯视频任务点的《视刷守护》，还有管提交包和归档的《整理守护》；另有一排断网也能用的在线小工具（JSON、编码、二维码、番茄钟……）。都先自己用过再放到这里，打开就能用，不注册、不订阅。
         </p>
         <div class="hero-cta">
           <a class="btn btn-primary btn-lg" href="#tools">浏览全部工具</a>
           <a class="btn btn-lg" href="/huohua/">直达火花守护</a>
-          <a class="btn btn-lg" href="#featured" data-feat="1">新上线 · 视刷守护</a>
+          <a class="btn btn-lg" href="#featured" data-feat="1">看看 · 视刷守护</a>
         </div>
         <div class="chips">
           <span class="chip"><span class="dot"></span>无广告无登录</span>
@@ -351,38 +362,7 @@
             <div class="dstat g"><b data-stat-live>—</b><span>已上线</span></div>
             <div class="dstat a"><b data-stat-win>—</b><span>Windows 本地</span></div>
           </div>
-          <div class="dash-list" id="dash-list">
-            <div class="drow">
-              <span class="dico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span>
-              <div><strong>火花守护</strong><em>Windows · v1.2.1</em></div>
-              <span class="dtag on">已上线</span>
-            </div>
-            <div class="drow">
-              <span class="dico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg></span>
-              <div><strong>在线演示</strong><em>Web · 脱敏版</em></div>
-              <span class="dtag on">已上线</span>
-            </div>
-            <div class="drow">
-              <span class="dico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2 2 0 0 1 6 6.5h3.6l1.4 2H18a2 2 0 0 1 2 2v6.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="m9.5 14 2 2 3.5-3.5"/></svg></span>
-              <div><strong>课资守护</strong><em>Windows · v1.3</em></div>
-              <span class="dtag on">已上线</span>
-            </div>
-            <div class="drow">
-              <span class="dico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 5 8 4.5-8 4.5-8-4.5L12 5z"/><path d="m4 14 8 4.5 8-4.5"/></svg></span>
-              <div><strong>版本守护</strong><em>Windows · v1.0</em></div>
-              <span class="dtag on">已上线</span>
-            </div>
-            <div class="drow">
-              <span class="dico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l8 5-8 5V7z"/><path d="M5 20h14"/></svg></span>
-              <div><strong>视刷守护</strong><em>Windows · v1.0</em></div>
-              <span class="dtag on">已上线</span>
-            </div>
-            <div class="drow">
-              <span class="dico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m4 8 8-4 8 4v8l-8 4-8-4V8z"/><path d="m4 8 8 4 8-4M12 12v8"/></svg></span>
-              <div><strong>整理守护</strong><em>Windows · 命令行 · v1.0</em></div>
-              <span class="dtag on">已上线</span>
-            </div>
-          </div>
+          <div class="dash-list" id="dash-list"></div>
           <div class="dash-foot"><span class="dot"></span>数据默认留在本机，不上报</div>
         </div>
       </div>
@@ -451,7 +431,7 @@
         <div class="feat-stage" id="feat-stage" role="button" tabindex="0" aria-label="当前预览：火花守护，点击切换到视刷守护">
           <div class="preview feat-slide" data-slide="0" aria-hidden="true">
             <div class="pv-bar">
-              <i></i><i></i><i></i><span>火花守护 v1.2.1 — 抖音续火花本地工具</span>
+              <i></i><i></i><i></i><span>火花守护 <em data-dl-version>v1.2.1</em> — 抖音续火花本地工具</span>
             </div>
             <div class="pv-body">
               <div class="pv-side">
@@ -646,7 +626,7 @@
 
 <footer>
   <div class="wrap foot-in">
-    <div>不可名状之屋 · <span data-dl-version>v1.2.1</span> ｜ 个人工具集，与抖音等平台无隶属关系</div>
+    <div>不可名状之屋 · 个人工具集 ｜ 与抖音等平台无隶属关系</div>
     <div>
       <a href="/huohua/">火花守护</a>
       &nbsp;·&nbsp;
@@ -800,6 +780,29 @@
     document.querySelectorAll('[data-stat-win]').forEach(function (n) { n.textContent = win; });
   }
 
+  // 首屏右侧仪表盘：从工具清单取非在线小工具的前 6 个渲染，避免写死名称和版本号
+  function renderDash(list) {
+    var box = document.getElementById('dash-list');
+    if (!box) return;
+    box.innerHTML = '';
+    list.filter(function (t) { return t.category !== 'web-tool'; }).slice(0, 6).forEach(function (t) {
+      var row = el('div', 'drow');
+      row.appendChild(el('span', 'dico', icon(t.icon, 13)));
+      var info = el('div');
+      var name = el('strong', null, null);
+      name.textContent = t.name;
+      info.appendChild(name);
+      var meta = el('em', null, null);
+      meta.textContent = (t.platform || []).join(' / ') + (t.version ? ' · ' + t.version : '');
+      info.appendChild(meta);
+      row.appendChild(info);
+      var status = el('span', t.status === '已上线' ? 'dtag on' : 'dtag', null);
+      status.textContent = t.status || '';
+      row.appendChild(status);
+      box.appendChild(row);
+    });
+  }
+
   // 筛选胶囊
   document.getElementById('pills').addEventListener('click', function (ev) {
     var btn = ev.target.closest('.pill');
@@ -857,6 +860,7 @@
     .then(function (list) {
       STATE.tools = list;
       updateStats();
+      renderDash(list);
       render();
     })
     .catch(function () {
@@ -931,6 +935,13 @@
       a.addEventListener('click', function () { apply(Number(a.getAttribute('data-feat'))); });
     });
     apply(0);
+  })();
+
+  // 屋主卡片：点击也能切换人像与题字（触屏上不依赖 hover）
+  (function () {
+    var stack = document.querySelector('.owner-stack');
+    if (!stack) return;
+    stack.addEventListener('click', function () { stack.classList.toggle('swapped'); });
   })();
 </script>
 

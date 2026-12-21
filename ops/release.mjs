@@ -19,7 +19,7 @@ import { basename, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DEFAULT_BASE, ROOT, SITE_DIR, sha256File } from './validate.mjs';
 
-const TOOL_MANIFEST = { huohua: 'version.json', kezi: 'kezi.json', banben: 'banben.json', shishua: 'shishua.json' };
+const TOOL_MANIFEST = { huohua: 'version.json', kezi: 'kezi.json', banben: 'banben.json', shishua: 'shishua.json', zhengli: 'zhengli.json' };
 const CLOUDBASE_ENV = 'curved-barracuda-d3e5huo3346f130';
 
 function parseArgs(argv) {
@@ -135,7 +135,6 @@ function main() {
     const page = join(detailPath.replace(/^\/+|\/+$/g, ''), 'index.html');
     if (existsSync(join(SITE_DIR, page))) pageFiles.add(page);
   }
-  if (tool.id === 'huohua' && existsSync(join(SITE_DIR, 'download/index.html'))) pageFiles.add('download/index.html');
   const indexPage = join(SITE_DIR, 'index.html');
   for (const page of [...pageFiles, indexPage]) {
     const full = join(SITE_DIR, page);

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 本地一键跑完整测试：官网校验 + 校验脚本自测 + 4 个守护的 pytest + Playwright 冒烟。
+# 本地一键跑完整测试：官网校验 + 校验脚本自测 + 5 个守护的 pytest + Playwright 冒烟。
 # 用法：bash ops/run-tests.sh          # 全跑
 #       SKIP_E2E=1 bash ops/run-tests.sh  # 跳过浏览器冒烟
 set -uo pipefail

@@ -20,7 +20,7 @@ export const DEFAULT_BASE = 'https://curved-barracuda-d3e5huo3346f130-1408846507
 
 // 清单文件 → 应该展示它的页面
 export const PAGE_BY_MANIFEST = {
-  'version.json': ['download/index.html', 'huohua/index.html'],
+  'version.json': ['huohua/index.html'],
   'kezi.json': ['kezi/index.html'],
   'banben.json': ['banben/index.html'],
   'shishua.json': ['shishua/index.html'],
@@ -285,21 +285,43 @@ export function validateLocal(siteDir = SITE_DIR, report = new Report()) {
 
   const linkIssues = [];
   let linkCount = 0;
+  let anchorCount = 0;
+  const idCache = new Map();
+  const idsOf = (file) => {
+    if (!idCache.has(file)) {
+      const html = readFileSync(file, 'utf8');
+      idCache.set(file, new Set([...html.matchAll(/\bid\s*=\s*["']([^"']+)["']/g)].map((m) => m[1])));
+    }
+    return idCache.get(file);
+  };
   for (const full of htmlFiles) {
     const rel = toPosix(relative(siteDir, full));
     const text = readFileSync(full, 'utf8');
     for (const hit of text.matchAll(/\b(?:href|src)\s*=\s*["']([^"']+)["']/gi)) {
       const raw = hit[1].trim();
-      if (!raw || raw.startsWith('#') || /^(https?:|mailto:|tel:|data:|javascript:|\/\/)/i.test(raw)) continue;
+      if (!raw || /^(https?:|mailto:|tel:|data:|javascript:|\/\/)/i.test(raw)) continue;
+      const hashAt = raw.indexOf('#');
+      const fragment = hashAt >= 0 ? raw.slice(hashAt + 1) : '';
       const target = raw.split('#')[0].split('?')[0];
-      if (!target) continue;
-      linkCount += 1;
+      if (!target && !fragment) continue;
       let fullTarget;
-      if (target.startsWith('/')) fullTarget = join(siteDir, target);
+      if (!target) fullTarget = full;
+      else if (target.startsWith('/')) fullTarget = join(siteDir, target);
       else fullTarget = resolve(dirname(full), target);
+      if (target) linkCount += 1;
       if (existsSync(fullTarget)) {
-        if (statSync(fullTarget).isDirectory() && !existsSync(join(fullTarget, 'index.html'))) {
-          linkIssues.push(`${rel} → ${raw}（目录下没有 index.html）`);
+        let targetFile = fullTarget;
+        if (statSync(fullTarget).isDirectory()) {
+          targetFile = join(fullTarget, 'index.html');
+          if (!existsSync(targetFile)) {
+            if (target) linkIssues.push(`${rel} → ${raw}（目录下没有 index.html）`);
+            continue;
+          }
+        }
+        // #锚点：目标 HTML 里必须能找到对应的 id
+        if (fragment && fragment !== 'top' && targetFile.endsWith('.html')) {
+          anchorCount += 1;
+          if (!idsOf(targetFile).has(fragment)) linkIssues.push(`${rel} → ${raw}（目标页没有 #${fragment}）`);
         }
         continue;
       }
@@ -309,7 +331,7 @@ export function validateLocal(siteDir = SITE_DIR, report = new Report()) {
       linkIssues.push(`${rel} → ${raw}（目标不存在）`);
     }
   }
-  report.check('站内链接与资源引用', linkIssues.length === 0, linkIssues.slice(0, 8).join('；'), `${linkCount} 个站内引用均可解析`);
+  report.check('站内链接与资源引用', linkIssues.length === 0, linkIssues.slice(0, 8).join('；'), `${linkCount} 个站内引用、${anchorCount} 个锚点均可解析`);
 
   // 7) 更新日志 changelog.json（首页只显示最近几条，/changelog/ 展示全部）
   let entries = [];
@@ -361,6 +383,20 @@ export function validateLocal(siteDir = SITE_DIR, report = new Report()) {
     clPageIssues.push('缺少 changelog/index.html');
   }
   report.check('更新日志页面引用', clPageIssues.length === 0, clPageIssues.join('；'), '首页只展示最近几条并链接到 /changelog/ 完整页');
+
+  // 9) 下载与校验总览页（/download/）动态读取 tools.json 与所有下载清单
+  const dlHubIssues = [];
+  const dlHubPath = join(siteDir, 'download/index.html');
+  if (existsSync(dlHubPath)) {
+    const hub = readFileSync(dlHubPath, 'utf8');
+    if (!hub.includes('tools.json')) dlHubIssues.push('下载总览页没读取 tools.json');
+    for (const name of Object.keys(manifests)) {
+      if (!hub.includes(name)) dlHubIssues.push(`下载总览页没引用清单 ${name}`);
+    }
+  } else {
+    dlHubIssues.push('缺少 download/index.html');
+  }
+  report.check('下载总览页引用', dlHubIssues.length === 0, dlHubIssues.slice(0, 8).join('；'), '读取 tools.json 与全部下载清单');
 
   return report;
 }

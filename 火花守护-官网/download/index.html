@@ -3,81 +3,71 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>下载 火花守护 · Windows 版</title>
-<meta name="description" content="下载火花守护 Windows 版：免安装压缩包，内置 OCR，解压即可运行。附版本号、文件大小与 SHA-256 校验值。">
+<title>下载与校验 · 不可名状之屋</title>
+<meta name="description" content="不可名状之屋全部 Windows 工具的下载与校验总览：火花守护、课资守护、版本守护、视刷守护、整理守护的版本号、文件大小、SHA-256 与发布日期均来自下载清单。">
 <meta name="theme-color" content="#FFD60A">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%23ff5a2d'/><path d='M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%23E2572B'/><path d='M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="../site.css?v=20261221">
 <style>
-
-  :root{
-    --primary:#FF4B2B; --primary-hover:#E33A1B; --primary-weak:#FFE3D8;
-    --ink:#111111; --ink-soft:#2B2620; --sub:#5C564B;
-    --bg:#FFD60A; --surface:#fff; --line:#111111; --line-soft:#111111;
-    --success:#2E9E4F; --warn-bg:#FFC9D2; --warn-line:#111111; --warn-ink:#111111;
-    --display:"Segoe UI Black","Arial Black","PingFang SC","Microsoft YaHei UI",sans-serif;
-    --body:"PingFang SC","Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;
-    --mono:"Cascadia Mono",Consolas,ui-monospace,monospace;
-    --wrap:1120px;
+  /* 本页专用：下载与校验总览（数据来自 ../tools.json 与 ../download/*.json） */
+  .dl-hero{padding:46px 0 26px}
+  .dl-hero .sec-head{margin-bottom:0}
+  .dl-body{padding-bottom:64px}
+  .dl-summary{font-family:var(--mono);font-size:12px;color:var(--sub);margin-bottom:18px}
+  .dl-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .dl-card{
+    background:#fff;border:2px solid var(--line);border-radius:var(--r);
+    padding:22px 22px 20px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0;
   }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.75;font-weight:500;-webkit-font-smoothing:antialiased}
-  a{color:inherit;text-decoration:none}
-  .wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
-
-  .top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:2px solid var(--line)}
-  .top-in{display:flex;align-items:center;gap:26px;height:66px}
-  .brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:900;font-size:17px}
-  .mark{width:32px;height:32px;border-radius:9px;flex:none;background:var(--ink);color:var(--bg);display:grid;place-items:center;border:2px solid var(--line);box-shadow:2px 2px 0 var(--line)}
-  .nav{display:flex;gap:20px;font-size:13.5px;font-weight:600;color:var(--ink)}
-  .nav a{padding:2px 4px;border-bottom:2px solid transparent}
-  .nav a:hover{border-bottom-color:var(--line)}
-  .top .spacer{flex:1}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:42px;padding:0 20px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink);font-family:var(--body);font-size:14px;font-weight:700;cursor:pointer;box-shadow:3px 3px 0 var(--line);transition:transform .12s ease,box-shadow .12s ease}
-  .btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--line)}
-  .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
-  .btn-primary{background:var(--primary);color:#fff}
-  .btn-primary:hover{background:var(--primary-hover)}
-  .btn-lg{height:50px;padding:0 26px;font-size:15px}
-
-  .wrap.head{padding:56px 24px 10px}
-  .eyebrow{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 13px;border-radius:999px;background:#fff;border:2px solid var(--line);color:var(--primary);font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;box-shadow:2px 2px 0 var(--line)}
-  .head h1{margin:18px 0 12px;font-family:var(--display);font-weight:900;font-size:42px;line-height:1.2;letter-spacing:-.02em}
-  .head h1 em{font-style:normal;color:var(--primary)}
-  .head p{margin:0;color:var(--ink-soft);font-size:15px;max-width:640px}
-
-  section.block{padding:34px 0 64px}
-  .panel{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:26px;box-shadow:8px 8px 0 var(--line)}
-  .dl-row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-  .meta{font-size:12.5px;color:var(--sub);font-family:var(--mono)}
-  .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:28px 0 0;counter-reset:s}
-  .step{position:relative;background:#fff;border:2px solid var(--line);border-radius:14px;padding:24px 20px 20px;box-shadow:3px 3px 0 var(--line)}
-  .step::before{counter-increment:s;content:counter(s);position:absolute;top:-14px;left:20px;width:30px;height:30px;border-radius:9px;background:var(--bg);color:var(--ink);border:2px solid var(--line);display:grid;place-items:center;font-family:var(--mono);font-size:13px;font-weight:800;box-shadow:2px 2px 0 var(--line)}
-  .step h3{margin:8px 0 6px;font-size:15.5px;font-family:var(--display);font-weight:900}
-  .step p{margin:0;font-size:13px;color:var(--sub)}
-
-  .hash-box{margin-top:22px;border:2px solid var(--line);background:#fff;border-radius:14px;padding:18px;font-size:12.5px;box-shadow:3px 3px 0 var(--line)}
-  .hash-row{display:flex;gap:12px;padding:6px 0;align-items:flex-start;flex-wrap:wrap}
-  .hash-row>span{width:70px;color:var(--sub);flex:none;font-family:var(--mono);font-size:11.5px}
-  .hash-row code{font-family:var(--mono);font-size:12px;color:var(--ink);background:#FFF6C9;border:2px solid var(--line);border-radius:7px;padding:2px 8px;word-break:break-all;line-height:1.7}
-  .hash-tip{margin-top:10px;padding-top:10px;border-top:2px dashed var(--line);color:var(--sub)}
-  .hash-tip code{font-family:var(--mono);font-size:11.5px;background:#FFF6C9;border:2px solid var(--line);border-radius:6px;padding:1px 6px}
-
-  .risk{margin-top:26px;background:var(--warn-bg);border:2px solid var(--line);border-radius:16px;padding:24px;color:var(--ink);box-shadow:5px 5px 0 var(--line)}
-  .risk h2{margin:0 0 10px;font-family:var(--display);font-size:18px;font-weight:900;color:var(--ink)}
-  .risk ul{margin:0;padding-left:20px;font-size:13.5px;line-height:2}
-  .risk li::marker{color:var(--ink)}
-
-  footer{border-top:2px solid var(--line);padding:26px 0 44px;font-size:12.5px;color:var(--ink-soft)}
-  .foot-in{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
-  footer a{font-weight:700;border-bottom:2px solid transparent}
-  footer a:hover{border-bottom-color:var(--line)}
-
-  @media (max-width:780px){
-    .nav{display:none}
-    .head h1{font-size:31px}
-    .steps{grid-template-columns:minmax(0,1fr)}
+  .dl-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .dl-head h3{
+    margin:0 0 2px;font-family:var(--display);font-size:19px;font-weight:900;
+    display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;
   }
-
+  .dl-ver{
+    font-family:var(--mono);font-size:12px;font-weight:700;background:var(--bg);
+    border:2px solid var(--line);border-radius:999px;padding:0 8px;line-height:1.7;
+  }
+  .dl-file{margin:0;font-family:var(--mono);font-size:11.5px;color:var(--sub);word-break:break-all}
+  .dl-badge{
+    font-size:11px;font-weight:700;padding:1px 9px;border-radius:999px;background:var(--bg);
+    border:2px solid var(--line);box-shadow:2px 2px 0 var(--line);white-space:nowrap;flex:none;
+  }
+  .dl-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;margin-bottom:16px}
+  .dl-meta div{min-width:0}
+  .dl-meta div.wide{grid-column:1/-1}
+  .dl-meta span{display:block;font-family:var(--mono);font-size:10.5px;color:var(--sub);margin-bottom:2px}
+  .dl-meta code{
+    display:block;font-family:var(--mono);font-size:12px;color:var(--ink);background:#FFF6C9;
+    border:2px solid var(--line);border-radius:7px;padding:2px 8px;line-height:1.6;word-break:break-all;
+  }
+  .dl-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
+  .dl-actions .btn{height:36px;padding:0 15px;font-size:13px}
+  .dl-guide{
+    margin-top:22px;background:#fff;border:2px solid var(--line);border-radius:var(--r);
+    padding:24px 24px 22px;box-shadow:var(--shadow-sm);
+  }
+  .dl-guide h2{margin:0 0 8px;font-family:var(--display);font-size:18px;font-weight:900}
+  .dl-guide p{margin:0 0 10px;font-size:13.5px;color:var(--ink-soft)}
+  .dl-guide>code{
+    display:block;font-family:var(--mono);font-size:12.5px;background:#FFF6C9;
+    border:2px solid var(--line);border-radius:8px;padding:8px 10px;word-break:break-all;margin-bottom:12px;
+  }
+  .dl-guide ul{margin:0;padding-left:20px;font-size:13px;color:var(--ink-soft);line-height:1.9}
+  .dl-empty{
+    grid-column:1/-1;text-align:center;font-size:13.5px;color:var(--ink-soft);
+    padding:36px 16px;background:#fff;border:2px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sm);
+  }
+  @media (max-width:820px){
+    .dl-list{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:680px){
+    .dl-hero{padding:34px 0 20px}
+    .dl-body{padding-bottom:46px}
+    .dl-card{padding:18px 16px}
+    .dl-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .dl-meta div:nth-child(3){grid-column:1/-1}
+  }
 </style>
 </head>
 <body>
@@ -88,73 +78,43 @@
       <span class="mark" aria-hidden="true">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
       </span>
-      火花守护
+      不可名状之屋
     </a>
     <nav class="nav">
-      <a href="../">官网首页</a>
-      <a href="../#risk">注意事项</a>
-      <a href="../sparkguard/">在线演示</a>
+      <a href="../">← 返回首页</a>
+      <a href="../#tools">全部工具</a>
+      <a href="../#changelog">更新日志</a>
     </nav>
     <span class="spacer"></span>
-    <a class="btn btn-primary" href="sparkguard-v1.2.1-win64.zip" download>下载 Windows 版</a>
+    <a class="btn btn-primary" href="../#tools">打开工具箱</a>
   </div>
 </header>
 
 <main>
-  <div class="wrap head">
-    <span class="eyebrow"><span aria-hidden="true">●</span> 免安装 · 解压即用</span>
-    <h1>下载 <em>火花守护</em> Windows 版</h1>
-    <p>压缩包里已经包含运行所需的全部组件（含 OCR 模型），不需要另装 Python。首次启动会请求管理员权限，这是抖音客户端本身的权限要求。</p>
+  <div class="dl-hero">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">DOWNLOADS / 下载与校验</div>
+        <h2>下载与校验</h2>
+        <p>所有 Windows 工具都在这里：版本号、文件大小、SHA-256 和发布日期直接来自各自的下载清单，和首页、落地页保持一致。免安装压缩包，解压即用。</p>
+      </div>
+    </div>
   </div>
 
-  <section class="block">
+  <section class="dl-body">
     <div class="wrap">
-      <div class="panel">
-        <div class="dl-row">
-          <a class="btn btn-primary btn-lg" href="sparkguard-v1.2.1-win64.zip" download>
-            下载 <span data-dl-version>v1.2.1</span> · <span data-dl-size-inline>读取中…</span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
-          </a>
-          <span class="meta">Windows 10 / 11 x64 · zip 压缩包 · 解压后约 597 MB</span>
-        </div>
+      <div class="dl-summary" id="dl-summary">正在读取下载清单…</div>
+      <div class="dl-list" id="dl-list"></div>
 
-        <div class="steps">
-          <div class="step">
-            <h3>解压到任意目录</h3>
-            <p>建议解压到纯英文路径（例如 D:\SparkGuard），中文目录也能用，程序会自己处理。</p>
-          </div>
-          <div class="step">
-            <h3>右键「火花守护.exe」以管理员运行</h3>
-            <p>直接双击也可以，程序会自己弹 UAC；杀毒软件可能提示风险，因为它需要操作窗口和键鼠。</p>
-          </div>
-          <div class="step">
-            <h3>打开就是网页版界面</h3>
-            <p>启动后直接进入守护总览，点「立即续火花」开始；需要校准界面时点顶部「桌面版（校准）」。</p>
-          </div>
-        </div>
-
-        <div class="hash-box">
-          <div class="hash-row"><span>版本</span><code data-dl-version>v1.2.1</code></div>
-          <div class="hash-row"><span>文件名</span><code data-dl-file>sparkguard-v1.2.1-win64.zip</code></div>
-          <div class="hash-row"><span>大小</span><code data-dl-size>读取中…</code></div>
-          <div class="hash-row"><span>SHA-256</span><code data-dl-hash>读取中…</code></div>
-          <div class="hash-row"><span>发布日期</span><code data-dl-date>—</code></div>
-          <div class="hash-tip">
-            下载后校验是否完整、是否与官网一致（PowerShell）：
-            <br><code>Get-FileHash .\sparkguard-v1.2.1-win64.zip -Algorithm SHA256</code>
-            <br>输出里的 Hash 应和上面这串完全相同；不一致说明下载损坏或被替换，请不要运行。
-          </div>
-        </div>
-
-        <div class="risk">
-          <h2>下载前请确认</h2>
-          <ul>
-            <li>本机需要已安装并登录<strong>抖音电脑版</strong>（8.8.x 测试通过），否则工具没有可操作的对象。</li>
-            <li>压缩包不含任何好友名单或账号信息，<strong>所有数据都在你自己电脑的 data 目录里</strong>。</li>
-            <li>未做数字签名，Windows 可能提示「未知发布者」；如果你介意，可以只用在线演示看看界面。</li>
-            <li>界面自动化有风险，请只对真正的互关好友低频使用，每天一次即可。</li>
-          </ul>
-        </div>
+      <div class="dl-guide">
+        <h2>下载后怎么校验</h2>
+        <p>在 PowerShell 里对下载好的 zip 计算哈希，和上面每一项的 SHA-256 逐字比对：</p>
+        <code>Get-FileHash .\sparkguard-v1.2.1-win64.zip -Algorithm SHA256</code>
+        <ul>
+          <li>哈希不一致说明下载损坏或被替换，请不要运行，重新下载一次。</li>
+          <li>所有安装包都未做数字签名，Windows 可能提示「未知发布者」；请先确认哈希一致再决定是否运行。</li>
+          <li>安装包不含任何账号或名单数据，解压后产生的数据都留在你本机的 data 目录里。</li>
+        </ul>
       </div>
     </div>
   </section>
@@ -162,39 +122,110 @@
 
 <footer>
   <div class="wrap foot-in">
-    <div>火花守护 · <span data-dl-version>v1.2.1</span> ｜ 非抖音官方工具，与抖音无隶属关系</div>
+    <div>不可名状之屋 · 下载与校验 ｜ 个人工具集，与相关平台无隶属关系</div>
     <div>
-      <a href="../">官网首页</a>
+      <a href="../">首页</a>
       &nbsp;·&nbsp;
-      <a href="../sparkguard/">在线演示</a>
+      <a href="../#tools">全部工具</a>
       &nbsp;·&nbsp;
-      <span>名单与记录只保存在本机</span>
+      <a href="../changelog/">更新日志</a>
     </div>
   </div>
 </footer>
 
 <script>
-  // 版本号、大小、哈希都从同目录的 version.json 读取，避免页面写死值和文件不一致
+  // 从 ../tools.json 找带 zip 下载的工具，再到 ../download/<清单>.json 读真实版本 / 大小 / 哈希
   (function () {
-    var q = function (sel) { return document.querySelector(sel); };
-    var qa = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
-    var fmt = function (bytes) { return (bytes / 1048576).toFixed(1) + ' MB'; };
+    var MANIFEST_BY_TOOL = {
+      huohua: 'version.json',
+      kezi: 'kezi.json',
+      banben: 'banben.json',
+      shishua: 'shishua.json',
+      zhengli: 'zhengli.json'
+    };
+    var listBox = document.getElementById('dl-list');
+    var summary = document.getElementById('dl-summary');
 
-    fetch('version.json', { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error('manifest ' + r.status); return r.json(); })
-      .then(function (v) {
-        qa('[data-dl-version]').forEach(function (el) { el.textContent = 'v' + v.version; });
-        qa('a[download]').forEach(function (a) { a.setAttribute('href', v.file); });
-        if (q('[data-dl-file]')) q('[data-dl-file]').textContent = v.file;
-        if (q('[data-dl-size]')) q('[data-dl-size]').textContent = fmt(v.size);
-        if (q('[data-dl-hash]')) q('[data-dl-hash]').textContent = v.sha256;
-        if (q('[data-dl-date]')) q('[data-dl-date]').textContent = v.released;
-        qa('[data-dl-size-inline]').forEach(function (el) { el.textContent = fmt(v.size); });
+    function fmtSize(bytes) { return (bytes / 1048576).toFixed(1) + ' MB'; }
+    function mk(tag, cls, text) {
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    }
+    function fail() {
+      summary.textContent = '';
+      listBox.innerHTML = '';
+      listBox.appendChild(mk('div', 'dl-empty', '下载清单加载失败，请刷新页面重试；也可以直接到各工具落地页下载。'));
+    }
+
+    fetch('../tools.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('tools.json ' + r.status); return r.json(); })
+      .then(function (tools) {
+        var tasks = (tools || []).map(function (tool) {
+          var dl = (tool.actions || []).filter(function (a) {
+            return a && !a.disabled && /\.zip($|\?)/.test(String(a.href || ''));
+          })[0];
+          if (!dl) return null;
+          var detail = (tool.actions || []).filter(function (a) {
+            return a && !a.disabled && a !== dl && a.href;
+          })[0];
+          var manifest = MANIFEST_BY_TOOL[tool.id] || (tool.id + '.json');
+          return fetch('../download/' + manifest, { cache: 'no-store' })
+            .then(function (r) { if (!r.ok) throw new Error(manifest + ' ' + r.status); return r.json(); })
+            .then(function (m) { return { tool: tool, manifest: m, detail: detail }; });
+        }).filter(Boolean);
+        if (!tasks.length) throw new Error('没有下载项');
+        return Promise.all(tasks);
       })
-      .catch(function () {
-        if (q('[data-dl-size]')) q('[data-dl-size]').textContent = '读取失败，请刷新重试';
-        if (q('[data-dl-hash]')) q('[data-dl-hash]').textContent = '读取失败，请刷新重试';
-      });
+      .then(function (rows) {
+        listBox.innerHTML = '';
+        rows.forEach(function (row) {
+          var tool = row.tool;
+          var m = row.manifest;
+          var card = mk('article', 'dl-card');
+          card.setAttribute('data-tool', tool.id);
+
+          var head = mk('div', 'dl-head');
+          var titleBox = mk('div');
+          var h3 = mk('h3');
+          h3.appendChild(document.createTextNode(tool.name + ' '));
+          h3.appendChild(mk('span', 'dl-ver', 'v' + m.version));
+          titleBox.appendChild(h3);
+          titleBox.appendChild(mk('p', 'dl-file', m.file));
+          head.appendChild(titleBox);
+          head.appendChild(mk('span', 'dl-badge', (tool.platform || ['Windows']).join(' / ')));
+          card.appendChild(head);
+
+          var meta = mk('div', 'dl-meta');
+          function addMeta(label, value, wide) {
+            var cell = mk('div', wide ? 'wide' : '');
+            cell.appendChild(mk('span', null, label));
+            cell.appendChild(mk('code', null, value));
+            meta.appendChild(cell);
+          }
+          addMeta('大小', fmtSize(m.size));
+          addMeta('发布日期', m.released);
+          addMeta('平台', m.platform || 'Windows 10/11 x64');
+          addMeta('SHA-256', m.sha256, true);
+          card.appendChild(meta);
+
+          var actions = mk('div', 'dl-actions');
+          var download = mk('a', 'btn btn-primary', '下载 Windows 版');
+          download.href = m.file;
+          download.setAttribute('download', '');
+          actions.appendChild(download);
+          if (row.detail) {
+            var more = mk('a', 'btn', row.detail.label || '查看详情');
+            more.href = row.detail.href;
+            actions.appendChild(more);
+          }
+          card.appendChild(actions);
+          listBox.appendChild(card);
+        });
+        summary.textContent = '共 ' + rows.length + ' 个 Windows 安装包 · 数据来自各自的下载清单';
+      })
+      .catch(fail);
   })();
 </script>
 
