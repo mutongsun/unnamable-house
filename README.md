@@ -213,7 +213,7 @@ ideas.json 标记 built=Y → 提交到分支 → gh pr create（不自动合并
 ```
 
 - `ideas.json`（仓库根目录）：`[{ "id": "json-diff", "title": "JSON 对比工具", "description": "……", "built": "N" }]`；平时往数组里加条目即可，`built` 改成 `"Y"` 表示已经生成过（工作流会自动改）。
-- 可选 Secrets：`ANTHROPIC_API_KEY` 或 `CLAUDE_CODE_OAUTH_TOKEN`（Claude Code 使用）；不配置时工作流只打印跳过提示，不会失败。`GITHUB_TOKEN` 用默认令牌即可（workflow 已声明 `contents: write`、`pull-requests: write`）。
+- 可选 Secrets（三者配一个即可；不配置时工作流只打印跳过提示，不会失败）：`ANTHROPIC_API_KEY` 或 `CLAUDE_CODE_OAUTH_TOKEN`（Claude Code 官方凭据）；或 `DEEPSEEK_API_KEY`（用 DeepSeek 的 Anthropic 兼容接口 `https://api.deepseek.com/anthropic` 驱动 Claude Code，模型 `deepseek-chat`）。`GITHUB_TOKEN` 用默认令牌即可（workflow 已声明 `contents: write`、`pull-requests: write`）。
 - 手动触发：Actions → `AI 工具灵感 · 自动开 PR` → Run workflow，可填 `idea_id` 指定想法；本地可先 `npm run idea:prompt` 看 prompt，再 `npm run check:tool -- --id <工具 id>` 检查生成结果。
 - 安全边界：① **不开 auto-merge**，唯一上线入口是人工 Merge（建议在分支保护里把 `main` 设为必须 PR）；② 文件白名单由 `ops/ideas.mjs guard` 强制校验，只允许 `火花守护-官网/tools/<id>/index.html` 与 `火花守护-官网/tools.json`，超出即失败、不开 PR；③ `ops/check-web-tool.mjs` 禁止外链、网络请求、`eval`、`iframe` 等，并要求页面带返回链接、本地处理声明、`<h1>` 与 `tools.json` 一致；④ 新建 PR 后 `ci.yml` 会自动跑校验与 Playwright 冒烟。
 - 相关文件：`ideas.json`、`.github/workflows/idea-tool.yml`、`.github/prompts/new-web-tool.md`、`ops/ideas.mjs`、`ops/check-web-tool.mjs`。

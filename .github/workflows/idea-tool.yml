@@ -48,8 +48,9 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: |
-          if [ -n "$ANTHROPIC_API_KEY" ] || [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+          if [ -n "$ANTHROPIC_API_KEY" ] || [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] || [ -n "$DEEPSEEK_API_KEY" ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
@@ -57,7 +58,7 @@ jobs:
 
       - name: 未配置模型凭据时跳过
         if: steps.pick.outputs.has_idea == 'true' && steps.creds.outputs.ready != 'true'
-        run: echo "::notice title=跳过 AI 生成::在仓库 Secrets 里配置 ANTHROPIC_API_KEY 或 CLAUDE_CODE_OAUTH_TOKEN 后，定时任务才会调用 Claude Code；本地可先运行 npm run idea:prompt 看 prompt。"
+        run: echo "::notice title=跳过 AI 生成::在仓库 Secrets 里配置 ANTHROPIC_API_KEY、CLAUDE_CODE_OAUTH_TOKEN 或 DEEPSEEK_API_KEY 后，定时任务才会调用 Claude Code；本地可先运行 npm run idea:prompt 看 prompt。"
 
       - name: 准备分支与 prompt
         id: prep
@@ -85,11 +86,22 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: |
+          # 没配 Anthropic 凭据但配了 DeepSeek 时，通过 Anthropic 兼容接口驱动 Claude Code（模型 deepseek-chat）
+          if [ -z "$ANTHROPIC_API_KEY" ] && [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ] && [ -n "$DEEPSEEK_API_KEY" ]; then
+            export ANTHROPIC_BASE_URL="https://api.deepseek.com/anthropic"
+            export ANTHROPIC_AUTH_TOKEN="$DEEPSEEK_API_KEY"
+            export ANTHROPIC_MODEL="deepseek-chat"
+            export ANTHROPIC_SMALL_FAST_MODEL="deepseek-chat"
+            export API_TIMEOUT_MS=600000
+            echo "使用 DeepSeek（Anthropic 兼容接口）作为 Claude Code 后端"
+          fi
           # headless 模式：只允许读与写，编辑权限自动接受；不联网、不装依赖
           claude -p "$(cat "$RUNNER_TEMP/idea-prompt.md")" \
             --permission-mode acceptEdits \
             --allowedTools "Read,Write,Edit,Glob,Grep" \
+            --max-turns 40 \
             --output-format text | tee "$RUNNER_TEMP/idea-agent.log"
 
       - name: 确认 AI 只动了白名单文件
