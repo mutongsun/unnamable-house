@@ -25,6 +25,7 @@ class Scheduler(threading.Thread):
         self.grouper = grouper
         self.log = log
         self._stop = threading.Event()
+        self._scan_lock = threading.Lock()  # 自动扫描与手动扫描共用，同一时间只跑一轮
         self.last_stats: Optional[Dict[str, int]] = None
         self.last_at = ""
         self.on_result = None
@@ -47,20 +48,21 @@ class Scheduler(threading.Thread):
 
     def scan_once(self, cfg: Optional[Config] = None,
                   only_folder_id: Optional[str] = None) -> Dict[str, int]:
-        cfg = cfg or Config.load()
-        stats = self.grouper.scan(cfg, only_folder_id)
-        self.last_stats = stats
-        self.last_at = time.strftime("%Y-%m-%d %H:%M:%S")
-        if self.on_result:
-            try:
-                self.on_result(stats)
-            except Exception as exc:  # noqa: BLE001
-                self.log.warn("扫描结果回调失败：%s" % exc)
-        return stats
+        with self._scan_lock:
+            cfg = cfg or Config.load()
+            stats = self.grouper.scan(cfg, only_folder_id)
+            self.last_stats = stats
+            self.last_at = time.strftime("%Y-%m-%d %H:%M:%S")
+            if self.on_result:
+                try:
+                    self.on_result(stats)
+                except Exception as exc:  # noqa: BLE001
+                    self.log.warn("扫描结果回调失败：%s" % exc)
+            return stats
 
     def scan_async(self, only_folder_id: Optional[str] = None) -> bool:
         with JOB_LOCK:
-            if JOB["running"]:
+            if JOB["running"] or self._scan_lock.locked():
                 return False
             JOB.update(running=True, stats=None, error="", started=_now_hms())
 

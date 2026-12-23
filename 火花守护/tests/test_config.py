@@ -1,5 +1,9 @@
+import json
 import os
+import shutil
 import sys
+import tempfile
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -85,3 +89,78 @@ def test_sparks_preserved_for_matched_rows():
     ui = make(["A"])
     merged = merge_for_save(disk, ui, loaded_names={"A"})
     assert merged.targets[0].sparks == 88
+
+
+def test_load_ignores_unknown_fields_and_bad_entries():
+    tmp = tempfile.mkdtemp(prefix="sg_cfg_")
+    try:
+        path = os.path.join(tmp, "config.json")
+        raw = {
+            "window": {"title": "抖音自定义", "futureField": 1},
+            "reference": {"width": 1920, "height": 1080},
+            "anchors": {
+                "msg_nav": {"x": 10, "y": 20, "origin": "right-top", "extra": True},
+                "bad_anchor": "not-a-dict",
+            },
+            "targets": [
+                {"name": "好友A", "sparks": 12, "unknown": "x"},
+                {"name": ""},
+                "not-a-dict",
+                {"sparks": 5},
+            ],
+            "schedule": {"enabled": False, "futureField": "x"},
+            "safety": {"consecutive_fail_stop": 5, "extra": 1},
+            "behavior": {"default_text": "来啦", "newKnob": True},
+            "topLevelExtra": {"a": 1},
+        }
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(raw, f, ensure_ascii=False)
+        cfg = Config.load(path)
+        assert cfg.window.title == "抖音自定义"
+        assert cfg.reference == {"width": 1920, "height": 1080}
+        assert cfg.anchors["msg_nav"].x == 10
+        assert [t.name for t in cfg.targets] == ["好友A"]
+        assert cfg.targets[0].sparks == 12
+        assert cfg.schedule.enabled is False
+        assert cfg.safety.consecutive_fail_stop == 5
+        assert cfg.behavior.default_text == "来啦"
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_corrupt_config_is_backed_up_and_falls_back():
+    tmp = tempfile.mkdtemp(prefix="sg_cfg_")
+    try:
+        path = os.path.join(tmp, "config.json")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("{broken json")
+        cfg = Config.load(path)
+        assert cfg.targets == []
+        assert cfg.anchors["msg_nav"].is_set()
+        assert os.path.exists(path + ".bad"), "损坏配置应另存 .bad 备份"
+        with open(path, "r", encoding="utf-8") as f:
+            assert isinstance(json.load(f), dict)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_save_is_atomic():
+    tmp = tempfile.mkdtemp(prefix="sg_cfg_")
+    try:
+        path = os.path.join(tmp, "config.json")
+        cfg = Config()
+        cfg.window.title = "旧标题"
+        cfg.save(path)
+        assert not os.path.exists(path + ".tmp")
+
+        cfg.window.title = "新标题"
+        with patch("app.config.json.dump", side_effect=OSError("模拟写盘失败")):
+            try:
+                cfg.save(path)
+                assert False, "应当抛出 OSError"
+            except OSError:
+                pass
+        loaded = Config.load(path)
+        assert loaded.window.title == "旧标题"
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)

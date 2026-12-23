@@ -151,7 +151,8 @@ async function initVideos() {
     const s = data.summary || {};
     if ($('[data-node-count]')) $('[data-node-count]').textContent = (s.pending || 0) + ' 个未完成';
     if ($('[data-node-foot]')) {
-      $('[data-node-foot]').textContent = '共 ' + (s.total || 0) + ' 个任务点 · 已完成 ' + (s.done || 0) + ' · 未完成 ' + (s.pending || 0);
+      $('[data-node-foot]').textContent = '共 ' + (s.total || 0) + ' 个任务点 · 已完成 ' + (s.done || 0) + ' · 未完成 ' + (s.pending || 0)
+        + ((s.missing || 0) ? ' · 已失效 ' + s.missing : '');
     }
     const body = $('[data-node-body]');
     if (!body) return;
@@ -161,16 +162,21 @@ async function initVideos() {
         '<td>' + esc(n.course_name) + '</td>' +
         '<td><strong>' + esc(n.title) + '</strong>' +
           (n.pend ? '<span class="pill" style="margin-left:6px">还剩 ' + n.pend + ' 点</span>' : '') + '</td>' +
-        '<td>' + (n.done ? '<span class="status is-sent"><span class="dot"></span>已完成</span>'
-                         : '<span class="status is-review"><span class="dot"></span>待完成</span>') + '</td>' +
+        '<td>' + (n.missing ? '<span class="status is-pending"><span class="dot"></span>已失效</span>'
+                         : (n.done ? '<span class="status is-sent"><span class="dot"></span>已完成</span>'
+                                   : '<span class="status is-review"><span class="dot"></span>待完成</span>')) + '</td>' +
         '<td class="mono" style="font-size:11.5px;white-space:nowrap">' + esc((n.updated || '').slice(5, 16)) + '</td>' +
         '<td style="text-align:right;white-space:nowrap">' +
-          '<button class="btn btn-sm btn-primary" data-open-node="' + n.id + '">打开章节</button>' +
+          (n.missing ? '<span style="color:var(--text-sub);font-size:12px">页面里已找不到</span>'
+                     : '<button class="btn btn-sm btn-primary" data-open-node="' + n.id + '">打开章节</button>') +
         '</td>' +
         '</tr>'
       )).join('')
       : '<tr><td colspan="5" class="empty">' +
-        (V.filter === 'pending' ? '没有未完成的任务点，或者还没刷新。' : '还没有任务点记录：先添加课程并点「刷新」。') +
+        (V.filter === 'pending' ? '没有未完成的任务点，或者还没刷新。'
+          : V.filter === 'missing' ? '没有已失效的任务点。'
+          : V.filter === 'done' ? '还没有已完成的任务点。'
+          : '还没有任务点记录：先添加课程并点「刷新」。') +
         '</td></tr>';
   } catch (err) {
     showOffline(err);

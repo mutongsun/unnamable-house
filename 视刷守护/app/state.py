@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import sqlite3
 import threading
@@ -20,6 +21,7 @@ CREATE TABLE IF NOT EXISTS nodes (
     url         TEXT,
     done        INTEGER DEFAULT 0,
     pend        INTEGER DEFAULT 0,
+    missing     INTEGER DEFAULT 0,
     order_no    INTEGER DEFAULT 0,
     first_seen  TEXT,
     updated     TEXT,
@@ -36,6 +38,11 @@ CREATE TABLE IF NOT EXISTS events (
     note      TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_events_time ON events(time);
+
+CREATE TABLE IF NOT EXISTS kv (
+    key   TEXT PRIMARY KEY,
+    value TEXT
+);
 """
 
 
@@ -56,7 +63,14 @@ class StateStore:
         self.conn.row_factory = sqlite3.Row
         with self.lock:
             self.conn.executescript(SCHEMA)
+            self._migrate()
             self.conn.commit()
+
+    def _migrate(self) -> None:
+        """老库补列：missing 标记最新章节页里已经找不到的任务点。"""
+        cols = {row["name"] for row in self.conn.execute("PRAGMA table_info(nodes)")}
+        if "missing" not in cols:
+            self.conn.execute("ALTER TABLE nodes ADD COLUMN missing INTEGER DEFAULT 0")
 
     def close(self) -> None:
         with self.lock:
@@ -76,7 +90,7 @@ class StateStore:
             if row is None:
                 self.conn.execute(
                     "INSERT INTO nodes (course_id,course_name,title,url,done,pend,order_no,"
-                    "first_seen,updated,done_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                    "first_seen,updated,done_at,missing) VALUES (?,?,?,?,?,?,?,?,?,?,0)",
                     (course_id, course_name, title, url, 1 if done else 0, int(pend or 0),
                      int(order_no), now, now, now if done else ""),
                 )
@@ -93,7 +107,7 @@ class StateStore:
             elif not done and pend and old_pend and pend < old_pend:
                 change = "progress"
             self.conn.execute(
-                "UPDATE nodes SET course_name=?, url=?, done=?, pend=?, order_no=?, updated=?,"
+                "UPDATE nodes SET course_name=?, url=?, done=?, pend=?, order_no=?, updated=?, missing=0,"
                 " done_at=CASE WHEN ? THEN (CASE WHEN done_at<>'' THEN done_at ELSE ? END) ELSE '' END"
                 " WHERE id=?",
                 (course_name, url, 1 if done else 0, int(pend or 0), int(order_no), now,
@@ -102,9 +116,37 @@ class StateStore:
             self.conn.commit()
             return change
 
+    def mark_missing(self, course_id: str, present_titles: List[str]) -> int:
+        """章节页刷新成功后对账：本次没再出现的任务点标成已失效，重新出现的恢复。
+
+        只有整页解析成功（fetch ok）才会调用这里，登录失败/抓取失败不会误标。
+        返回本轮新标成失效的数量。
+        """
+        present = {t for t in present_titles if t}
+        now = _now()
+        newly = 0
+        with self.lock:
+            rows = self.conn.execute(
+                "SELECT id, title, missing FROM nodes WHERE course_id=?", (course_id,)
+            ).fetchall()
+            for r in rows:
+                if r["title"] in present:
+                    if int(r["missing"] or 0):
+                        self.conn.execute(
+                            "UPDATE nodes SET missing=0, updated=? WHERE id=?", (now, r["id"])
+                        )
+                elif not int(r["missing"] or 0):
+                    self.conn.execute(
+                        "UPDATE nodes SET missing=1, updated=? WHERE id=?", (now, r["id"])
+                    )
+                    newly += 1
+            self.conn.commit()
+        return newly
+
     def _node_dict(self, row: sqlite3.Row) -> Dict[str, Any]:
         d = dict(row)
         d["done"] = bool(d["done"])
+        d["missing"] = bool(d.get("missing"))
         return d
 
     def get_node(self, node_id: int) -> Optional[Dict[str, Any]]:
@@ -119,12 +161,15 @@ class StateStore:
         if course_id:
             where.append("course_id=?")
             args.append(course_id)
-        if status == "pending":
-            where.append("done=0")
-        elif status == "done":
-            where.append("done=1")
-        if where:
-            sql += " WHERE " + " AND ".join(where)
+        if status == "missing":
+            where.append("missing=1")
+        else:
+            where.append("missing=0")
+            if status == "pending":
+                where.append("done=0")
+            elif status == "done":
+                where.append("done=1")
+        sql += " WHERE " + " AND ".join(where)
         sql += " ORDER BY course_id, order_no, id"
         with self.lock:
             rows = self.conn.execute(sql, args).fetchall()
@@ -141,21 +186,57 @@ class StateStore:
                 " SUM(CASE WHEN done=0 THEN 1 ELSE 0 END) AS pending,"
                 " COUNT(DISTINCT course_id) AS courses,"
                 " SUM(CASE WHEN done=1 AND substr(done_at,1,10)=? THEN 1 ELSE 0 END) AS today_done"
-                " FROM nodes",
+                " FROM nodes WHERE missing=0",
                 (_today(),),
             ).fetchone()
+            miss = self.conn.execute("SELECT COUNT(*) AS n FROM nodes WHERE missing=1").fetchone()
         return {
             "total": int(row["total"] or 0),
             "done": int(row["done"] or 0),
             "pending": int(row["pending"] or 0),
             "courses": int(row["courses"] or 0),
             "todayDone": int(row["today_done"] or 0),
+            "missing": int(miss["n"] or 0),
+        }
+
+    def course_counts(self) -> Dict[str, Dict[str, int]]:
+        """按课程聚合任务点数（一条 SQL，供课程列表用，不含已失效节点）。"""
+        with self.lock:
+            rows = self.conn.execute(
+                "SELECT course_id, COUNT(*) AS total,"
+                " SUM(CASE WHEN done=1 THEN 1 ELSE 0 END) AS done"
+                " FROM nodes WHERE missing=0 GROUP BY course_id"
+            ).fetchall()
+        return {
+            r["course_id"]: {"total": int(r["total"] or 0), "done": int(r["done"] or 0)}
+            for r in rows
         }
 
     def prune_course(self, course_id: str) -> None:
         with self.lock:
             self.conn.execute("DELETE FROM nodes WHERE course_id=?", (course_id,))
             self.conn.commit()
+
+    # ---------- 连播会话（重启后恢复） ----------
+
+    def save_session(self, data: Dict[str, Any]) -> None:
+        with self.lock:
+            self.conn.execute(
+                "INSERT OR REPLACE INTO kv (key, value) VALUES ('session', ?)",
+                (json.dumps(data, ensure_ascii=False),),
+            )
+            self.conn.commit()
+
+    def load_session(self) -> Optional[Dict[str, Any]]:
+        with self.lock:
+            row = self.conn.execute("SELECT value FROM kv WHERE key='session'").fetchone()
+        if not row:
+            return None
+        try:
+            data = json.loads(row["value"])
+        except (TypeError, ValueError):
+            return None
+        return data if isinstance(data, dict) else None
 
     # ---------- 事件 ----------
 

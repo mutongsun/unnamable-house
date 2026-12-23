@@ -34,6 +34,27 @@ if FROZEN:
 else:
     WEB_DIR = os.path.join(APP_DIR, "web")
 
+_LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+
+def _safe_hostname(value: str) -> str:
+    host = (value or "").strip().lower()
+    if not host:
+        return ""
+    if host.startswith("["):
+        return host[1:].split("]", 1)[0]
+    return host.split(":", 1)[0]
+
+
+def _is_same_panel_origin(origin: str, port: int) -> bool:
+    """Origin 必须是本面板自己的 http://127.0.0.1:<port>（或 localhost）。"""
+    try:
+        parsed = urlparse(origin)
+        origin_port = parsed.port or 80
+    except ValueError:
+        return False
+    return parsed.scheme == "http" and parsed.hostname in _LOOPBACK_HOSTS and origin_port == port
+
 
 def _now() -> str:
     return time.strftime("%Y-%m-%d %H:%M:%S")
@@ -88,10 +109,7 @@ class Api:
         mode = (query.get("filter") or ["all"])[0]
         today = _today_start()
         items = []
-        for g in self.store.groups():
-            view = self.store.group_view(int(g["id"]))
-            if not view:
-                continue
+        for view in self.store.group_views():
             versions = view["versions"]
             dup_count = sum(1 for v in versions if v["dupOf"])
             is_today = any(float(v["mtime"] or 0) >= today for v in versions)
@@ -362,10 +380,31 @@ class Handler(BaseHTTPRequestHandler):
         "/api/settings": lambda a, b: a.save_settings(b),
     }
 
+    def _guard(self) -> bool:
+        """只接受本面板同源页面或本机无 Origin 的调用，拒绝其它网页的跨站请求。"""
+        try:
+            port = int(self.server.server_address[1])
+        except (AttributeError, IndexError, TypeError, ValueError):
+            port = DEFAULT_PORT
+        if _safe_hostname(self.headers.get("Host") or "") not in _LOOPBACK_HOSTS:
+            self._send_json(403, {"ok": False, "message": "仅接受本机访问"})
+            return False
+        site = (self.headers.get("Sec-Fetch-Site") or "").strip().lower()
+        if site and site not in ("same-origin", "none"):
+            self._send_json(403, {"ok": False, "message": "仅接受面板同源请求"})
+            return False
+        origin = (self.headers.get("Origin") or "").strip()
+        if origin and not _is_same_panel_origin(origin, port):
+            self._send_json(403, {"ok": False, "message": "仅接受面板同源请求"})
+            return False
+        return True
+
     def do_GET(self) -> None:  # noqa: N802
         parsed = urlparse(self.path)
         path = unquote(parsed.path)
         if path.startswith("/api/"):
+            if not self._guard():
+                return
             fn = self.GET_ROUTES.get(path)
             if not fn:
                 self._send_json(404, {"ok": False, "message": "接口不存在"})
@@ -378,6 +417,8 @@ class Handler(BaseHTTPRequestHandler):
         self._serve_static(path)
 
     def do_POST(self) -> None:  # noqa: N802
+        if not self._guard():
+            return
         parsed = urlparse(self.path)
         path = unquote(parsed.path)
         fn = self.POST_ROUTES.get(path)
@@ -426,8 +467,10 @@ class Handler(BaseHTTPRequestHandler):
     def _serve_static(self, path: str) -> None:
         if path in ("", "/"):
             path = "/index.html"
-        full = os.path.abspath(os.path.join(WEB_DIR, path.lstrip("/")))
-        if not full.startswith(os.path.abspath(WEB_DIR)) or not os.path.isfile(full):
+        root = os.path.realpath(WEB_DIR)
+        full = os.path.realpath(os.path.join(root, path.lstrip("/")))
+        full_cmp, root_cmp = os.path.normcase(full), os.path.normcase(root)
+        if (full_cmp != root_cmp and not full_cmp.startswith(root_cmp + os.sep)) or not os.path.isfile(full):
             self._send(404, b"404 Not Found", "text/plain; charset=utf-8")
             return
         ctype = mimetypes.guess_type(full)[0] or "application/octet-stream"

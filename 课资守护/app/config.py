@@ -7,9 +7,10 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import sys
 import time
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, fields
 from typing import Any, Dict, List
 
 FROZEN = bool(getattr(sys, "frozen", False))
@@ -81,6 +82,12 @@ def _now() -> str:
     return time.strftime("%Y-%m-%d %H:%M:%S")
 
 
+def _dataclass_from(cls, raw: Dict[str, Any]):
+    """只取 dataclass 认识的字段：手改/老版本多出的未知字段不会让加载崩溃。"""
+    names = {f.name for f in fields(cls)}
+    return cls(**{k: v for k, v in raw.items() if k in names})
+
+
 @dataclass
 class Config:
     library: str = DEFAULT_LIBRARY
@@ -121,18 +128,36 @@ class Config:
             cfg = cls.demo()
             cfg.save(path)
             return cfg
-        with open(path, "r", encoding="utf-8") as f:
-            raw: Dict[str, Any] = json.load(f)
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                raw: Dict[str, Any] = json.load(f)
+            if not isinstance(raw, dict):
+                raise ValueError("配置不是 JSON 对象")
+        except (OSError, ValueError):
+            # 配置损坏：原文件另存 .bad 备份，回退示例配置，避免程序起不来
+            try:
+                shutil.copyfile(path, path + ".bad")
+            except OSError:
+                pass
+            cfg = cls.demo()
+            cfg.save(path)
+            return cfg
 
         cfg = cls()
         cfg.library = raw.get("library") or DEFAULT_LIBRARY
         cfg.semester = raw.get("semester") or cfg.semester
-        cfg.courses = [Course(**c) for c in raw.get("courses", [])]
-        cfg.sources = [Source(**s) for s in raw.get("sources", [])]
-        if raw.get("schedule"):
-            cfg.schedule = ScheduleCfg(**raw["schedule"])
-        if raw.get("behavior"):
-            cfg.behavior = BehaviorCfg(**raw["behavior"])
+        cfg.courses = [
+            _dataclass_from(Course, c)
+            for c in (raw.get("courses") or []) if isinstance(c, dict) and c.get("name")
+        ]
+        cfg.sources = [
+            _dataclass_from(Source, s)
+            for s in (raw.get("sources") or []) if isinstance(s, dict) and s.get("id")
+        ]
+        if isinstance(raw.get("schedule"), dict):
+            cfg.schedule = _dataclass_from(ScheduleCfg, raw["schedule"])
+        if isinstance(raw.get("behavior"), dict):
+            cfg.behavior = _dataclass_from(BehaviorCfg, raw["behavior"])
         cfg.debug_save_html = bool(raw.get("debug_save_html", False))
         return cfg
 
@@ -147,8 +172,11 @@ class Config:
             "behavior": asdict(self.behavior),
             "debug_save_html": self.debug_save_html,
         }
-        with open(path, "w", encoding="utf-8") as f:
+        # 先写临时文件再替换，程序中途退出也不会把原配置截断成半个 JSON
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
+        os.replace(tmp, path)
 
     # ---------- 查询 ----------
 

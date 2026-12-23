@@ -16,6 +16,7 @@ from app import winapi  # noqa: E402  先设 DPI 感知
 from app.config import DB_PATH, LOG_DIR, Config  # noqa: E402
 from app.logger import LogBus  # noqa: E402
 from app.state import StateStore  # noqa: E402
+from app.version import VERSION  # noqa: E402
 
 
 def _is_ascii(text: str) -> bool:
@@ -100,7 +101,7 @@ def main() -> int:
     cfg = Config.load()
     log = LogBus(LOG_DIR)
     store = StateStore(DB_PATH)
-    log.info("启动 %s v%s" % ("火花守护", "1.2.1"))
+    log.info("启动 %s v%s" % ("火花守护", VERSION))
 
     # 网页版随主程序一起起来（后台线程，端口被占用就跳过，不影响桌面功能）
     from app.webapi import DEFAULT_PORT, start_in_thread, stop_server

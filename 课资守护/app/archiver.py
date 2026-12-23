@@ -55,9 +55,12 @@ def unique_path(folder: str, filename: str) -> str:
         idx += 1
 
 
-def archive_file(cfg: Config, course: str, kind: str, src: str) -> Tuple[str, str]:
-    """把 src 归档到 课资库/学期/课程/类型/文件名，返回 (目标路径, sha256)。"""
-    sha = sha256_of(src)
+def archive_file(cfg: Config, course: str, kind: str, src: str, sha: str = "") -> Tuple[str, str]:
+    """把 src 归档到 课资库/学期/课程/类型/文件名，返回 (目标路径, sha256)。
+
+    sha 已由调用方算过时传进来，避免同一文件算两遍哈希。
+    """
+    digest = sha or sha256_of(src)
     name = os.path.basename(src)
     if cfg.behavior.rename_with_date:
         name = time.strftime("%Y%m%d_") + name
@@ -72,4 +75,4 @@ def archive_file(cfg: Config, course: str, kind: str, src: str) -> Tuple[str, st
         shutil.move(src, target)
     else:
         shutil.copy2(src, target)
-    return target, sha
+    return target, digest

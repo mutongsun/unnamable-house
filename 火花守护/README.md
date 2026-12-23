@@ -154,9 +154,12 @@ run_web.bat
 
 ```powershell
 cd e:\火火\火花守护
-python -m PyInstaller --noconfirm --clean --windowed --name "火花守护" --add-data "assets;assets" `
+python -m PyInstaller --noconfirm --clean --windowed --name "火花守护" `
+  --add-data "assets;assets" --add-data "..\火花守护-web;web" `
   --exclude-module rapidocr_onnxruntime --exclude-module onnxruntime --exclude-module pytest `
   --exclude-module matplotlib --exclude-module pandas --exclude-module scipy --exclude-module uiautomation main.py
+:: 或者直接用 spec（已包含 assets 与 ../火花守护-web → web）
+python -m PyInstaller --noconfirm --clean 火花守护.spec
 ```
 
 产物在 `dist\火花守护\`（onedir，约 351 MB；zip 后约 132 MB）。要点：
@@ -168,7 +171,8 @@ python -m PyInstaller --noconfirm --clean --windowed --name "火花守护" --add
 - **不要用 `--collect-all onnxruntime`**：它会把 PySide6 也拖进来，PyInstaller 遇到 PyQt5 + PySide6 两套 Qt 绑定会直接中止；
   另外 collect-all 的依赖扫描极慢（实测 7 分钟还没出 TOC）。用上面按需 collect 的方式，约 45 秒完成。
 - 打包版的 `data/` 写在 exe 同级目录（`sys.frozen` 判断在 `app/config.py`），所以升级时别覆盖 `data/`。
-- 打包版没有网页版（`火花守护-web` 不在包内），启动日志会写「未找到网页版目录，跳过本地网页服务」。
+- 打包版**内含网页版**：`..\火花守护-web` 通过 `--add-data "..\火花守护-web;web"` 打进 `_internal\web`，主程序启动时优先用网页版窗口，网页版不可用时自动回退到桌面版窗口。
+- 改过 `火花守护-web` 后要重新打包才会进包；`火花守护.spec` 的 `datas` 已包含 `WEB_SRC → web`，用 spec 打包与命令行效果一致。
 
 ## 安全建议
 

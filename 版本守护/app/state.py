@@ -121,6 +121,28 @@ class StateStore:
             rows = self.conn.execute("SELECT * FROM files WHERE folder_id=?", (folder_id,)).fetchall()
         return [dict(r) for r in rows]
 
+    def prune_files(self, file_ids: List[int]) -> Dict[str, Any]:
+        """删除索引里已经不存在的文件；空分组一起解散。返回受影响的组 id。"""
+        if not file_ids:
+            return {"removed": 0, "groups": [], "empty_groups": []}
+        with self.lock:
+            marks = ",".join("?" for _ in file_ids)
+            rows = self.conn.execute(
+                "SELECT DISTINCT group_id FROM files WHERE id IN (%s)" % marks, file_ids
+            ).fetchall()
+            gids = [int(r["group_id"]) for r in rows if r["group_id"]]
+            self.conn.execute("DELETE FROM files WHERE id IN (%s)" % marks, file_ids)
+            removed_groups: List[int] = []
+            for gid in gids:
+                left = self.conn.execute(
+                    "SELECT COUNT(*) AS n FROM files WHERE group_id=?", (gid,)
+                ).fetchone()
+                if int(left["n"]) == 0:
+                    self.conn.execute("DELETE FROM groups WHERE id=?", (gid,))
+                    removed_groups.append(gid)
+            self.conn.commit()
+        return {"removed": len(file_ids), "groups": gids, "empty_groups": removed_groups}
+
     def delete_files_of_folder(self, folder_id: str) -> List[int]:
         """移除监控文件夹时，连带清掉它的索引，返回受影响的组 id。"""
         with self.lock:
@@ -265,11 +287,10 @@ class StateStore:
         return {"groups": int(groups), "files": int(files), "duplicates": int(dups),
                 "todayVersions": int(today_new)}
 
-    def group_view(self, group_id: int) -> Optional[Dict[str, Any]]:
-        g = self.group(group_id)
+    @staticmethod
+    def _view_from(g: Dict[str, Any], files: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
         if not g:
             return None
-        files = self.files_of_group(group_id)
         versions = []
         for f in files:
             versions.append({
@@ -292,6 +313,29 @@ class StateStore:
         return {"id": g["id"], "title": g["title"], "versions": versions,
                 "created": g["created"], "updated": g["updated"],
                 "currentId": current_id}
+
+    def group_view(self, group_id: int) -> Optional[Dict[str, Any]]:
+        g = self.group(group_id)
+        if not g:
+            return None
+        return self._view_from(g, self.files_of_group(group_id))
+
+    def group_views(self) -> List[Dict[str, Any]]:
+        """一次性取全部分组与文件再拼装视图，避免逐组查询（N+1）。"""
+        with self.lock:
+            group_rows = self.conn.execute("SELECT * FROM groups ORDER BY max_mtime DESC").fetchall()
+            file_rows = self.conn.execute("SELECT * FROM files ORDER BY mtime ASC, id ASC").fetchall()
+        by_gid: Dict[int, List[Dict[str, Any]]] = {}
+        for row in file_rows:
+            f = dict(row)
+            by_gid.setdefault(int(f["group_id"] or 0), []).append(f)
+        out: List[Dict[str, Any]] = []
+        for row in group_rows:
+            g = dict(row)
+            view = self._view_from(g, by_gid.get(int(g["id"]), []))
+            if view:
+                out.append(view)
+        return out
 
     # ---------- 事件 ----------
 

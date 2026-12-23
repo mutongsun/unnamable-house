@@ -27,6 +27,14 @@ CREATE TABLE IF NOT EXISTS files (
 );
 CREATE INDEX IF NOT EXISTS idx_files_path ON files(path);
 
+CREATE TABLE IF NOT EXISTS seen_paths (
+    path       TEXT PRIMARY KEY,
+    size       INTEGER,
+    mtime      REAL,
+    sha        TEXT,
+    updated    TEXT
+);
+
 CREATE TABLE IF NOT EXISTS notices (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     url        TEXT UNIQUE,
@@ -86,10 +94,16 @@ class StateStore:
             self.conn.commit()
 
     def _migrate(self) -> None:
-        """老库补列：pend 记录条目还剩几个待完成任务点，用来识别部分完成。"""
+        """老库补列/补表：pend 记录还剩几个待完成任务点；seen_paths 记录处理过的源文件路径。"""
         cols = {row["name"] for row in self.conn.execute("PRAGMA table_info(tasks)")}
         if "pend" not in cols:
             self.conn.execute("ALTER TABLE tasks ADD COLUMN pend INTEGER DEFAULT 0")
+        # 老库把已归档文件的源路径回填进 seen_paths；重复文件路径当年没存下，下一轮会补上
+        self.conn.execute(
+            "INSERT OR IGNORE INTO seen_paths (path, size, mtime, sha, updated)"
+            " SELECT path, size, mtime, sha, created FROM files"
+            " WHERE path IS NOT NULL AND path <> ''"
+        )
 
     # ---------- 文件 ----------
 
@@ -97,9 +111,18 @@ class StateStore:
         """同一路径、大小、修改时间都相同就当作处理过，避免反复算哈希。"""
         with self.lock:
             row = self.conn.execute(
-                "SELECT id FROM files WHERE path=? AND size=? AND mtime=?", (path, size, mtime)
+                "SELECT 1 FROM seen_paths WHERE path=? AND size=? AND mtime=?", (path, size, mtime)
             ).fetchone()
         return row is not None
+
+    def mark_seen(self, path: str, size: int, mtime: float, sha: str = "") -> None:
+        """记下这个源文件已经处理过（归档、重复跳过都算），下一轮直接跳过不再算哈希。"""
+        with self.lock:
+            self.conn.execute(
+                "INSERT OR REPLACE INTO seen_paths (path, size, mtime, sha, updated) VALUES (?,?,?,?,?)",
+                (path, size, mtime, sha, _now()),
+            )
+            self.conn.commit()
 
     def has_sha(self, sha: str) -> bool:
         with self.lock:

@@ -22,7 +22,11 @@ _SPLIT_RE = re.compile(r"[\s_\-·.,，、]+")
 
 
 def normalize_name(stem: str) -> str:
-    """把「实验一最终2(1)」这类名字归成「实验一」，用于判断同一份作业。"""
+    """把「实验一最终2(1)」这类名字归成「实验一」，用于判断同一份作业。
+
+    只削掉版本词（最终/备份/final…）以及紧跟在版本词后面的编号；
+    「实验1」「实验2」这种本身带编号的不同作业要保留编号，避免被并成同一组。
+    """
     s = (stem or "").lower()
     s = s.replace("（", "(").replace("）", ")")
     s = _PAREN_RE.sub(" ", s)
@@ -31,13 +35,12 @@ def normalize_name(stem: str) -> str:
     for _ in range(3):
         changed = False
         for token in _SUFFIX_TOKENS:
-            if s.endswith(token) and len(s) > len(token):
-                s = s[: -len(token)].rstrip(" -_")
+            # 版本词 + 可选的尾随编号（如「最终2」「最终版3」）一起削掉
+            m = re.search(re.escape(token) + r"\s*\d*$", s)
+            if m and m.start() > 0:
+                s = s[:m.start()].rstrip(" -_")
                 changed = True
-        trimmed = re.sub(r"\d+$", "", s).rstrip()
-        if trimmed != s:
-            s = trimmed
-            changed = True
+        s = re.sub(r"\s+", " ", s).strip()
         if not changed:
             break
     return re.sub(r"\s+", " ", s).strip()

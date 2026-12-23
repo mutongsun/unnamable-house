@@ -8,6 +8,7 @@ from typing import Any, Dict, List
 from .docio import extract_text
 
 MAX_ROWS = 1600
+MAX_LINES = 4000  # 单边最多比对这么多行，避免超大文本让 SequenceMatcher 卡住请求
 
 
 def diff_files(path_a: str, path_b: str, max_bytes: int = 8 * 1024 * 1024) -> Dict[str, Any]:
@@ -25,13 +26,15 @@ def diff_files(path_a: str, path_b: str, max_bytes: int = 8 * 1024 * 1024) -> Di
             "error": "这两个文件都抽不出正文（PDF、老版 .doc/.ppt 目前不支持对比），只能靠文件名和时间归组",
         }
 
-    lines_a = text_a.splitlines()
-    lines_b = text_b.splitlines()
+    all_a = text_a.splitlines()
+    all_b = text_b.splitlines()
+    lines_a, lines_b = all_a[:MAX_LINES], all_b[:MAX_LINES]
+    line_cut = len(all_a) > MAX_LINES or len(all_b) > MAX_LINES
     matcher = difflib.SequenceMatcher(None, lines_a, lines_b, autojunk=False)
 
     rows: List[Dict[str, str]] = []
     added = removed = changed = 0
-    truncated = False
+    truncated = line_cut
 
     for tag, i1, i2, j1, j2 in matcher.get_opcodes():
         if tag == "equal":
@@ -68,5 +71,6 @@ def diff_files(path_a: str, path_b: str, max_bytes: int = 8 * 1024 * 1024) -> Di
         "rows": rows,
         "truncated": truncated,
         "stats": {"added": added, "removed": removed, "changed": changed},
-        "lines": [len(lines_a), len(lines_b)],
+        "lines": [len(all_a), len(all_b)],
+        "lineLimit": MAX_LINES if line_cut else 0,
     }

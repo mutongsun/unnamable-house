@@ -1,13 +1,13 @@
-"""整理守护的公共小工具：体积、哈希、遍历、ZIP、命名与文本输出。"""
+"""整理守护的公共小工具：体积、遍历、ZIP、命名、原子写与文本输出。"""
 
 from __future__ import annotations
 
-import hashlib
+import json
 import os
 import re
 import time
 import zipfile
-from typing import Dict, Iterable, Iterator, List, Optional, Sequence, Tuple
+from typing import Any, Dict, Iterable, Iterator, List, Optional, Sequence, Tuple
 
 # 不管哪个子命令，这些目录/文件都默认不进包
 CACHE_DIRS = {
@@ -16,8 +16,9 @@ CACHE_DIRS = {
     ".idea", ".vs", ".gradle", "bin", "obj", ".cache", ".parcel-cache",
 }
 CACHE_FILES = {".DS_Store", "Thumbs.db", "desktop.ini"}
-CACHE_EXTS = {".pyc", ".pyo", ".class", ".o", ".obj", ".tmp", ".part", ".crdownload"}
+CACHE_EXTS = {".pyc", ".pyo", ".class", ".o", ".obj", ".tmp", ".part", ".crdownload", ".download"}
 TEMP_PREFIXES = ("~$", ".~", "~")
+TEMP_SUFFIXES = (".tmp", ".part", ".crdownload", ".download")
 
 
 def now() -> str:
@@ -37,20 +38,13 @@ def human_size(n: float) -> str:
     return "%.1f GB" % n
 
 
-def sha256_file(path: str) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
-
-
 def is_cache_name(name: str) -> bool:
     return name in CACHE_FILES or any(name.startswith(p) for p in TEMP_PREFIXES) or os.path.splitext(name)[1].lower() in CACHE_EXTS
 
 
 def is_temp_file(name: str) -> bool:
-    return name.startswith(TEMP_PREFIXES) or name.lower().endswith((".tmp", ".part", ".crdownload"))
+    """下载中转/临时文件判定（统一入口：下载归位、素材归档、截图归档都走这里）。"""
+    return name.startswith(TEMP_PREFIXES) or name.lower().endswith(TEMP_SUFFIXES)
 
 
 def safe_name(text: str, fallback: str = "未命名") -> str:
@@ -102,10 +96,21 @@ def unique_path(path: str) -> str:
     return "%s(%d)%s" % (stem, idx, ext)
 
 
-def write_text(path: str, content: str) -> None:
+def atomic_write_text(path: str, content: str) -> None:
+    """先写临时文件再替换，状态文件/清单中途写失败也不会留下半个文件。"""
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
         f.write(content)
+    os.replace(tmp, path)
+
+
+def write_text(path: str, content: str) -> None:
+    atomic_write_text(path, content)
+
+
+def atomic_write_json(path: str, data: Any) -> None:
+    atomic_write_text(path, json.dumps(data, ensure_ascii=False, indent=2))
 
 
 def tree_lines(root: str, entries: Sequence[Tuple[str, int]], max_lines: int = 200) -> List[str]:
@@ -148,12 +153,3 @@ def make_zip(root: str, out_zip: str, entries: Sequence[Tuple[str, str]],
             name = (arc_prefix.rstrip("/") + "/" + arc.lstrip("/")) if arc_prefix else arc.lstrip("/")
             zf.write(full, name)
     return len(entries)
-
-
-def list_dir_sizes(root: str, rel_dirs: Sequence[str]) -> List[Tuple[str, int]]:
-    out = []
-    for rel in rel_dirs:
-        full = os.path.join(root, rel)
-        if os.path.isdir(full):
-            out.append((rel + "/", dir_size(full)))
-    return out

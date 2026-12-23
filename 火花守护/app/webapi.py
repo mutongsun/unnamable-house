@@ -46,6 +46,27 @@ JOB_LOCK = threading.Lock()
 
 STATUS_MAP = {st.SENT: "sent", st.UNVERIFIED: "review", st.FAILED: "review", st.PENDING: "pending"}
 
+_LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+
+def _safe_hostname(value: str) -> str:
+    host = (value or "").strip().lower()
+    if not host:
+        return ""
+    if host.startswith("["):
+        return host[1:].split("]", 1)[0]
+    return host.split(":", 1)[0]
+
+
+def _is_same_panel_origin(origin: str, port: int) -> bool:
+    """Origin 必须是本面板自己的 http://127.0.0.1:<port>（或 localhost）。"""
+    try:
+        parsed = urlparse(origin)
+        origin_port = parsed.port or 80
+    except ValueError:
+        return False
+    return parsed.scheme == "http" and parsed.hostname in _LOOPBACK_HOSTS and origin_port == port
+
 
 def _target_payload(t, row) -> Dict[str, Any]:
     status = STATUS_MAP.get(row.status, "pending") if row else "pending"
@@ -341,13 +362,33 @@ class Handler(BaseHTTPRequestHandler):
 
     # ---------- 工具 ----------
 
+    def _guard(self) -> bool:
+        """只接受本面板同源页面或本机无 Origin 的调用，拒绝其它网页的跨站请求。
+
+        浏览器跨站请求一定带 Origin / Sec-Fetch-Site（页面脚本改不了），
+        离线双击（file://）会被 Origin: null 挡下，回到内置 mock 预览。
+        """
+        try:
+            port = int(self.server.server_address[1])
+        except (AttributeError, IndexError, TypeError, ValueError):
+            port = DEFAULT_PORT
+        if _safe_hostname(self.headers.get("Host") or "") not in _LOOPBACK_HOSTS:
+            self._json({"ok": False, "message": "仅接受本机访问"}, 403)
+            return False
+        site = (self.headers.get("Sec-Fetch-Site") or "").strip().lower()
+        if site and site not in ("same-origin", "none"):
+            self._json({"ok": False, "message": "仅接受面板同源请求"}, 403)
+            return False
+        origin = (self.headers.get("Origin") or "").strip()
+        if origin and not _is_same_panel_origin(origin, port):
+            self._json({"ok": False, "message": "仅接受面板同源请求"}, 403)
+            return False
+        return True
+
     def _send(self, code: int, body: bytes, ctype: str) -> None:
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         if self.command != "HEAD":
@@ -370,12 +411,16 @@ class Handler(BaseHTTPRequestHandler):
     # ---------- 路由 ----------
 
     def do_OPTIONS(self) -> None:  # noqa: N802
+        if not self._guard():
+            return
         self._send(204, b"", "text/plain")
 
     def do_GET(self) -> None:  # noqa: N802
         path = urlparse(self.path).path
         if not path.startswith("/api/"):
             return self._static(path)
+        if not self._guard():
+            return
         try:
             self.api.refresh()
             if path == "/api/ping":
@@ -395,6 +440,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"ok": False, "message": str(exc)}, 500)
 
     def do_POST(self) -> None:  # noqa: N802
+        if not self._guard():
+            return
         path = urlparse(self.path).path
         body = self._body()
         try:
@@ -425,8 +472,10 @@ class Handler(BaseHTTPRequestHandler):
         if path in ("/", ""):
             path = "/index.html"
         rel = unquote(path).lstrip("/")
-        full = os.path.normpath(os.path.join(WEB_DIR, rel))
-        if not full.startswith(os.path.normpath(WEB_DIR)) or not os.path.isfile(full):
+        root = os.path.realpath(WEB_DIR)
+        full = os.path.realpath(os.path.join(root, rel))
+        full_cmp, root_cmp = os.path.normcase(full), os.path.normcase(root)
+        if (full_cmp != root_cmp and not full_cmp.startswith(root_cmp + os.sep)) or not os.path.isfile(full):
             return self._send(404, "404 Not Found".encode("utf-8"), "text/plain; charset=utf-8")
         ctype = mimetypes.guess_type(full)[0] or "application/octet-stream"
         if ctype.startswith("text/") or ctype in ("application/javascript", "application/json"):

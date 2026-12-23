@@ -6,6 +6,7 @@ import fnmatch
 import os
 import re
 import zipfile
+import zlib
 from typing import Any, Dict, List, Optional, Tuple
 
 from . import utils
@@ -36,18 +37,58 @@ def parse_require(spec: str) -> List[Tuple[str, List[str]]]:
     return groups
 
 
+_PDF_PAGE_RE = re.compile(rb"/Type\s*/Page(?!s)\b")
+_PDF_COUNT_RE = re.compile(rb"/Count\s+(\d+)")
+
+
+def _count_pdf_pages(path: str) -> Optional[int]:
+    """PDF 页数：首选 pypdf（可选依赖）；没装或解析失败时退回内置扫描。
+
+    内置扫描会直接数 /Type /Page，并把 FlateDecode 压缩的对象流解压后再数一遍，
+    因此常见「压缩对象流 PDF 数出 0 页」的情况也能正确处理；实在解析不出返回 None。
+    """
+    try:
+        from pypdf import PdfReader
+    except Exception:  # noqa: BLE001 没装 pypdf 就走内置扫描
+        PdfReader = None
+    if PdfReader is not None:
+        try:
+            n = len(PdfReader(path).pages)
+            if n:
+                return n
+        except Exception:  # noqa: BLE001 解析失败再走兜底
+            pass
+    try:
+        with open(path, "rb") as f:
+            data = f.read()
+    except OSError:
+        return None
+    pages = len(_PDF_PAGE_RE.findall(data))
+    if pages:
+        return pages
+    counts = [int(x) for x in _PDF_COUNT_RE.findall(data)]
+    for m in re.finditer(rb"stream\r?\n", data):
+        start = m.end()
+        end = data.find(b"endstream", start)
+        if end < 0:
+            break
+        try:
+            buf = zlib.decompress(data[start:end].strip(b"\r\n"))
+        except zlib.error:
+            continue
+        pages += len(_PDF_PAGE_RE.findall(buf))
+        counts += [int(x) for x in _PDF_COUNT_RE.findall(buf)]
+    if pages:
+        return pages
+    return max(counts) if counts else None
+
+
 def count_pages(path: str) -> Optional[int]:
-    """尽量猜出页数：PDF 数页对象，DOCX 读 app.xml 的 Pages，PPTX 数幻灯片；未知返回 None。"""
+    """尽量算出页数：PDF 用 pypdf/内置扫描，DOCX 读 app.xml 的 Pages，PPTX 数幻灯片；未知返回 None。"""
     ext = os.path.splitext(path)[1].lower()
     try:
         if ext == ".pdf":
-            with open(path, "rb") as f:
-                data = f.read()
-            pages = len(re.findall(rb"/Type\s*/Page(?!s)", data))
-            if pages:
-                return pages
-            m = re.search(rb"/Type\s*/Pages\b[^>]*?/Count\s+(\d+)", data, re.S)
-            return int(m.group(1)) if m else None
+            return _count_pdf_pages(path)
         if ext == ".docx":
             with zipfile.ZipFile(path) as z:
                 if "docProps/app.xml" in z.namelist():
@@ -66,7 +107,10 @@ def count_pages(path: str) -> Optional[int]:
 
 
 def _check(name: str, ok: bool, detail: str, level: str = "pass") -> Dict[str, Any]:
-    return {"name": name, "ok": bool(ok), "detail": detail, "level": level if ok else "fail"}
+    # 不通过时默认 fail；显式传 warn 的（如页数无法校验）保留 warn 标记，但仍算未通过
+    if not ok and level not in ("warn", "fail"):
+        level = "fail"
+    return {"name": name, "ok": bool(ok), "detail": detail, "level": level}
 
 
 def precheck(directory: str, as_name: str = "", require: str = DEFAULT_REQUIRE,
@@ -132,7 +176,7 @@ def precheck(directory: str, as_name: str = "", require: str = DEFAULT_REQUIRE,
     else:
         checks.append(_check("体积", True, "共 %d 个文件 %s（未设上限）" % (len(entries), utils.human_size(total_size))))
 
-    # 5) 页数（看文档类文件）
+    # 5) 页数（看文档类文件；算不出页数的文件显式列出来，不当作 0 页放过）
     doc_exts = {".pdf", ".docx", ".pptx"}
     page_rows: List[Tuple[str, Optional[int]]] = []
     total_pages = 0
@@ -142,12 +186,23 @@ def precheck(directory: str, as_name: str = "", require: str = DEFAULT_REQUIRE,
             page_rows.append((rel, n))
             if n:
                 total_pages += n
-    doc_desc = "、".join("%s=%s" % (rel, ("%d 页" % n) if n else "未知") for rel, n in page_rows[:5]) or "没有文档类文件"
+    unknown_pages = [rel for rel, n in page_rows if n is None]
+    doc_desc = "、".join(
+        "%s=%s" % (rel, ("%d 页" % n) if n is not None else "无法校验页数")
+        for rel, n in page_rows[:5]
+    ) or "没有文档类文件"
     if max_pages:
-        checks.append(_check("页数（≤ %d 页）" % max_pages, total_pages <= max_pages,
-                             "合计 %d 页（%s）" % (total_pages, doc_desc)))
+        if unknown_pages:
+            detail = "可校验部分合计 %d 页（%s）；%d 个文件无法校验页数：%s" % (
+                total_pages, doc_desc, len(unknown_pages), "、".join(unknown_pages[:3]))
+            checks.append(_check("页数（≤ %d 页）" % max_pages, False, detail, level="warn"))
+        else:
+            checks.append(_check("页数（≤ %d 页）" % max_pages, total_pages <= max_pages,
+                                 "合计 %d 页（%s）" % (total_pages, doc_desc)))
     else:
-        checks.append(_check("页数", True, "合计 %d 页（%s）（未设上限）" % (total_pages, doc_desc)))
+        extra = "；%d 个文件无法校验页数" % len(unknown_pages) if unknown_pages else ""
+        checks.append(_check("页数", True, "合计 %d 页（%s）（未设上限）%s" % (total_pages, doc_desc, extra),
+                             level="warn" if unknown_pages else "pass"))
 
     # 6) 生成报告 + 规范 ZIP
     out = os.path.abspath(out_dir) if out_dir else os.path.join(os.path.dirname(root), "预检输出")
@@ -178,7 +233,8 @@ def precheck(directory: str, as_name: str = "", require: str = DEFAULT_REQUIRE,
         "zip_path": zip_path,
         "zip_error": zip_error,
         "report_path": "",
-        "stats": {"files": len(entries), "bytes": total_size, "pages": total_pages},
+        "stats": {"files": len(entries), "bytes": total_size, "pages": total_pages,
+                  "pagesUnknown": len(unknown_pages)},
     }
     report = render_report(result)
     report_path = os.path.join(out, "预检报告_%s.md" % utils.safe_name(target, "提交包"))
@@ -193,7 +249,7 @@ def render_report(result: Dict[str, Any]) -> str:
         "# 提交包预检报告",
         "",
         "- 目标名称：`%s`" % (result.get("target_name") or "—"),
-        "- 结论：**%s**" % ("通过" if result["ok"] else "未通过，请按下面 ✘ 项修改"),
+        "- 结论：**%s**" % ("通过" if result["ok"] else "未通过，请按下面标记为 ✘ / ! 的检查项修改"),
         "- 生成时间：%s" % utils.now(),
         "",
         "| 结果 | 检查项 | 说明 |",

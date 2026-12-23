@@ -18,7 +18,7 @@ from urllib.parse import unquote, urlparse
 
 from .config import APP_DIR, DB_PATH, FROZEN, LOG_DIR, Config, Course
 from .engine import WatchEngine
-from .fetcher import normalize_url
+from .fetcher import is_http_url, normalize_url
 from .logger import LogBus
 from .scheduler import Scheduler
 from .state import StateStore
@@ -31,6 +31,27 @@ if FROZEN:
     WEB_DIR = os.path.join(getattr(sys, "_MEIPASS", APP_DIR), "web")
 else:
     WEB_DIR = os.path.join(APP_DIR, "web")
+
+_LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+
+def _safe_hostname(value: str) -> str:
+    host = (value or "").strip().lower()
+    if not host:
+        return ""
+    if host.startswith("["):
+        return host[1:].split("]", 1)[0]
+    return host.split(":", 1)[0]
+
+
+def _is_same_panel_origin(origin: str, port: int) -> bool:
+    """Origin 必须是本面板自己的 http://127.0.0.1:<port>（或 localhost）。"""
+    try:
+        parsed = urlparse(origin)
+        origin_port = parsed.port or 80
+    except ValueError:
+        return False
+    return parsed.scheme == "http" and parsed.hostname in _LOOPBACK_HOSTS and origin_port == port
 
 
 def _now() -> str:
@@ -100,17 +121,18 @@ class Api:
 
     def nodes(self, query: Dict[str, List[str]]) -> Dict[str, Any]:
         status = (query.get("filter") or ["all"])[0]
-        if status not in ("all", "pending", "done"):
+        if status not in ("all", "pending", "done", "missing"):
             status = "all"
         course_id = (query.get("course") or [""])[0] or None
         items = self.store.nodes(course_id=course_id, status=status)
-        all_nodes = self.store.nodes()
+        counts = self.store.counts()
         return {
             "items": items,
             "summary": {
-                "total": len(all_nodes),
-                "pending": sum(1 for n in all_nodes if not n["done"]),
-                "done": sum(1 for n in all_nodes if n["done"]),
+                "total": counts["total"],
+                "pending": counts["pending"],
+                "done": counts["done"],
+                "missing": counts["missing"],
             },
         }
 
@@ -138,25 +160,26 @@ class Api:
     # ---------- 课程 ----------
 
     def courses(self) -> Dict[str, Any]:
-        nodes = self.store.nodes()
+        counts = self.store.course_counts()
         items = []
         for c in self.cfg.courses:
-            mine = [n for n in nodes if n["course_id"] == c.id]
+            mine = counts.get(c.id, {"total": 0, "done": 0})
+            total, done = mine["total"], mine["done"]
             items.append({
                 "id": c.id,
                 "name": c.name,
                 "url": c.url,
                 "enabled": bool(c.enabled),
-                "total": len(mine),
-                "pending": sum(1 for n in mine if not n["done"]),
-                "done": sum(1 for n in mine if n["done"]),
+                "total": total,
+                "pending": total - done,
+                "done": done,
             })
         return {"items": items, "hasCookie": bool(self.cfg.cookie)}
 
     def add_course(self, body: Dict[str, Any]) -> Dict[str, Any]:
         url = normalize_url(str(body.get("url") or ""))
         name = str(body.get("name") or "").strip()
-        if not url.startswith("http"):
+        if not is_http_url(url):
             return {"ok": False, "message": "请填课程「章节」页地址（https://mooc2-ans.chaoxing.com/…/studentcourse?courseid=…&clazzid=…）"}
         if "chaoxing" not in url and "edu.cn" not in url:
             return {"ok": False, "message": "这看起来不是学习通的课程地址"}
@@ -292,10 +315,31 @@ class Handler(BaseHTTPRequestHandler):
         "/api/settings": lambda a, b: a.save_settings(b),
     }
 
+    def _guard(self) -> bool:
+        """只接受本面板同源页面或本机无 Origin 的调用，拒绝其它网页的跨站请求。"""
+        try:
+            port = int(self.server.server_address[1])
+        except (AttributeError, IndexError, TypeError, ValueError):
+            port = DEFAULT_PORT
+        if _safe_hostname(self.headers.get("Host") or "") not in _LOOPBACK_HOSTS:
+            self._send_json(403, {"ok": False, "message": "仅接受本机访问"})
+            return False
+        site = (self.headers.get("Sec-Fetch-Site") or "").strip().lower()
+        if site and site not in ("same-origin", "none"):
+            self._send_json(403, {"ok": False, "message": "仅接受面板同源请求"})
+            return False
+        origin = (self.headers.get("Origin") or "").strip()
+        if origin and not _is_same_panel_origin(origin, port):
+            self._send_json(403, {"ok": False, "message": "仅接受面板同源请求"})
+            return False
+        return True
+
     def do_GET(self) -> None:  # noqa: N802
         parsed = urlparse(self.path)
         path = unquote(parsed.path)
         if path.startswith("/api/"):
+            if not self._guard():
+                return
             fn = self.GET_ROUTES.get(path)
             if not fn:
                 self._send_json(404, {"ok": False, "message": "接口不存在"})
@@ -308,6 +352,8 @@ class Handler(BaseHTTPRequestHandler):
         self._serve_static(path)
 
     def do_POST(self) -> None:  # noqa: N802
+        if not self._guard():
+            return
         parsed = urlparse(self.path)
         path = unquote(parsed.path)
         fn = self.POST_ROUTES.get(path)
@@ -354,8 +400,10 @@ class Handler(BaseHTTPRequestHandler):
     def _serve_static(self, path: str) -> None:
         if path in ("", "/"):
             path = "/index.html"
-        full = os.path.abspath(os.path.join(WEB_DIR, path.lstrip("/")))
-        if not full.startswith(os.path.abspath(WEB_DIR)) or not os.path.isfile(full):
+        root = os.path.realpath(WEB_DIR)
+        full = os.path.realpath(os.path.join(root, path.lstrip("/")))
+        full_cmp, root_cmp = os.path.normcase(full), os.path.normcase(root)
+        if (full_cmp != root_cmp and not full_cmp.startswith(root_cmp + os.sep)) or not os.path.isfile(full):
             self._send(404, b"404 Not Found", "text/plain; charset=utf-8")
             return
         ctype = mimetypes.guess_type(full)[0] or "application/octet-stream"

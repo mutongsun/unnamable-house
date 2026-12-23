@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -13,6 +14,8 @@ from . import utils
 from .pdf import make_pdf
 
 IMG_EXTS = {".png", ".jpg", ".jpeg", ".bmp", ".webp", ".gif"}
+STATE_SCHEMA = 1
+MAX_SEEN = 20000  # 状态文件里最多记这么多条已归档截图，避免无限增长
 _FULL_RE = re.compile(r"(20\d{2})[-_.]?(\d{2})[-_.]?(\d{2})[\s_\-T]*(\d{2})[-_.:]?(\d{2})[-_.:]?(\d{2})")
 _DATE_RE = re.compile(r"(20\d{2})[-_.]?(\d{2})[-_.]?(\d{2})")
 
@@ -50,6 +53,34 @@ def detect_course(filename: str, courses: List[str]) -> str:
     return "未分类"
 
 
+def _load_state(path: str) -> Dict[str, Any]:
+    state: Dict[str, Any] = {"schema": STATE_SCHEMA, "seen": [], "pdfs": {}}
+    if os.path.exists(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                raw = json.load(f)
+            if isinstance(raw, dict):
+                state["seen"] = list(raw.get("seen") or [])
+                pdfs = raw.get("pdfs")
+                state["pdfs"] = pdfs if isinstance(pdfs, dict) else {}
+        except (OSError, ValueError):
+            pass
+    return state
+
+
+def _course_images(cdir: str) -> List[str]:
+    return [os.path.join(cdir, n) for n in sorted(os.listdir(cdir))
+            if os.path.splitext(n)[1].lower() in IMG_EXTS]
+
+
+def _images_signature(imgs: List[str]) -> str:
+    parts = []
+    for p in imgs:
+        st = os.stat(p)
+        parts.append("%s|%d|%d" % (os.path.basename(p), st.st_size, st.st_mtime_ns))
+    return hashlib.sha1("\n".join(parts).encode("utf-8")).hexdigest()
+
+
 def archive_shots(src_dir: str, dest_dir: str, courses: Optional[List[str]] = None,
                   move: bool = False, want_pdf: bool = True) -> Dict[str, Any]:
     src = os.path.abspath(src_dir)
@@ -61,13 +92,8 @@ def archive_shots(src_dir: str, dest_dir: str, courses: Optional[List[str]] = No
     skipped = 0
     by_course: Dict[str, int] = {}
     state_path = os.path.join(dest, ".shots_state.json")
-    seen = set()
-    if os.path.exists(state_path):
-        try:
-            with open(state_path, "r", encoding="utf-8") as f:
-                seen = set(json.load(f).get("seen", []))
-        except (OSError, ValueError):
-            seen = set()
+    state = _load_state(state_path)
+    seen = set(state["seen"])
 
     for full, size in utils.iter_files(src, skip_noise=True):
         name = os.path.basename(full)
@@ -101,32 +127,52 @@ def archive_shots(src_dir: str, dest_dir: str, courses: Optional[List[str]] = No
         by_course[course] = by_course.get(course, 0) + 1
         seen.add(key)
 
-    try:
-        with open(state_path, "w", encoding="utf-8") as f:
-            json.dump({"seen": sorted(seen)}, f, ensure_ascii=False, indent=2)
-    except OSError:
-        pass
-
-    # 给每门课合成复习 PDF（把归档目录里该课程所有图片按文件名排序）
+    # 给每门课合成复习 PDF：只有该课程的图片集合变了才重渲，没变就复用已有 PDF
     pdfs: List[Dict[str, Any]] = []
-    pdf_error = ""
+    pdf_errors: List[str] = []
+    new_pdf_state: Dict[str, Any] = {}
     img_root = os.path.join(dest, "images")
     if want_pdf and os.path.isdir(img_root):
         pdf_dir = os.path.join(dest, "复习PDF")
         os.makedirs(pdf_dir, exist_ok=True)
+        old_pdf_state = state.get("pdfs") or {}
         for course in sorted(os.listdir(img_root)):
             cdir = os.path.join(img_root, course)
             if not os.path.isdir(cdir):
                 continue
-            imgs = [os.path.join(cdir, n) for n in sorted(os.listdir(cdir)) if os.path.splitext(n)[1].lower() in IMG_EXTS]
+            imgs = _course_images(cdir)
             if not imgs:
                 continue
             out_pdf = os.path.join(pdf_dir, "%s_复习资料.pdf" % course)
             try:
+                sig = _images_signature(imgs)
+            except OSError as exc:
+                pdf_errors.append("%s：读取图片信息失败（%s）" % (course, exc))
+                continue
+            old = old_pdf_state.get(course) if isinstance(old_pdf_state.get(course), dict) else {}
+            if old.get("sig") == sig and os.path.isfile(out_pdf):
+                pages = int(old.get("pages") or 0)
+                pdfs.append({"course": course, "path": out_pdf, "pages": pages,
+                             "bytes": os.path.getsize(out_pdf), "reused": True})
+                new_pdf_state[course] = {"sig": sig, "pages": pages}
+                continue
+            try:
                 pages = make_pdf(imgs, out_pdf, title="%s 复习资料" % course)
-                pdfs.append({"course": course, "path": out_pdf, "pages": pages, "bytes": os.path.getsize(out_pdf)})
+                pdfs.append({"course": course, "path": out_pdf, "pages": pages,
+                             "bytes": os.path.getsize(out_pdf)})
+                new_pdf_state[course] = {"sig": sig, "pages": pages}
             except Exception as exc:  # noqa: BLE001 Pillow 缺失或坏图
-                pdf_error = "生成 PDF 失败（需要 Pillow 解码图片）：%s" % exc
+                pdf_errors.append("%s：%s" % (course, exc))
+    pdf_error = "；".join(pdf_errors)
+
+    state["schema"] = STATE_SCHEMA
+    state["seen"] = sorted(seen)[-MAX_SEEN:]
+    if want_pdf:
+        state["pdfs"] = new_pdf_state
+    try:
+        utils.atomic_write_json(state_path, state)
+    except OSError:
+        pass
 
     manifest_path = os.path.join(dest, "截图归档清单.md")
     utils.write_text(manifest_path, render_manifest(dest, pdfs, pdf_error))

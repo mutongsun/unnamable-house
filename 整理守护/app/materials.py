@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import shutil
@@ -11,7 +12,8 @@ from typing import Any, Dict, List, Optional
 from . import utils
 
 EXP_RE = re.compile(r"(实验\s*[0-9一二三四五六七八九十]+|lab\s*[_-]?\s*[0-9A-Za-z]+|第\s*[0-9一二三四五六七八九十]+\s*次)", re.I)
-SKIP_EXTS = {".tmp", ".part", ".crdownload", ".pyc"}
+STATE_SCHEMA = 1
+MAX_SEEN = 20000  # 状态文件最多记录这么多条已归档素材
 
 
 def guess_experiment(filename: str, fallback: str = "未分类") -> str:
@@ -21,7 +23,6 @@ def guess_experiment(filename: str, fallback: str = "未分类") -> str:
     name = re.sub(r"\s+", "", m.group(1))
     if name.lower().startswith("lab"):
         return "Lab" + name[3:].lstrip("_- ") if len(name) > 3 else name
-    name = name.replace("第", "第").replace("次", "次")
     return name
 
 
@@ -38,22 +39,51 @@ def archive_materials(src_dir: str, dest_dir: str, experiment: str = "", move: b
     os.makedirs(dest, exist_ok=True)
     archived: List[Dict[str, Any]] = []
     skipped = 0
+    skip_reasons: Dict[str, int] = {"already_seen": 0, "same_name_same_size": 0,
+                                    "same_size_moved_as_new": 0, "copy_failed": 0}
     by_exp: Dict[str, int] = {}
+
+    state_path = os.path.join(dest, ".materials_state.json")
+    state: Dict[str, Any] = {"schema": STATE_SCHEMA, "seen": []}
+    if os.path.exists(state_path):
+        try:
+            with open(state_path, "r", encoding="utf-8") as f:
+                raw = json.load(f)
+            if isinstance(raw, dict):
+                state["seen"] = list(raw.get("seen") or [])
+        except (OSError, ValueError):
+            pass
+    seen = set(state["seen"])
 
     for full, size in utils.iter_files(src, skip_noise=True):
         name = os.path.basename(full)
-        if os.path.splitext(name)[1].lower() in SKIP_EXTS:
-            continue
         exp = (experiment or "").strip() or guess_experiment(name)
         exp = utils.safe_name(exp, "未分类")
         date = date_override or _mtime_date(full)
+        try:
+            mtime_ns = os.stat(full).st_mtime_ns
+        except OSError:
+            skipped += 1
+            skip_reasons["copy_failed"] += 1
+            continue
+        key = "%s|%d|%d|%s|%s" % (name, size, mtime_ns, exp, date)
+        if key in seen:
+            skipped += 1  # 状态里记过：之前已经收过同一份素材
+            skip_reasons["already_seen"] += 1
+            continue
         folder = os.path.join(dest, exp)
         os.makedirs(folder, exist_ok=True)
         target = os.path.join(folder, "%s_%s" % (date, utils.safe_name(name, "素材")))
-        if os.path.exists(target) and os.path.getsize(target) == size:
-            skipped += 1  # 已经收过同一份素材
-            continue
         if os.path.exists(target):
+            same_size = os.path.getsize(target) == size
+            if same_size and not move:
+                # 目标已有同名同大小文件、但状态里没记录（老数据/状态丢失）：按已归档跳过
+                skipped += 1
+                skip_reasons["same_name_same_size"] += 1
+                continue
+            if move and same_size:
+                # move 模式下不能因为目标同名就跳过，否则源文件会一直留在原地
+                skip_reasons["same_size_moved_as_new"] += 1
             target = utils.unique_path(target)
         try:
             if move:
@@ -62,14 +92,23 @@ def archive_materials(src_dir: str, dest_dir: str, experiment: str = "", move: b
                 shutil.copy2(full, target)
         except OSError:
             skipped += 1
+            skip_reasons["copy_failed"] += 1
             continue
         archived.append({"experiment": exp, "date": date, "name": name, "dest": target, "size": size})
         by_exp[exp] = by_exp.get(exp, 0) + 1
+        seen.add(key)
+
+    state["schema"] = STATE_SCHEMA
+    state["seen"] = sorted(seen)[-MAX_SEEN:]
+    try:
+        utils.atomic_write_json(state_path, state)
+    except OSError:
+        pass
 
     manifest_path = os.path.join(dest, "素材清单.md")
     utils.write_text(manifest_path, render_manifest(dest))
     return {"ok": True, "archived": len(archived), "skipped": skipped, "by_exp": by_exp,
-            "items": archived, "manifest": manifest_path, "dest": dest}
+            "skip_reasons": skip_reasons, "items": archived, "manifest": manifest_path, "dest": dest}
 
 
 def render_manifest(dest: str) -> str:

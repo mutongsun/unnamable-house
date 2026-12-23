@@ -60,7 +60,18 @@ def _date_of(text: str) -> str:
     return "%s-%02d-%02d" % (m.group(1), int(m.group(2)), int(m.group(3)))
 
 
+def is_http_url(url: str) -> bool:
+    """只允许 http/https 远程地址，挡掉 file:// 等本地协议。"""
+    try:
+        parts = urlsplit(url or "")
+    except ValueError:
+        return False
+    return parts.scheme.lower() in ("http", "https") and bool(parts.netloc)
+
+
 def http_get(url: str, timeout: int = 12, cookie: str = "") -> str:
+    if not is_http_url(url):
+        raise ValueError("只支持 http/https 地址：%s" % (url or "（空）"))
     headers = {"User-Agent": UA, "Accept-Language": "zh-CN,zh;q=0.9"}
     if cookie:
         headers["Cookie"] = cookie

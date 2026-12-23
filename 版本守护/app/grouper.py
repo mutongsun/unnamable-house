@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import threading
 from typing import Dict, Iterator, List, Optional, Set, Tuple
 
 from .docio import WATCH_EXTS, extract_text, is_temp_name
@@ -33,13 +34,14 @@ class Grouper:
     def __init__(self, store, log) -> None:
         self.store = store
         self.log = log
+        self._match_lock = threading.Lock()  # 查组→建组串行化，避免并发扫描建出重复分组
 
     # ---------- 对外 ----------
 
     def scan(self, cfg, only_folder_id: Optional[str] = None) -> Dict[str, int]:
         stats = {
             "scanned": 0, "added": 0, "new_groups": 0, "new_versions": 0,
-            "duplicates": 0, "skipped": 0, "failed": 0, "missing": 0,
+            "duplicates": 0, "skipped": 0, "failed": 0, "missing": 0, "removed": 0,
         }
         for folder in list(cfg.folders):
             if not folder.enabled:
@@ -55,6 +57,8 @@ class Grouper:
         parts = []
         if stats["added"]:
             parts.append("新索引 %d 个文件" % stats["added"])
+        if stats["removed"]:
+            parts.append("清理失效记录 %d 个" % stats["removed"])
         if stats["new_groups"]:
             parts.append("新分组 %d 组" % stats["new_groups"])
         if stats["new_versions"]:
@@ -75,13 +79,17 @@ class Grouper:
 
     def _scan_folder(self, cfg, folder, stats: Dict[str, int]) -> None:
         limit = 0
+        truncated = False
+        present: Set[str] = set()
         touched: Set[int] = set()
         created_groups: Set[int] = set()
         fresh: List[Tuple[int, int, str]] = []
         changed: List[Tuple[int, int, str]] = []
         for path in iter_files(folder.path, cfg.group.max_depth):
+            present.add(path)
             limit += 1
             if limit > MAX_FILES:
+                truncated = True
                 self.log.warn("文件夹 %s 文件太多，本轮只看前 %d 个" % (folder.label or folder.path, MAX_FILES))
                 break
             stats["scanned"] += 1
@@ -123,6 +131,24 @@ class Grouper:
             except Exception as exc:  # noqa: BLE001
                 stats["failed"] += 1
                 self.log.error("索引失败（%s）：%s" % (name, exc))
+
+        # 文件从文件夹里被删除/改名后，索引里的旧记录要一并清掉；
+        # 本轮遍历被 MAX_FILES 截断时不做，避免把还没看到的好文件误删
+        if not truncated:
+            stale = [f for f in self.store.files_of_folder(folder.id) if f["path"] not in present]
+            if stale:
+                pruned = self.store.prune_files([int(f["id"]) for f in stale])
+                stats["removed"] += len(stale)
+                names = [f["name"] for f in stale]
+                self.store.add_event(
+                    "清理索引",
+                    name="、".join(names[:3]) + ("…" if len(names) > 3 else ""),
+                    note="%d 个文件已不在文件夹里，索引已移除" % len(stale),
+                )
+                self.log.info("清理失效索引：%d 个文件" % len(stale))
+                for gid in pruned["groups"]:
+                    if gid not in pruned["empty_groups"] and gid not in touched:
+                        self.store.rebuild_versions(gid, cfg.behavior.restore_tag)
 
         for gid in touched:
             result = self.store.rebuild_versions(gid, cfg.behavior.restore_tag)
@@ -178,9 +204,12 @@ class Grouper:
             self.log.info("内容更新：%s" % name)
 
     def _match_group(self, cfg, key: str, mtime: float, simhash_value: int) -> Tuple[int, bool]:
-        """找最像的已有分组；找不到就新建。返回 (组 id, 是否新建)。
+        """找最像的已有分组；找不到就新建。返回 (组 id, 是否新建)。"""
+        with self._match_lock:
+            return self._match_group_locked(cfg, key, mtime, simhash_value)
 
-        判断分三层：
+    def _match_group_locked(self, cfg, key: str, mtime: float, simhash_value: int) -> Tuple[int, bool]:
+        """判断分三层：
           1. 归一化名字几乎一样 → 同一份（再看时间或正文佐证）；
           2. 一个名字是另一个的子串（「小组汇报」/「小组汇报_张三改」）→ 要正文很像；
           3. 都不满足 → 新建分组，避免把「实验一」「实验二」这种同模板作业混到一起。

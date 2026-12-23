@@ -8,8 +8,9 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import sys
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, fields
 from typing import Any, Dict, List, Optional
 
 # 打包成 exe 后：资源在临时解包目录，数据要写在 exe 同级的 data/
@@ -95,6 +96,12 @@ class BehaviorCfg:
     autostart: bool = False
 
 
+def _dataclass_from(cls, raw: Dict[str, Any]):
+    """只取 dataclass 认识的字段：手改/老版本多出的未知字段不会让加载崩溃。"""
+    names = {f.name for f in fields(cls)}
+    return cls(**{k: v for k, v in raw.items() if k in names})
+
+
 @dataclass
 class Config:
     window: WindowCfg = field(default_factory=WindowCfg)
@@ -130,22 +137,47 @@ class Config:
             cfg.anchors = cls.default_anchors()
             cfg.save(path)
             return cfg
-        with open(path, "r", encoding="utf-8") as f:
-            raw: Dict[str, Any] = json.load(f)
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                raw: Dict[str, Any] = json.load(f)
+            if not isinstance(raw, dict):
+                raise ValueError("配置不是 JSON 对象")
+        except (OSError, ValueError):
+            # 配置损坏：原文件另存 .bad 备份，回退默认配置，避免程序起不来
+            try:
+                shutil.copyfile(path, path + ".bad")
+            except OSError:
+                pass
+            cfg = cls()
+            cfg.anchors = cls.default_anchors()
+            cfg.save(path)
+            return cfg
 
         cfg = cls()
-        cfg.window = WindowCfg(**raw.get("window", {}))
-        cfg.reference = raw.get("reference", cfg.reference)
+        if isinstance(raw.get("window"), dict):
+            cfg.window = _dataclass_from(WindowCfg, raw["window"])
+        if isinstance(raw.get("reference"), dict):
+            cfg.reference = raw["reference"]
         anchors = cls.default_anchors()
-        for name, val in raw.get("anchors", {}).items():
-            anchors[name] = Anchor(
-                x=val.get("x"), y=val.get("y"), origin=val.get("origin", "right-bottom")
-            )
+        if isinstance(raw.get("anchors"), dict):
+            for name, val in raw["anchors"].items():
+                if not isinstance(val, dict):
+                    continue
+                anchors[name] = Anchor(
+                    x=val.get("x"), y=val.get("y"), origin=val.get("origin", "right-bottom")
+                )
         cfg.anchors = anchors
-        cfg.targets = [Target(**t) for t in raw.get("targets", [])]
-        cfg.schedule = ScheduleCfg(**raw.get("schedule", {}))
-        cfg.safety = SafetyCfg(**raw.get("safety", {}))
-        cfg.behavior = BehaviorCfg(**raw.get("behavior", {}))
+        targets = []
+        for t in raw.get("targets", []) if isinstance(raw.get("targets"), list) else []:
+            if isinstance(t, dict) and t.get("name"):
+                targets.append(_dataclass_from(Target, t))
+        cfg.targets = targets
+        if isinstance(raw.get("schedule"), dict):
+            cfg.schedule = _dataclass_from(ScheduleCfg, raw["schedule"])
+        if isinstance(raw.get("safety"), dict):
+            cfg.safety = _dataclass_from(SafetyCfg, raw["safety"])
+        if isinstance(raw.get("behavior"), dict):
+            cfg.behavior = _dataclass_from(BehaviorCfg, raw["behavior"])
         return cfg
 
     def save(self, path: str = CONFIG_PATH) -> None:
@@ -159,8 +191,11 @@ class Config:
             "safety": asdict(self.safety),
             "behavior": asdict(self.behavior),
         }
-        with open(path, "w", encoding="utf-8") as f:
+        # 先写临时文件再替换，中途崩溃不会把原配置截断成半个 JSON
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
+        os.replace(tmp, path)
 
     # ---------- 查询 ----------
 

@@ -10,11 +10,11 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from . import utils
 
+STATE_SCHEMA = 1
 DOC_EXT = {".pdf", ".ppt", ".pptx", ".doc", ".docx", ".xls", ".xlsx", ".txt", ".md", ".csv"}
 ARCHIVE_EXT = {".zip", ".rar", ".7z", ".tar", ".gz", ".tgz", ".bz2"}
 INSTALLER_EXT = {".exe", ".msi", ".dmg", ".pkg", ".apk"}
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".svg"}
-SKIP_EXT = {".crdownload", ".part", ".tmp", ".download"}
 
 
 def classify(filename: str, courses: List[str]) -> Tuple[Optional[str], str]:
@@ -41,10 +41,13 @@ def _load_state(path: str) -> Dict[str, Any]:
             with open(path, "r", encoding="utf-8") as f:
                 data = json.load(f)
             if isinstance(data, dict) and data.get("date") == utils.today():
+                data.setdefault("schema", STATE_SCHEMA)
+                if not isinstance(data.get("entries"), list):
+                    data["entries"] = []
                 return data
         except (OSError, ValueError):
             pass
-    return {"date": utils.today(), "entries": []}
+    return {"schema": STATE_SCHEMA, "date": utils.today(), "entries": []}
 
 
 def tidy_downloads(src_dir: str, dest_root: str, courses: Optional[List[str]] = None,
@@ -67,8 +70,7 @@ def tidy_downloads(src_dir: str, dest_root: str, courses: Optional[List[str]] = 
         full = os.path.join(src, name)
         if not os.path.isfile(full):
             continue
-        ext = os.path.splitext(name)[1].lower()
-        if utils.is_temp_file(name) or ext in SKIP_EXT:
+        if utils.is_temp_file(name):
             ignored += 1
             continue
         if min_age_sec and now_ts - os.path.getmtime(full) < min_age_sec:
@@ -98,10 +100,10 @@ def tidy_downloads(src_dir: str, dest_root: str, courses: Optional[List[str]] = 
         by_cat[label] = by_cat.get(label, 0) + 1
         state["entries"].append(entry)
 
+    state["schema"] = STATE_SCHEMA
     state["date"] = utils.today()
     os.makedirs(dest, exist_ok=True)
-    with open(state_path, "w", encoding="utf-8") as f:
-        json.dump(state, f, ensure_ascii=False, indent=2)
+    utils.atomic_write_json(state_path, state)
     list_path = os.path.join(dest, "今日归位_%s.md" % utils.today())
     lines = ["# 今日归位清单（%s）" % utils.today(), "", "- 下载目录：`%s`" % src, "- 归位根目录：`%s`" % dest,
              "- 原则：只复制，不删除、不移动原文件", "- 更新时间：%s" % utils.now(), ""]

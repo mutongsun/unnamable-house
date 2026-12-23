@@ -1,6 +1,7 @@
 """监控源扫描：本地文件夹监听 + 归归档动作。
 
-不删除任何原始文件，只做「发现 → 去重 → 复制归档 → 记一条事件」。
+默认只复制归档、不删除任何原始文件（只有设置里把 copy_mode 改成 move 才会移动）；
+流程是「发现 → 去重 → 复制归档 → 记一条事件」。
 """
 
 from __future__ import annotations
@@ -94,7 +95,12 @@ class Scanner:
         if parts:
             self.store.add_event("扫描完成", note="，".join(parts))
         elif stats["failed"] or stats["missing"]:
-            self.store.add_event("扫描完成", note="没有变化；%d 个源暂时不可用" % stats["missing"])
+            bits = []
+            if stats["failed"]:
+                bits.append("%d 个源/文件处理失败" % stats["failed"])
+            if stats["missing"]:
+                bits.append("%d 个源暂时不可用" % stats["missing"])
+            self.store.add_event("扫描完成", note="没有变化；" + "，".join(bits))
         return stats
 
     # ---------- 内部 ----------
@@ -105,25 +111,49 @@ class Scanner:
             self.log.warn("监控源目录不存在（%s）：%s" % (src.label or src.id, src.path))
             return
 
-        limit = 0
+        pending = 0
         for path in iter_files(src.path, cfg.schedule.max_depth):
-            limit += 1
-            if limit > MAX_FILES:
-                self.log.warn("源 %s 文件过多，本轮只看前 %d 个" % (src.label or src.id, MAX_FILES))
+            name = os.path.basename(path)
+            if cfg.schedule.skip_temp and is_temp_file(name):
+                stats["skipped"] += 1
+                continue
+            try:
+                st = os.stat(path)
+            except OSError as exc:
+                stats["failed"] += 1
+                self.log.error("读取失败（%s）：%s" % (name, exc))
+                continue
+            if st.st_size <= 0:
+                stats["skipped"] += 1
+                continue
+            if self.store.seen(path, st.st_size, st.st_mtime):
+                stats["skipped"] += 1
+                continue
+            # 配额只统计「还没处理过的新文件」：已处理的不会永远占住名额，剩下的下一轮继续
+            pending += 1
+            if pending > MAX_FILES:
+                self.log.warn("源 %s 新文件过多，本轮只看前 %d 个，剩下的下一轮继续" % (
+                    src.label or src.id, MAX_FILES))
                 break
             stats["scanned"] += 1
             try:
-                self._handle_file(cfg, src, path, stats)
+                self._handle_file(cfg, src, path, stats, st)
             except Exception as exc:  # noqa: BLE001
                 stats["failed"] += 1
-                self.log.error("归档失败（%s）：%s" % (os.path.basename(path), exc))
+                self.log.error("归档失败（%s）：%s" % (name, exc))
+                self.store.add_event(
+                    "归档失败", name=name, course=src.course, kind=cls.classify(name),
+                    note=str(exc)[:200], source_id=src.id,
+                )
 
-    def _handle_file(self, cfg: Config, src: Source, path: str, stats: Dict[str, int]) -> None:
+    def _handle_file(self, cfg: Config, src: Source, path: str, stats: Dict[str, int],
+                     st: Optional[os.stat_result] = None) -> None:
         name = os.path.basename(path)
         if cfg.schedule.skip_temp and is_temp_file(name):
             stats["skipped"] += 1
             return
-        st = os.stat(path)
+        if st is None:
+            st = os.stat(path)
         if st.st_size <= 0:
             stats["skipped"] += 1
             return
@@ -133,11 +163,8 @@ class Scanner:
 
         sha = sha256_of(path)
         if self.store.has_sha(sha):
-            # 同一个文件换个名字又出现，记一条跳过，避免重复归档
-            self.store.add_file(
-                sha, path, name, st.st_size, st.st_mtime,
-                src.course, cls.classify(name), src.id, "",
-            )
+            # 同一个文件换个名字又出现：记下这个路径，下一轮直接跳过，不再重复算哈希、重复写事件
+            self.store.mark_seen(path, st.st_size, st.st_mtime, sha)
             stats["duplicate"] += 1
             self.store.add_event(
                 "重复跳过", name=name, course=src.course, kind=cls.classify(name),
@@ -147,8 +174,9 @@ class Scanner:
 
         course = src.course or cfg.guess_course(name)
         kind = cls.classify(name)
-        target, sha = archive_file(cfg, course, kind, path)
+        target, sha = archive_file(cfg, course, kind, path, sha=sha)
         self.store.add_file(sha, path, name, st.st_size, st.st_mtime, course, kind, src.id, target)
+        self.store.mark_seen(path, st.st_size, st.st_mtime, sha)
         stats["archived"] += 1
         self.store.add_event(
             "归档", name=name, course=course or "未分类", kind=kind,

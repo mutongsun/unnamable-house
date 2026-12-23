@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import os
-import zipfile
 from typing import Any, Dict, List, Optional, Tuple
 
 from . import utils
@@ -62,10 +61,7 @@ def build_slim(src: str, out_zip: str, keep_git: bool = False, max_mb: float = 0
                 "error": "超过上限", "kept_size": kept_size, "excluded": excluded}
 
     out_abs = os.path.abspath(out_zip)
-    os.makedirs(os.path.dirname(out_abs), exist_ok=True)
-    with zipfile.ZipFile(out_abs, "w", zipfile.ZIP_DEFLATED) as zf:
-        for full, rel, _ in kept:
-            zf.write(full, rel)
+    utils.make_zip(root, out_abs, [(full, rel) for full, rel, _ in kept])
     zip_size = os.path.getsize(out_abs)
 
     # 体积清单：按一级目录汇总

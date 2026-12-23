@@ -1,11 +1,14 @@
 # -*- mode: python ; coding: utf-8 -*-
+import os
 
+# 网页版前端必须随包打进去（目标路径 web），否则启动后找不到 WEB_DIR 会退回旧桌面界面
+WEB_SRC = os.path.normpath(os.path.join(SPECPATH, '..', '火花守护-web'))
 
 a = Analysis(
     ['main.py'],
     pathex=[],
     binaries=[],
-    datas=[('assets', 'assets')],
+    datas=[('assets', 'assets'), (WEB_SRC, 'web')],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},
