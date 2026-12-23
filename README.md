@@ -68,6 +68,14 @@
 
 ## 各项目运行方式
 
+每个子项目目录下都有一份自己的 README（运行、端口、数据/配置字段、接口与已知边界）：
+
+- [火花守护/README.md](火花守护/README.md)（另含校准、模板与打包排障）
+- [课资守护/README.md](课资守护/README.md)
+- [版本守护/README.md](版本守护/README.md)
+- [视刷守护/README.md](视刷守护/README.md)
+- [整理守护/README.md](整理守护/README.md)
+
 ### 火花守护（桌面程序）
 
 ```bat
@@ -158,7 +166,7 @@ python main.py downloads C:\Users\你\Downloads --dest D:\课资库 --courses "�
 - 五个子命令分别对应：提交包预检、打包减重、实验素材归档、截图/板书归档、下载目录归位；默认只复制不删原文件，只有 `--move` 才移动
 - 复习 PDF 生成依赖 Pillow；打包版已内置，源码运行需 `pip install pillow`
 - 预检时 PDF 页数优先用 `pypdf` 读取（可选，`pip install pypdf`）；没装或解析失败时退回内置扫描（能处理压缩对象流 PDF），仍算不出的文件会在报告里明确标「无法校验页数」，有 `--max-pages` 上限时按未通过处理
-- 测试：`cd 整理守护 && python -m pytest tests -q`（14 个用例，覆盖预检规则、减重排除、归档幂等、截图重命名与 PDF、下载归位）
+- 测试：`cd 整理守护 && python -m pytest tests -q`（24 个用例，覆盖预检规则与页数告警、减重排除、素材/截图归档幂等、截图 PDF 增量、下载归位与状态原子写）
 
 ### 官网（静态站点）
 
@@ -176,6 +184,7 @@ python -m http.server 8899
 ### cloudfunctions（CloudBase 云函数）
 
 `cloudfunctions/hello` 是一个 Node.js HTTP 云函数示例（通过 HTTP 网关访问，跨域头由网关按安全域名注入）。
+**去留决定**：保留作 CloudBase 调试 / 参考示例——官网与任何本地工具都不依赖它，它不是网站后端；如果不再需要，删除整个 `cloudfunctions/` 目录不影响校验、测试与部署。
 用 CloudBase CLI 部署：
 
 ```bat

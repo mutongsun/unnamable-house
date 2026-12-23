@@ -1,4 +1,4 @@
-/* mock 数据：只做展示，不连真实接口。字段口径见 design-contract.md */
+/* mock 数据：只做展示，不连真实接口；字段口径与本地接口同形（见 火花守护/README.md 的接口列表） */
 
 const MOCK = {
   plan: {

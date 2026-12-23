@@ -22,5 +22,35 @@
     "title": "颜色换算器",
     "description": "HEX、RGB、HSL 互转并给出文字对比度参考，输入即时换算。",
     "built": "N"
+  },
+  {
+    "id": "regex-tester",
+    "title": "正则测试器",
+    "description": "输入正则表达式与测试文本，高亮匹配结果并列出捕获分组，全部在浏览器本地执行。",
+    "built": "N"
+  },
+  {
+    "id": "text-case",
+    "title": "命名风格转换",
+    "description": "在 camelCase、snake_case、kebab-case、PascalCase、CONSTANT_CASE 之间互转变量名，支持批量多行。",
+    "built": "N"
+  },
+  {
+    "id": "cron-explainer",
+    "title": "Cron 表达式解释",
+    "description": "输入 5 段 cron 表达式，给出中文含义说明并列出接下来几次执行时间，本地计算不联网。",
+    "built": "N"
+  },
+  {
+    "id": "unit-convert",
+    "title": "常用单位换算",
+    "description": "长度、重量、温度与存储容量单位互转，输入即时出结果，离线可用。",
+    "built": "N"
+  },
+  {
+    "id": "contrast-check",
+    "title": "配色对比检查",
+    "description": "输入前景色与背景色，计算 WCAG 对比度并给出可读性等级建议。",
+    "built": "N"
   }
 ]
