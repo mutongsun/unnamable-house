@@ -157,6 +157,7 @@ python main.py downloads C:\Users\你\Downloads --dest D:\课资库 --courses "�
 
 - 五个子命令分别对应：提交包预检、打包减重、实验素材归档、截图/板书归档、下载目录归位；默认只复制不删原文件，只有 `--move` 才移动
 - 复习 PDF 生成依赖 Pillow；打包版已内置，源码运行需 `pip install pillow`
+- 预检时 PDF 页数优先用 `pypdf` 读取（可选，`pip install pypdf`）；没装或解析失败时退回内置扫描（能处理压缩对象流 PDF），仍算不出的文件会在报告里明确标「无法校验页数」，有 `--max-pages` 上限时按未通过处理
 - 测试：`cd 整理守护 && python -m pytest tests -q`（14 个用例，覆盖预检规则、减重排除、归档幂等、截图重命名与 PDF、下载归位）
 
 ### 官网（静态站点）
@@ -183,11 +184,45 @@ tcb fn deploy hello --dir cloudfunctions/hello --httpFn
 tcb gateway route add --path /hello --target function:hello
 ```
 
+## AI 自更新（想法 → PR → 人工合并 → 自动部署）
+
+半自动更新流程：**不直接推送 main**，由定时任务生成工具页并开 PR，人工审核合并后由 CI 自动部署。
+
+```text
+ideas.json（选题池）
+   │  每周一 02:00 UTC（或 Actions 手动触发） idea-tool.yml
+   ▼
+取第一条 built=N 的 idea → 新建分支 ai/tool-<id>
+   ▼
+Claude Code headless 生成 火花守护-官网/tools/<id>/index.html + tools.json 追加一条
+   ▼
+ops/ideas.mjs guard（白名单）→ check-web-tool → validate → test:ops
+   ▼
+ideas.json 标记 built=Y → 提交到分支 → gh pr create（不自动合并）
+   ▼
+人工审核、Merge → ci.yml 自动跑 Playwright + 校验 + 部署
+```
+
+- `ideas.json`（仓库根目录）：`[{ "id": "json-diff", "title": "JSON 对比工具", "description": "……", "built": "N" }]`；平时往数组里加条目即可，`built` 改成 `"Y"` 表示已经生成过（工作流会自动改）。
+- 可选 Secrets：`ANTHROPIC_API_KEY` 或 `CLAUDE_CODE_OAUTH_TOKEN`（Claude Code 使用）；不配置时工作流只打印跳过提示，不会失败。`GITHUB_TOKEN` 用默认令牌即可（workflow 已声明 `contents: write`、`pull-requests: write`）。
+- 手动触发：Actions → `AI 工具灵感 · 自动开 PR` → Run workflow，可填 `idea_id` 指定想法；本地可先 `npm run idea:prompt` 看 prompt，再 `npm run check:tool -- --id <工具 id>` 检查生成结果。
+- 安全边界：① **不开 auto-merge**，唯一上线入口是人工 Merge（建议在分支保护里把 `main` 设为必须 PR）；② 文件白名单由 `ops/ideas.mjs guard` 强制校验，只允许 `火花守护-官网/tools/<id>/index.html` 与 `火花守护-官网/tools.json`，超出即失败、不开 PR；③ `ops/check-web-tool.mjs` 禁止外链、网络请求、`eval`、`iframe` 等，并要求页面带返回链接、本地处理声明、`<h1>` 与 `tools.json` 一致；④ 新建 PR 后 `ci.yml` 会自动跑校验与 Playwright 冒烟。
+- 相关文件：`ideas.json`、`.github/workflows/idea-tool.yml`、`.github/prompts/new-web-tool.md`、`ops/ideas.mjs`、`ops/check-web-tool.mjs`。
+
 ## 打包与发布
 
 ### 桌面程序（PyInstaller）
 
 通用前提：`pip install pyinstaller`，在 Windows 上执行，产物在 `dist*/`（已加入 `.gitignore`）。
+
+推荐用统一打包脚本（自动补 conda 运行库 PATH、带 web 目录、自检产物里 `_internal/web` 存在且不含 `data/`，并生成 `dist_release\<id>-<版本>-win64.zip`）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File ops\build.ps1 -Tool kezi   # huohua / kezi / banben / shishua / zhengli
+powershell -ExecutionPolicy Bypass -File ops\build.ps1 -Tool zhengli -DryRun   # 只看命令不打包
+```
+
+下面的手动命令保留作排障参考（参数与脚本一致）。
 
 **火花守护**（自带 spec）：
 
@@ -302,7 +337,11 @@ npm run test:ops                     # 校验脚本自身的单元测试（node 
 npm run test:e2e                     # Playwright 端到端冒烟（自动起本地静态服务器 4321）
 npm run monitor                      # 线上巡检（等价于 validate:online，带本地日志 ops/logs/）
 npm run monitor -- --deep            # 线上巡检 + 把安装包完整下回来核对 SHA-256（慢）
+npm run sync:sparkguard              # 改完 火花守护-web 后同步官网 /sparkguard/ 在线演示副本
+npm run idea:prompt                  # 预览下一条 AI 工具想法的提示词（不调用模型）
+npm run check:tool -- --id <id>      # 检查某个在线小工具页面是否满足接入规范
 bash ops/run-tests.sh                # 本地一键跑全部：校验 + 自测 + 5 个守护 pytest + Playwright
+powershell -ExecutionPolicy Bypass -File ops\run-tests.ps1   # 同上，Windows 原生版（可加 -SkipE2e）
 ```
 
 ### GitHub Actions 与所需 Secrets

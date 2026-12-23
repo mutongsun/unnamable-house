@@ -27,7 +27,7 @@ jobs:
       - name: tools.json / 清单 / 链接 / 更新日志校验
         run: node ops/validate.mjs
       - name: 校验脚本自测
-        run: node --test ops/tests/validate.test.mjs
+        run: npm run test:ops
 
   e2e:
     name: Playwright 端到端冒烟
@@ -72,17 +72,29 @@ jobs:
         working-directory: 整理守护
 
   unit-windows:
-    name: 单元测试（火花守护，Windows）
+    name: 单元测试（全部守护，Windows）
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install pytest numpy opencv-python-headless pywin32
+      - run: python -m pip install pytest numpy opencv-python-headless pywin32 pillow pypdf
       - name: 火花守护
         run: python -m pytest tests -q
         working-directory: 火花守护
+      - name: 课资守护
+        run: python -m pytest tests -q
+        working-directory: 课资守护
+      - name: 版本守护
+        run: python -m pytest tests -q
+        working-directory: 版本守护
+      - name: 视刷守护
+        run: python -m pytest tests -q
+        working-directory: 视刷守护
+      - name: 整理守护
+        run: python -m pytest tests -q
+        working-directory: 整理守护
 
   deploy:
     name: 部署官网（main 推送）

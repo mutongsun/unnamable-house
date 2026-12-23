@@ -13,6 +13,8 @@ import { createHash } from 'node:crypto';
 import { closeSync, existsSync, openSync, readFileSync, readdirSync, readSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { diffSparkguard } from './sync-sparkguard.mjs';
+import { validateIdeas } from './ideas.mjs';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const SITE_DIR = join(ROOT, '火花守护-官网');
@@ -344,6 +346,11 @@ export function validateLocal(siteDir = SITE_DIR, report = new Report()) {
   }
   const clIssues = [];
   if (entries.length < 3) clIssues.push(`更新日志只有 ${entries.length} 条`);
+  const todayDate = new Date();
+  const todayStr = `${todayDate.getFullYear()}-${String(todayDate.getMonth() + 1).padStart(2, '0')}-${String(todayDate.getDate()).padStart(2, '0')}`;
+  if (entries.length && validDate(String((entries[0] || {}).date || '')) && String(entries[0].date) > todayStr) {
+    clIssues.push(`最新一条日期 ${entries[0].date} 晚于今天 ${todayStr}`);
+  }
   entries.forEach((e, idx) => {
     const label = `第 ${idx + 1} 条`;
     if (!e || typeof e !== 'object' || Array.isArray(e)) {
@@ -397,6 +404,125 @@ export function validateLocal(siteDir = SITE_DIR, report = new Report()) {
     dlHubIssues.push('缺少 download/index.html');
   }
   report.check('下载总览页引用', dlHubIssues.length === 0, dlHubIssues.slice(0, 8).join('；'), '读取 tools.json 与全部下载清单');
+
+  return report;
+}
+
+/* ---------------- 仓库级检查（工具源码 ↔ 官网清单） ---------------- */
+
+export const TOOL_SOURCES = {
+  huohua: { dir: '火花守护', manifest: 'version.json' },
+  kezi: { dir: '课资守护', manifest: 'kezi.json' },
+  banben: { dir: '版本守护', manifest: 'banben.json' },
+  shishua: { dir: '视刷守护', manifest: 'shishua.json' },
+  zhengli: { dir: '整理守护', manifest: 'zhengli.json' },
+};
+
+/** 解析 app/version.py 里的 VERSION / VERSION_LABEL 字符串常量。 */
+export function readVersionPy(text) {
+  const grab = (name) => {
+    const m = String(text || '').match(new RegExp(`^${name}\\s*=\\s*["']([^"']+)["']`, 'm'));
+    return m ? m[1] : '';
+  };
+  return { version: grab('VERSION'), label: grab('VERSION_LABEL') };
+}
+
+/** 版本比较口径：去掉前缀 v 和末尾的补丁位 .0（1.3.0 与 1.3、1.0.0 与 1.0 视为一致，至少保留两段）。 */
+export function normalizeVersion(v) {
+  let s = String(v || '').trim().replace(/^v/i, '');
+  while (/^\d+\.\d+\.0$/.test(s)) s = s.replace(/\.0$/, '');
+  return s;
+}
+
+export function validateRepo(repoRoot = resolve(SITE_DIR, '..'), siteDir = join(repoRoot, '火花守护-官网'), report = new Report()) {
+  // 1) 工具版本同源：app/version.py ↔ download/*.json ↔ tools.json
+  let tools = [];
+  try {
+    tools = JSON.parse(readFileSync(join(siteDir, 'tools.json'), 'utf8'));
+  } catch {
+    tools = [];
+  }
+  const toolById = new Map((Array.isArray(tools) ? tools : []).map((t) => [t && t.id, t]));
+  const versionIssues = [];
+  let checked = 0;
+  for (const [id, meta] of Object.entries(TOOL_SOURCES)) {
+    const pyPath = join(repoRoot, meta.dir, 'app', 'version.py');
+    const manifestPath = join(siteDir, 'download', meta.manifest);
+    if (!existsSync(pyPath) || !existsSync(manifestPath)) continue;
+    checked += 1;
+    const py = readVersionPy(readFileSync(pyPath, 'utf8'));
+    let manifest = null;
+    try {
+      manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+    } catch (err) {
+      versionIssues.push(`${meta.manifest} 解析失败：${err.message || err}`);
+    }
+    if (!py.version) {
+      versionIssues.push(`${meta.dir}/app/version.py 缺少 VERSION`);
+      continue;
+    }
+    if (manifest) {
+      if (normalizeVersion(py.version) !== normalizeVersion(manifest.version)) {
+        versionIssues.push(`${meta.dir}/version.py VERSION=${py.version} 与清单 ${meta.manifest}（${manifest.version}）不一致`);
+      }
+      const tool = toolById.get(id);
+      if (tool) {
+        if (normalizeVersion(tool.version) !== normalizeVersion(manifest.version)) {
+          versionIssues.push(`tools.json ${id} 版本 ${tool.version} 与清单 ${manifest.version} 不一致`);
+        }
+        if (py.label && normalizeVersion(py.label) !== normalizeVersion(tool.version)) {
+          versionIssues.push(`${meta.dir}/version.py VERSION_LABEL=${py.label} 与 tools.json ${tool.version} 不一致`);
+        }
+      }
+    }
+  }
+  if (!checked) {
+    report.skip('工具版本同源（version.py ↔ 清单 ↔ tools.json）', '未找到工具源码目录，跳过');
+  } else {
+    report.check('工具版本同源（version.py ↔ 清单 ↔ tools.json）', versionIssues.length === 0,
+      versionIssues.join('；'), `${checked} 个工具版本一致`);
+  }
+
+  // 2) 火花守护 spec 必须把网页版前端打进包
+  const specPath = join(repoRoot, '火花守护', '火花守护.spec');
+  if (existsSync(specPath)) {
+    const spec = readFileSync(specPath, 'utf8');
+    const ok = spec.includes('火花守护-web') && /datas\s*=\s*\[[^\]]*['"]web['"]/s.test(spec);
+    report.check('火花守护.spec 打包内容含网页版', ok,
+      'spec 的 datas 里没有把 火花守护-web 打到 web 目录（照 spec 打包会丢失网页版界面）',
+      'datas 含 火花守护-web → web');
+  } else {
+    report.skip('火花守护.spec 打包内容含网页版', '未找到 火花守护.spec');
+  }
+
+  // 3) 官网 sparkguard 必须由 火花守护-web 同步生成（npm run sync:sparkguard）
+  if (existsSync(join(repoRoot, '火花守护-web')) && existsSync(join(repoRoot, 'ops', 'templates', 'sparkguard-mock.js'))) {
+    let issues = [];
+    try {
+      issues = diffSparkguard(repoRoot, join(siteDir, 'sparkguard'));
+    } catch (err) {
+      issues = [String(err.message || err)];
+    }
+    report.check('官网 sparkguard 与 火花守护-web 同源', issues.length === 0,
+      issues.slice(0, 6).join('；'), '8 个文件一致（mock.js 用脱敏模板）');
+  } else {
+    report.skip('官网 sparkguard 与 火花守护-web 同源', '未找到火花前端源目录，跳过');
+  }
+
+  // 4) ideas.json 选题池格式（AI 自更新工作流会从这里取想法）
+  const ideasPath = join(repoRoot, 'ideas.json');
+  if (existsSync(ideasPath)) {
+    let ideasIssues = [];
+    try {
+      ideasIssues = validateIdeas(JSON.parse(readFileSync(ideasPath, 'utf8')));
+    } catch (err) {
+      ideasIssues = [String(err.message || err)];
+    }
+    report.check('ideas.json 选题池格式', ideasIssues.length === 0,
+      ideasIssues.slice(0, 5).join('；'), 'id / title / description / built 合法');
+  } else {
+    report.skip('ideas.json 选题池格式', '未找到 ideas.json');
+  }
 
   return report;
 }
@@ -601,6 +727,7 @@ async function main() {
   const report = new Report();
   console.log(`本地站点目录：${args.siteDir}`);
   validateLocal(args.siteDir, report);
+  validateRepo(resolve(args.siteDir, '..'), args.siteDir, report);
   if (args.online) {
     console.log(`线上地址：${args.base}${args.deep ? '（含安装包完整哈希核对）' : ''}`);
     await validateOnline({ base: args.base, siteDir: args.siteDir, deep: args.deep, timeout: args.timeout, report });

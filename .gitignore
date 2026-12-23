@@ -1,12 +1,15 @@
 # ---------- 构建产物 ----------
 **/dist/
 **/dist_*/
+**/dist_release/
 **/build/
 **/build_*/
 *.exe
 *.dll
 *.pyd
 *.spec.bak
+*.spec
+!火花守护/火花守护.spec
 
 # ---------- 安装包 / 下载大文件 ----------
 **/download/*.zip

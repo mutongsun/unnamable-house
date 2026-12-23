@@ -312,6 +312,19 @@ test('更新日志：首页缺少完整日志入口会被拦下', () => {
   }
 });
 
+test('更新日志：最新一条日期晚于今天会被拦下', () => {
+  const root = makeFixture();
+  try {
+    editJson(root, 'changelog.json', (list) => {
+      list[0].date = '2999-01-01';
+    });
+    const report = runAudit(root);
+    assert.match(failText(report), /晚于今天/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('icon 提取：能读出 ICONS 里的带引号 key', () => {
   const keys = extractIconKeys(`<script>\nvar ICONS = {\n  flame: '<path/>',\n  "folder-check": '<path/>',\n  play: '<path/>'\n};\n</script>`);
   assert.ok(keys.has('flame'));

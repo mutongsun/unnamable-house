@@ -13,7 +13,7 @@ step() {
 }
 
 step node ops/validate.mjs
-step node --test ops/tests/validate.test.mjs
+step node --test ops/tests/validate.test.mjs ops/tests/repo-checks.test.mjs ops/tests/ideas-tool.test.mjs
 step bash -c 'cd 火花守护 && python -m pytest tests -q'
 step bash -c 'cd 课资守护 && python -m pytest tests -q'
 step bash -c 'cd 版本守护 && python -m pytest tests -q'

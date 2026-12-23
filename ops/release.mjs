@@ -12,18 +12,35 @@
  *   --no-git     只改文件，不提交/不推送
  *   --deploy     提交推送后顺手用 tcb 部署并线上复核
  *   --base URL   线上地址（配合 --deploy 使用）
+ *   --skip-version-check  不检查 app/version.py 与 --version 是否一致（默认会检查）
  */
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DEFAULT_BASE, ROOT, SITE_DIR, sha256File } from './validate.mjs';
+import { DEFAULT_BASE, ROOT, SITE_DIR, TOOL_SOURCES, normalizeVersion, readVersionPy, sha256File } from './validate.mjs';
 
 const TOOL_MANIFEST = { huohua: 'version.json', kezi: 'kezi.json', banben: 'banben.json', shishua: 'shishua.json', zhengli: 'zhengli.json' };
 const CLOUDBASE_ENV = 'curved-barracuda-d3e5huo3346f130';
 
+export function checkVersionPy(tool, version, root = ROOT) {
+  const src = TOOL_SOURCES[tool];
+  if (!src) return { ok: true, skipped: true, message: `未登记的工具 ${tool}，跳过 version.py 检查` };
+  const pyPath = join(root, src.dir, 'app', 'version.py');
+  if (!existsSync(pyPath)) return { ok: false, message: `找不到 ${src.dir}/app/version.py` };
+  const py = readVersionPy(readFileSync(pyPath, 'utf8'));
+  if (!py.version) return { ok: false, message: `${src.dir}/app/version.py 缺少 VERSION` };
+  if (normalizeVersion(py.version) !== normalizeVersion(version)) {
+    return {
+      ok: false,
+      message: `${src.dir}/app/version.py 里 VERSION=${py.version}，与本次发布 --version ${version} 不一致；先把 version.py 改对，或加 --skip-version-check`,
+    };
+  }
+  return { ok: true, message: `${src.dir}/app/version.py 版本一致（${py.version}）` };
+}
+
 function parseArgs(argv) {
-  const opts = { tool: '', version: '', zip: '', file: '', title: '', notes: '', tag: '', noGit: false, deploy: false, base: DEFAULT_BASE };
+  const opts = { tool: '', version: '', zip: '', file: '', title: '', notes: '', tag: '', noGit: false, deploy: false, base: DEFAULT_BASE, skipVersionCheck: false };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a === '--tool') opts.tool = argv[++i];
@@ -36,6 +53,7 @@ function parseArgs(argv) {
     else if (a === '--no-git') opts.noGit = true;
     else if (a === '--deploy') opts.deploy = true;
     else if (a === '--base') opts.base = argv[++i];
+    else if (a === '--skip-version-check') opts.skipVersionCheck = true;
     else if (a === '-h' || a === '--help') opts.help = true;
     else throw new Error(`不认识的参数：${a}`);
   }
@@ -65,6 +83,11 @@ function main() {
   }
   if (!/^\d+\.\d+(?:\.\d+)?$/.test(opts.version)) throw new Error(`版本号格式不对：${opts.version}（要 x.y 或 x.y.z）`);
   if (!existsSync(opts.zip)) throw new Error(`找不到安装包：${opts.zip}`);
+  if (!opts.skipVersionCheck) {
+    const ver = checkVersionPy(opts.tool, opts.version);
+    if (!ver.ok) throw new Error(ver.message);
+    console.log(ver.message);
+  }
 
   const toolsPath = join(SITE_DIR, 'tools.json');
   const toolsText = readFileSync(toolsPath, 'utf8');
@@ -199,7 +222,14 @@ function main() {
   console.log(`安装包：download/${targetFile} · ${mb(size)} · ${size} 字节`);
   console.log(`SHA-256：${sha256}`);
   console.log(`清单：download/${manifestName}${opts.noGit ? '（未提交）' : ` · 已提交并打标签 ${tag}`}`);
-  if (!opts.deploy) console.log('部署：推到 main 后由 GitHub Actions 自动上线（未配置 secrets 时用 --deploy 或手动 tcb hosting deploy）');
+  if (oldFile !== targetFile) {
+    console.log(`注意：新安装包文件名 ${targetFile} 是首次发布，部署前要先把 zip 传到线上（tcb hosting deploy "火花守护-官网/download/${targetFile}" "download/${targetFile}" --env-id ${CLOUDBASE_ENV}），否则新下载链接会 404（见 README 官网发布说明）。`);
+  }
+  if (opts.noGit) {
+    console.log('提示：本次用了 --no-git，改动未提交、未打标签。');
+  } else if (!opts.deploy) {
+    console.log('部署：推到 main 后由 GitHub Actions 自动上线（未配置 secrets 时用 --deploy 或手动 tcb hosting deploy）');
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

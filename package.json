@@ -7,9 +7,13 @@
     "validate": "node ops/validate.mjs",
     "validate:online": "node ops/validate.mjs --online",
     "monitor": "node ops/monitor.mjs",
-    "test:ops": "node --test ops/tests/validate.test.mjs",
+    "test:ops": "node --test ops/tests/validate.test.mjs ops/tests/repo-checks.test.mjs ops/tests/ideas-tool.test.mjs",
     "test:e2e": "playwright test",
-    "release": "node ops/release.mjs"
+    "release": "node ops/release.mjs",
+    "sync:sparkguard": "node ops/sync-sparkguard.mjs",
+    "idea:prompt": "node ops/ideas.mjs prompt",
+    "check:tool": "node ops/check-web-tool.mjs",
+    "build": "powershell -ExecutionPolicy Bypass -File ops/build.ps1"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.1"

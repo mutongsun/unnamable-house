@@ -1,0 +1,26 @@
+[
+  {
+    "id": "json-diff",
+    "title": "JSON 对比工具",
+    "description": "输入两段 JSON，按路径高亮新增、删除与修改的字段，本地处理不上传。",
+    "built": "N"
+  },
+  {
+    "id": "image-base64",
+    "title": "图片转 Base64",
+    "description": "拖拽或选择本地图片，生成 Base64 / Data URL 字符串并可一键复制，不上传图片。",
+    "built": "N"
+  },
+  {
+    "id": "markdown-preview",
+    "title": "Markdown 预览",
+    "description": "左侧写 Markdown，右侧实时预览标题、列表、代码块与表格，纯本地渲染。",
+    "built": "N"
+  },
+  {
+    "id": "color-convert",
+    "title": "颜色换算器",
+    "description": "HEX、RGB、HSL 互转并给出文字对比度参考，输入即时换算。",
+    "built": "N"
+  }
+]

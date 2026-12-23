@@ -1,0 +1,142 @@
+name: AI 工具灵感 · 自动开 PR
+
+on:
+  schedule:
+    # 每周一 02:00 UTC（北京时间 10:00）从 ideas.json 取一条想法尝试生成
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+    inputs:
+      idea_id:
+        description: '只尝试指定 id（留空取 ideas.json 第一条 built=N）'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: ai-idea-tool
+  cancel-in-progress: false
+
+jobs:
+  idea-tool:
+    name: 选题 → AI 生成 → 校验 → 开 PR（不自动合并）
+    if: github.repository == 'mutongsun/unnamable-house'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+
+      - name: 从 ideas.json 选一条想法
+        id: pick
+        env:
+          IDEA_INPUT: ${{ inputs.idea_id || '' }}
+        run: node ops/ideas.mjs pick --idea "$IDEA_INPUT" --github-output
+
+      - name: 没有待办想法
+        if: steps.pick.outputs.has_idea != 'true'
+        run: echo "::notice title=没有待办想法::ideas.json 里没有 built=N 的条目；往 ideas.json 里加几条再等下一轮。"
+
+      - name: 检查模型凭据
+        id: creds
+        if: steps.pick.outputs.has_idea == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ -n "$ANTHROPIC_API_KEY" ] || [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 未配置模型凭据时跳过
+        if: steps.pick.outputs.has_idea == 'true' && steps.creds.outputs.ready != 'true'
+        run: echo "::notice title=跳过 AI 生成::在仓库 Secrets 里配置 ANTHROPIC_API_KEY 或 CLAUDE_CODE_OAUTH_TOKEN 后，定时任务才会调用 Claude Code；本地可先运行 npm run idea:prompt 看 prompt。"
+
+      - name: 准备分支与 prompt
+        id: prep
+        if: steps.pick.outputs.has_idea == 'true' && steps.creds.outputs.ready == 'true'
+        env:
+          IDEA_ID: ${{ steps.pick.outputs.idea_id }}
+        run: |
+          BRANCH="ai/tool-$IDEA_ID"
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "::notice title=等待已有 PR::$BRANCH 已存在，先合并或关闭旧 PR 再跑下一次。"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+            git checkout -b "$BRANCH"
+            node ops/ideas.mjs prompt --id "$IDEA_ID" > "$RUNNER_TEMP/idea-prompt.md"
+          fi
+
+      - name: 安装 Claude Code CLI
+        if: steps.pick.outputs.has_idea == 'true' && steps.creds.outputs.ready == 'true' && steps.prep.outputs.skip != 'true'
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: 调用 Claude Code 生成工具页（仅允许改白名单文件）
+        if: steps.pick.outputs.has_idea == 'true' && steps.creds.outputs.ready == 'true' && steps.prep.outputs.skip != 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          # headless 模式：只允许读与写，编辑权限自动接受；不联网、不装依赖
+          claude -p "$(cat "$RUNNER_TEMP/idea-prompt.md")" \
+            --permission-mode acceptEdits \
+            --allowedTools "Read,Write,Edit,Glob,Grep" \
+            --output-format text | tee "$RUNNER_TEMP/idea-agent.log"
+
+      - name: 确认 AI 只动了白名单文件
+        if: steps.pick.outputs.has_idea == 'true' && steps.creds.outputs.ready == 'true' && steps.prep.outputs.skip != 'true'
+        env:
+          IDEA_ID: ${{ steps.pick.outputs.idea_id }}
+        run: node ops/ideas.mjs guard --id "$IDEA_ID"
+
+      - name: 工具规范 + 官网校验 + 脚本自测
+        if: steps.pick.outputs.has_idea == 'true' && steps.creds.outputs.ready == 'true' && steps.prep.outputs.skip != 'true'
+        env:
+          IDEA_ID: ${{ steps.pick.outputs.idea_id }}
+        run: |
+          node ops/check-web-tool.mjs --id "$IDEA_ID"
+          node ops/validate.mjs
+          npm run test:ops
+
+      - name: 标记想法已生成并提交到分支
+        if: steps.pick.outputs.has_idea == 'true' && steps.creds.outputs.ready == 'true' && steps.prep.outputs.skip != 'true'
+        env:
+          IDEA_ID: ${{ steps.pick.outputs.idea_id }}
+        run: |
+          node ops/ideas.mjs mark --id "$IDEA_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "火花守护-官网/tools/$IDEA_ID/index.html" "火花守护-官网/tools.json" "ideas.json"
+          git commit -m "feat(tools): AI 生成在线小工具 $IDEA_ID（待人工审核）"
+          git push -u origin "${{ steps.prep.outputs.branch }}"
+
+      - name: 创建 Pull Request（不自动合并）
+        if: steps.pick.outputs.has_idea == 'true' && steps.creds.outputs.ready == 'true' && steps.prep.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IDEA_ID: ${{ steps.pick.outputs.idea_id }}
+          BRANCH: ${{ steps.prep.outputs.branch }}
+          IDEA_TITLE: ${{ steps.pick.outputs.idea_title }}
+        run: |
+          node ops/ideas.mjs pr-body --id "$IDEA_ID" > "$RUNNER_TEMP/pr-body.md"
+          gh pr create --base main --head "$BRANCH" \
+            --title "feat(tools): AI 生成「${IDEA_TITLE}」（待审核）" \
+            --body-file "$RUNNER_TEMP/pr-body.md"
+
+      - name: 保存生成日志（方便排查）
+        if: always() && steps.pick.outputs.has_idea == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: idea-agent-log
+          path: ${{ runner.temp }}/idea-agent.log
+          if-no-files-found: ignore
+          retention-days: 7
